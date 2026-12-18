@@ -11,6 +11,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFile } from "node:child_process";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 // Vendored QR encoder (MIT, see lib/qr/LICENSE). CommonJS files under
 // lib/qr carry their own package.json so they load despite type: module here.
@@ -18,11 +19,12 @@ const requireCjs = createRequire(import.meta.url);
 const QRCodeCore = requireCjs("./lib/qr/core/qrcode.js");
 const QRSvg = requireCjs("./lib/qr/renderer/svg-tag.js");
 
-const ROOT = path.dirname(new URL(import.meta.url).pathname);
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const SECURITY_HEADERS = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 8651);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".ttf": "font/ttf" };
-const json = (res, status, body) => res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
+const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
 
 function serveStatic(req, res, pathname) {
   const rel = pathname === "/" ? "index.html" : pathname.replace(/^\//, "");
@@ -31,7 +33,7 @@ function serveStatic(req, res, pathname) {
   try {
     const st = fs.statSync(file);
     if (!st.isFile()) return false;
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
     return res.end(req.method === "HEAD" ? undefined : fs.readFileSync(file));
   } catch { return false; }
 }
@@ -56,14 +58,17 @@ const WALLETS = {
 };
 const bridgePasswords = {};
 function password(walletId) {
-  if (bridgePasswords[walletId] !== undefined) return bridgePasswords[walletId];
+  // Cache only a found password: a missing file at startup must not block
+  // sign-in forever when the operator creates the file later.
+  if (bridgePasswords[walletId]) return bridgePasswords[walletId];
   // Per-wallet files first (BRIDGE_W1_PASSWORD_FILE, BRIDGE_W2_PASSWORD_FILE),
   // then the shared BRIDGE_PASSWORD_FILE fallback.
   const perWallet = walletId === "wallet1" ? process.env.BRIDGE_W1_PASSWORD_FILE : process.env.BRIDGE_W2_PASSWORD_FILE;
   const file = perWallet || process.env.BRIDGE_PASSWORD_FILE || "";
-  try { bridgePasswords[walletId] = file ? fs.readFileSync(file, "utf8").trim() : ""; }
-  catch { bridgePasswords[walletId] = ""; }
-  return bridgePasswords[walletId];
+  let pw = "";
+  try { pw = file ? fs.readFileSync(file, "utf8").trim() : ""; } catch { pw = ""; }
+  if (pw) bridgePasswords[walletId] = pw;
+  return pw;
 }
 function runWave(walletId, args, timeoutMs = 60000, extraEnv = {}) {
   return new Promise((resolve) => {
@@ -104,9 +109,19 @@ function waveJson(res, r, fallbackMsg) {
 function readBody(req) {
   return new Promise((resolve) => {
     let data = "";
-    req.on("data", (chunk) => { data += chunk; if (data.length > 65536) req.destroy(); });
-    req.on("end", () => { try { resolve(JSON.parse(data || "{}")); } catch { resolve(null); } });
-    req.on("error", () => resolve(null));
+    let done = false;
+    let over = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    req.on("data", (chunk) => {
+      // Once over the limit, resolve null at once (the handler answers 400)
+      // and discard the rest of the upload. Destroying the socket here
+      // would RST the connection before that 400 reaches the client.
+      if (over) return;
+      data += chunk;
+      if (data.length > 65536) { over = true; data = ""; finish(null); }
+    });
+    req.on("end", () => { try { finish(JSON.parse(data || "{}")); } catch { finish(null); } });
+    req.on("error", () => finish(null));
   });
 }
 async function getInfo(walletId) {
@@ -120,6 +135,15 @@ async function handleBridge(req, res, pathname) {
   // Localhost only: the Host header must name this machine. The per-start
   // token below keeps other local processes and websites out of the bridge.
   if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.host || "")) return json(res, 403, { error: "Forbidden" });
+  // Browsers send Origin on cross-origin requests. A website on another
+  // origin must not mint a session or drive the bridge from the visitor's
+  // browser; the wallet page itself always runs on a localhost origin.
+  const origin = req.headers.origin;
+  if (origin) {
+    let ownOrigin = false;
+    try { const u = new URL(origin); ownOrigin = u.hostname === "localhost" || u.hostname === "127.0.0.1"; } catch { ownOrigin = false; }
+    if (!ownOrigin) return json(res, 403, { error: "Forbidden" });
+  }
   if (pathname === "/bridge/session" && req.method === "GET") return json(res, 200, { token: TOKEN });
   if (req.headers["x-ye-bridge-token"] !== TOKEN) return json(res, 401, { error: "Unauthorized" });
 
@@ -210,7 +234,7 @@ async function handleBridge(req, res, pathname) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
-  if (url.pathname === "/healthz") { res.writeHead(200, { "Content-Type": "text/plain" }).end("ok"); return; }
+  if (url.pathname === "/healthz") { res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": "text/plain" }).end("ok"); return; }
   if (url.pathname.startsWith("/bridge/")) { try { return await handleBridge(req, res, url.pathname); } catch { return json(res, 500, { error: "bridge error" }); } }
   if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "Not found" });
   if (!serveStatic(req, res, url.pathname)) json(res, 404, { error: "Not found" });

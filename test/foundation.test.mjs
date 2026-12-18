@@ -64,6 +64,11 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /getCapabilities\(\)/, "scan reads device capabilities");
   assert.match(html, /scanTorchBtn/, "torch control ships for low light");
   assert.match(html, /sendModeOnchain/, "on-chain exit mode ships");
+  assert.match(html, /connectPanel/, "disconnected state explains how to connect the local wallet");
+  assert.match(html, /Connect again/, "disconnected state offers a reconnect action");
+  assert.match(html, /Wallet locked/, "locked wallet state is stated plainly on load");
+  assert.match(html, /pending out/, "pending-out exits are shown beside the balance");
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 
@@ -100,6 +105,7 @@ test("static hosting config serves public/", () => {
   // builds that instead of serving public/ (Vercel CLI 69 build log,
   // 2026-12-18). Null disables the preset so hosting stays purely static.
   assert.equal(v.framework, null, "no framework preset: Vercel serves public/ statically");
+  assert.match(JSON.stringify(v.headers || []), /nosniff/, "production static responses carry nosniff");
 });
 
 test("bridge passes through to a local wallet binary when enabled", async () => {
@@ -190,6 +196,53 @@ else console.log("{}");
     assert.equal(qrHuge.status, 400, "oversize qr text rejected");
     const qrNoToken = await fetch(`${base}/bridge/qr`, { method: "POST", body: JSON.stringify({ text: "lntbs1fake" }) });
     assert.equal(qrNoToken.status, 401, "qr endpoint needs the bridge token");
+
+    const foreign = await fetch(`${base}/bridge/session`, { headers: { Origin: "https://evil.example" } });
+    assert.equal(foreign.status, 403, "foreign Origin cannot mint a bridge session");
+    const own = await fetch(`${base}/bridge/session`, { headers: { Origin: base } });
+    assert.equal(own.status, 200, "the wallet page's own Origin still connects");
+
+    const oversize = await fetch(`${base}/bridge/wallet1/recv`, {
+      method: "POST", headers: H,
+      body: JSON.stringify({ amt: 7000, memo: "x".repeat(70000) }),
+      signal: AbortSignal.timeout(8000),
+    });
+    assert.equal(oversize.status, 400, "oversize request bodies are rejected, not hung");
+  } finally {
+    srv.kill("SIGTERM");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("bridge sign-in picks up a password file created after startup", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ye-bridge-pw-test-"));
+  const fake = path.join(dir, "wavecli-fake.mjs");
+  fs.writeFileSync(fake, `#!/usr/bin/env node
+const a = process.argv.slice(2).join(" ");
+if (a.includes("getinfo")) console.log(JSON.stringify({ wallet_state: "WALLET_STATE_READY", network: "signet", block_height: 335711 }));
+else console.log("{}");
+`);
+  fs.chmodSync(fake, 0o755);
+  const pwFile = path.join(dir, "late.pass"); // created only after start
+  const BP = 18933;
+  const srv = spawn("node", ["server.mjs"], {
+    cwd: root,
+    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_W2_PASSWORD_FILE: pwFile },
+    stdio: "ignore",
+  });
+  const base = `http://127.0.0.1:${BP}`;
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`${base}/healthz`); if (r.ok) break; } catch { /* booting */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const { token } = await (await fetch(`${base}/bridge/session`)).json();
+    const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
+    const early = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
+    assert.equal(early.status, 400, "no password file yet: sign-in unavailable");
+    fs.writeFileSync(pwFile, "test-dummy-password\n");
+    const late = await (await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(late.ok, true, "sign-in works once the password file exists, without a restart");
   } finally {
     srv.kill("SIGTERM");
     fs.rmSync(dir, { recursive: true, force: true });
