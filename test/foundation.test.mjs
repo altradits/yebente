@@ -41,12 +41,14 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.equal(r.status, 200);
   const html = await r.text();
   assert.match(html, /wavelength\.svg/, "symbol is on the page");
-  assert.match(html, /foundation/i, "stage is stated plainly");
+  assert.match(html, /stage v0\.2/i, "stage is stated plainly");
   // Demo-wallet look (yebente.onrender.com design tokens): dark plum canvas,
   // brand purple primary. Guards against drifting back to the placeholder look.
   assert.match(html, /#120e16/i, "demo dark canvas");
   assert.match(html, /#763698/i, "demo brand purple");
   assert.match(html, /Current Balance/, "demo balance label");
+  assert.match(html, /10,000 sats/, "demo balance figure shows");
+  assert.match(html, /Demo balance/, "demo figure is labelled as demo");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 
