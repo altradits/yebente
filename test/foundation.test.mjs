@@ -111,11 +111,13 @@ else if (a.includes("unlock-mode")) console.log("{}");
 else console.log("{}");
 `);
   fs.chmodSync(fake, 0o755);
+  const pwFile = path.join(dir, "w1.pass");
+  fs.writeFileSync(pwFile, "test-dummy-password\n"); // dummy value, exists only to prove the file path
 
   const BP = 18932;
   const srv = spawn("node", ["server.mjs"], {
     cwd: root,
-    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake },
+    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_W1_PASSWORD_FILE: pwFile },
     stdio: "ignore",
   });
   const base = `http://127.0.0.1:${BP}`;
@@ -157,6 +159,11 @@ else console.log("{}");
 
     const act = await (await fetch(`${base}/bridge/wallet1/activity`, { method: "POST", headers: H, body: "{}" })).json();
     assert.ok(Array.isArray(act) && act[0].kind === "RECV", "activity passes through entries");
+
+    const unlocked = await (await fetch(`${base}/bridge/wallet1/unlock`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(unlocked.ok, true, "wallet 1 signs in from its server-side password file");
+    const noFile = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
+    assert.equal(noFile.status, 400, "wallet without a password file cannot sign in");
   } finally {
     srv.kill("SIGTERM");
     fs.rmSync(dir, { recursive: true, force: true });

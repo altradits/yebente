@@ -47,13 +47,16 @@ const WALLETS = {
     `--rpcserver=${process.env.BRIDGE_W2_RPC || "127.0.0.1:10039"}`,
   ],
 };
-let bridgePassword = null;
-function password() {
-  if (bridgePassword !== null) return bridgePassword;
-  const file = process.env.BRIDGE_PASSWORD_FILE || "";
-  try { bridgePassword = file ? fs.readFileSync(file, "utf8").trim() : ""; }
-  catch { bridgePassword = ""; }
-  return bridgePassword;
+const bridgePasswords = {};
+function password(walletId) {
+  if (bridgePasswords[walletId] !== undefined) return bridgePasswords[walletId];
+  // Per-wallet files first (BRIDGE_W1_PASSWORD_FILE, BRIDGE_W2_PASSWORD_FILE),
+  // then the shared BRIDGE_PASSWORD_FILE fallback.
+  const perWallet = walletId === "wallet1" ? process.env.BRIDGE_W1_PASSWORD_FILE : process.env.BRIDGE_W2_PASSWORD_FILE;
+  const file = perWallet || process.env.BRIDGE_PASSWORD_FILE || "";
+  try { bridgePasswords[walletId] = file ? fs.readFileSync(file, "utf8").trim() : ""; }
+  catch { bridgePasswords[walletId] = ""; }
+  return bridgePasswords[walletId];
 }
 function runWave(walletId, args, timeoutMs = 60000, extraEnv = {}) {
   return new Promise((resolve) => {
@@ -165,8 +168,8 @@ async function handleBridge(req, res, pathname) {
 
   // action === "unlock": the password lives only in a server-side file the
   // operator controls (0600). It is never sent to or stored by the browser.
-  const pw = password();
-  if (!pw) return json(res, 400, { error: "Set BRIDGE_PASSWORD_FILE on the server to enable wallet sign-in" });
+  const pw = password(walletId);
+  if (!pw) return json(res, 400, { error: "Set a bridge password file on the server to enable wallet sign-in" });
   await runWave(walletId, ["unlock"], 60000, { WAVED_WALLET_PASSWORD: pw });
   for (let i = 0; i < 10; i++) {
     const info = await getInfo(walletId);
