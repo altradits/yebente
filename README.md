@@ -4,7 +4,7 @@
 
 A self-custodial Bitcoin wallet built on Wavelength. Built on Wavelength, an Ark-based system with Lightning interoperability from Lightning Labs.
 
-**Live site:** [yebentew.vercel.app](https://yebentew.vercel.app/). The static landing preview, served from `public/`. Wallet features arrive stage by stage; see Status below.
+**Live site:** [yebente.vercel.app](https://yebente.vercel.app/). The static landing preview, served from `public/`. Wallet features arrive stage by stage; see Status below.
 
 This is a separate wallet from the custodial YeBente starter wallet that runs in the Altradits site repo. This one never holds user keys or coins. The user keeps their keys on their own device, and Bitcoin can exit to the base chain without the operator.
 
