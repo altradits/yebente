@@ -10,6 +10,13 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
+
+// Vendored QR encoder (MIT, see lib/qr/LICENSE). CommonJS files under
+// lib/qr carry their own package.json so they load despite type: module here.
+const requireCjs = createRequire(import.meta.url);
+const QRCodeCore = requireCjs("./lib/qr/core/qrcode.js");
+const QRSvg = requireCjs("./lib/qr/renderer/svg-tag.js");
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const PUBLIC = path.join(ROOT, "public");
@@ -88,6 +95,12 @@ function parseLoose(text) {
   }
   return null;
 }
+function waveJson(res, r, fallbackMsg) {
+  const data = parseLoose(r.out);
+  if (data && !data.error) return json(res, 200, data);
+  const msg = data?.error?.message || r.out.trim().slice(0, 300) || fallbackMsg;
+  return json(res, 502, { error: msg });
+}
 function readBody(req) {
   return new Promise((resolve) => {
     let data = "";
@@ -125,6 +138,19 @@ async function handleBridge(req, res, pathname) {
     return json(res, 200, { bridge: true, network: "signet", wallets });
   }
 
+  if (pathname === "/bridge/qr" && req.method === "POST") {
+    const body = await readBody(req);
+    if (body === null) return json(res, 400, { error: "Bad JSON" });
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 1600) return json(res, 400, { error: "text must be 1 to 1600 characters" });
+    try {
+      const data = QRCodeCore.create(text, { errorCorrectionLevel: "M" });
+      return json(res, 200, { svg: QRSvg.render(data, { margin: 2 }) });
+    } catch {
+      return json(res, 400, { error: "text does not fit in a QR code" });
+    }
+  }
+
   const m = pathname.match(/^\/bridge\/(wallet1|wallet2)\/(balance|recv|send|activity|unlock)$/);
   if (!m || req.method !== "POST") return json(res, 404, { error: "Not found" });
   const [, walletId, action] = m;
@@ -133,37 +159,32 @@ async function handleBridge(req, res, pathname) {
 
   if (action === "balance") {
     const r = await runWave(walletId, ["balance"]);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "balance failed" });
+    return waveJson(res, r, "balance failed");
   }
 
   if (action === "activity") {
     const r = await runWave(walletId, ["activity", "--format", "json"]);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "activity failed" });
+    return waveJson(res, r, "activity failed");
   }
 
   if (action === "recv") {
     if (body.onchain === true) {
       const r = await runWave(walletId, ["recv", "--onchain"]);
-      const data = parseLoose(r.out);
-      return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "boarding address failed" });
+      return waveJson(res, r, "boarding address failed");
     }
     const amt = Number(body.amt);
     if (!Number.isInteger(amt) || amt < 1 || amt > Number.MAX_SAFE_INTEGER) return json(res, 400, { error: "amt must be a whole number of sats" });
     const args = ["recv", "--offchain", "--amt", String(amt)];
     if (typeof body.memo === "string" && body.memo.trim()) args.push("--memo", body.memo.trim().slice(0, 200));
     const r = await runWave(walletId, args, 120000);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "invoice creation failed" });
+    return waveJson(res, r, "invoice creation failed");
   }
 
   if (action === "send") {
     const invoice = typeof body.invoice === "string" ? body.invoice.trim() : "";
     if (!/^ln[A-Za-z0-9]{20,2000}$/.test(invoice)) return json(res, 400, { error: "invoice must be a BOLT-11 invoice" });
     const r = await runWave(walletId, ["send", invoice, "--offchain", "--force"], 330000);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "send failed" });
+    return waveJson(res, r, "send failed");
   }
 
   // action === "unlock": the password lives only in a server-side file the

@@ -292,12 +292,17 @@ YEBENTE_BRIDGE=1 WAVE_CLI=$BIN/wavecli PORT=8765 BRIDGE_W1_DATADIR=$HOME/.yebent
 
 Open http://localhost:8765.
 Journey through the screens: on Wallet 1, Receive, enter amount
-and memo, Create invoice, copy it. Switch to Wallet 2, Send, paste
-the invoice, Pay invoice. The result line shows amount, fee,
-settlement, and status. Balances and Activity refresh on both
-wallets. A wallet that is not ready shows an Unlock wallet button,
-which signs in from the server-side password file. No password
-prompt ever appears in the browser.
+and memo, Create invoice. The invoice shows as text and as a QR
+code rendered by the bridge. Switch to Wallet 2, Send, scan the QR
+with the Scan invoice QR button (Chrome or Edge camera, per-frame
+detection at your camera's best resolution with tap-to-refocus,
+torch and zoom controls where the device offers them, and an
+enhanced-image fallback pass for dim or blurry frames; paste the
+invoice text anywhere else), then Pay invoice. The result line
+shows amount, fee, settlement, and status. Balances and Activity
+refresh on both wallets. A wallet that is not ready shows an
+Unlock wallet button, which signs in from the server-side
+password file. No password prompt ever appears in the browser.
 
 ### 6. The daily routine (any other time)
 
