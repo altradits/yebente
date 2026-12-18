@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Production hardening (v0.2 wallet proof)
+
+- Hosted preview explains the local bridge and offers reconnect, instead of dead controls.
+- Locked or unreachable wallets state themselves plainly on load; pending-out exits show beside the balance.
+- Bridge rejects foreign-Origin browser requests, oversize bodies, and stale missing password files.
+- Static responses carry nosniff and referrer hardening headers.
+
 ### Foundation (v0.1)
 
 - Repo set out as the Wavelength wallet project: symbol, README,

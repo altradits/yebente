@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YeBente Wavelength: self-custodial Bitcoin wallet, foundation preview</title>
-<meta name="description" content="Preview of the YeBente Wavelength wallet, a self-custodial Bitcoin wallet in foundation stage. Private circle pilot for Ethiopia and Kenya. No funds held here yet.">
+<title>YeBente Wavelength: self-custodial Bitcoin wallet</title>
+<meta name="description" content="YeBente Wavelength wallet, stage v0.2 on Signet. Self-custodial: your keys stay on your device and no funds are held here. Private pilot for Ethiopia and Kenya.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@
   .panel textarea { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; line-height: 1.5; word-break: break-all; resize: vertical; }
   .panel input:focus, .panel textarea:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
   .panel .row-btns { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
+  .panel code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.1rem 0.35rem; word-break: break-all; }
   .err { color: #f0a3a3; font-size: 0.82rem; margin: 0.6rem 0 0; line-height: 1.5; }
   .ok-line { color: var(--blush); font-size: 0.85rem; font-weight: 600; margin: 0.7rem 0 0; line-height: 1.5; }
   .activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -113,8 +114,8 @@
     <p class="demo-tag" id="balanceTag">No local wallet connected</p>
 
     <div class="switcher" id="walletSwitcher" hidden>
-      <button type="button" data-wallet="wallet1" class="active">Wallet 1</button>
-      <button type="button" data-wallet="wallet2">Wallet 2</button>
+      <button type="button" data-wallet="wallet1" class="active" aria-pressed="true">Wallet 1</button>
+      <button type="button" data-wallet="wallet2" aria-pressed="false">Wallet 2</button>
     </div>
     <div class="unlock-row" id="unlockRow" hidden>
       <button type="button" class="mini-btn ghost" id="unlockBtn">Unlock wallet</button>
@@ -122,15 +123,24 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn primary" id="recvBtn" disabled title="Receive arrives with the testnet stage">
+      <button type="button" class="btn primary" id="recvBtn" disabled title="Connect the local wallet first">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
         Receive
       </button>
-      <button type="button" class="btn ghost" id="sendBtn" disabled title="Send arrives with the testnet stage">
+      <button type="button" class="btn ghost" id="sendBtn" disabled title="Connect the local wallet first">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></svg>
         Send
       </button>
     </div>
+
+    <section class="panel" id="connectPanel" hidden>
+      <p class="ok-line" style="margin-top: 0;">Wallet runs on this device</p>
+      <p class="mini-status">Receive and Send talk to a local bridge on your own machine, never to this hosted page. No keys or coins are held here. Start the bridge in the project folder with <code>YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli npm start</code>, then open the localhost address it prints and choose Connect again.</p>
+      <div class="row-btns">
+        <button type="button" class="mini-btn" id="connectBtn">Connect again</button>
+      </div>
+      <p class="err" id="connectErr" hidden></p>
+    </section>
 
     <section class="panel" id="recvPanel" hidden>
       <label for="recvAmt">Amount in sats</label>
@@ -216,7 +226,7 @@
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     var data = await res.json().catch(function () { return {}; });
-    if (!res.ok) throw new Error(data.error || ("Request failed (" + res.status + ")"));
+    if (!res.ok) { var err = new Error(data.error || ("Request failed (" + res.status + ")")); err.status = res.status; throw err; }
     return data;
   }
   function entries(data) {
@@ -270,12 +280,27 @@
     var st = await api("/bridge/status");
     var w = (st.wallets || []).find(function (x) { return x.id === S.wallet; }) || {};
     document.getElementById("unlockRow").hidden = !!w.ready;
+    [document.getElementById("recvBtn"), document.getElementById("sendBtn")].forEach(function (b) {
+      b.disabled = !w.ready;
+      b.classList.toggle("live", !!w.ready);
+      b.title = w.ready ? "" : "Unlock the wallet first";
+    });
+    if (!w.ready) {
+      S.shown = "— sats";
+      tagEl.textContent = (w.state && w.state !== "unknown") ? "Wallet locked · unlock to continue" : "Wallet unreachable";
+      applyBalance();
+      return;
+    }
     var bal = await api("/bridge/" + S.wallet + "/balance", {});
     S.shown = fmt(bal.confirmed_sat) + " sats";
-    var pend = Number(bal.pending_in_sat || 0);
-    tagEl.textContent = "Signet · Wallet " + S.wallet.slice(-1) + (pend > 0 ? (" · " + fmt(pend) + " pending in") : "");
+    var pin = Number(bal.pending_in_sat || 0);
+    var pout = Number(bal.pending_out_sat || 0);
+    var bits = ["Signet · Wallet " + S.wallet.slice(-1)];
+    if (pin > 0) bits.push(fmt(pin) + " pending in");
+    if (pout > 0) bits.push(fmt(pout) + " pending out");
+    tagEl.textContent = bits.join(" · ");
     applyBalance();
-    await loadActivity();
+    try { await loadActivity(); } catch (e) { /* Balance stays current; activity retries on the next refresh. */ }
   }
   async function loadQr(text) {
     var box = document.getElementById("recvQrBox");
@@ -305,6 +330,7 @@
     S.token = sess.token;
     var st = await api("/bridge/status");
     if (!st.bridge) return false;
+    document.getElementById("connectPanel").hidden = true;
 
     var recvErr = document.getElementById("recvErr");
     var sendErr = document.getElementById("sendErr");
@@ -319,15 +345,23 @@
     document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
       b.addEventListener("click", function () {
         if (S.wallet === b.getAttribute("data-wallet")) return;
-        document.querySelectorAll("#walletSwitcher button").forEach(function (x) { x.classList.toggle("active", x === b); });
+        document.querySelectorAll("#walletSwitcher button").forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle("active", on);
+          x.setAttribute("aria-pressed", on ? "true" : "false");
+        });
         S.wallet = b.getAttribute("data-wallet");
+        stopScan();
         sendResult.hidden = true;
         showErr(recvErr, ""); showErr(sendErr, "");
-        refreshWallet().catch(function (e) { showErr(recvErr, e.message); });
+        refreshWallet().catch(function (e) {
+          var s = document.getElementById("unlockStatus");
+          s.hidden = false; s.textContent = e.message;
+        });
       });
     });
-    rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) sendPanel.hidden = true; });
-    sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) recvPanel.hidden = true; });
+    rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) { sendPanel.hidden = true; stopScan(); } });
+    sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) recvPanel.hidden = true; else stopScan(); });
 
     document.getElementById("unlockBtn").addEventListener("click", async function () {
       var statusEl = document.getElementById("unlockStatus");
@@ -342,8 +376,8 @@
 
     document.getElementById("recvCreate").addEventListener("click", async function () {
       var btn = this;
-      var amt = parseInt(document.getElementById("recvAmt").value, 10);
-      if (!(amt > 0)) return showErr(recvErr, "Enter a whole amount in sats.");
+      var amt = Number(document.getElementById("recvAmt").value);
+      if (!Number.isInteger(amt) || !(amt > 0)) return showErr(recvErr, "Enter a whole amount in sats.");
       showErr(recvErr, "");
       busy(btn, true, "Creating…");
       try {
@@ -373,8 +407,12 @@
     document.getElementById("recvCopy").addEventListener("click", async function () {
       var btn = this;
       var out = document.getElementById("recvOut");
-      try { await navigator.clipboard.writeText(out.value); }
-      catch (e) { out.select(); document.execCommand("copy"); }
+      var copied = false;
+      try { await navigator.clipboard.writeText(out.value); copied = true; }
+      catch (e) {
+        try { out.select(); copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+      }
+      if (!copied) return showErr(recvErr, "Copy failed here. Select the text and copy it manually.");
       btn.textContent = "Copied";
       setTimeout(function () { btn.textContent = "Copy"; }, 1500);
     });
@@ -395,8 +433,8 @@
       var payload = { invoice: inv };
       var amtVal = 0;
       if (onchain) {
-        amtVal = parseInt(document.getElementById("sendAmt").value, 10);
-        if (!(amtVal > 0)) return showErr(sendErr, "Enter a whole amount in sats.");
+        amtVal = Number(document.getElementById("sendAmt").value);
+        if (!Number.isInteger(amtVal) || !(amtVal > 0)) return showErr(sendErr, "Enter a whole amount in sats.");
         payload = { onchain: true, address: inv, amt: amtVal };
       }
       showErr(sendErr, "");
@@ -575,7 +613,27 @@
     await refreshWallet();
     return true;
   }
-  initBridge().catch(function () { /* No bridge: the preview stays as it is. */ });
+  function showConnect(msg) {
+    var p = document.getElementById("connectPanel");
+    if (p) p.hidden = false;
+    if (msg) showErr(document.getElementById("connectErr"), msg);
+  }
+  var bootRetried = false;
+  function boot() {
+    initBridge().then(function (ok) { if (!ok) showConnect(""); }).catch(function (e) {
+      if (e && e.status === 401 && !bootRetried) { bootRetried = true; S.token = null; boot(); return; }
+      showConnect(e && e.message ? e.message : "");
+    });
+  }
+  document.getElementById("connectBtn").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true;
+    showErr(document.getElementById("connectErr"), "");
+    S.token = null;
+    boot();
+    setTimeout(function () { btn.disabled = false; }, 1200);
+  });
+  boot();
 </script>
 </body>
 </html>

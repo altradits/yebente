@@ -4,7 +4,7 @@
 
 A self-custodial Bitcoin wallet built on Wavelength. Built on Wavelength, an Ark-based system with Lightning interoperability from Lightning Labs.
 
-**Live site:** [yebente.vercel.app](https://yebente.vercel.app/). The static landing preview, served from `public/`. Wallet features arrive stage by stage; see Status below.
+**Live site:** [yebente.vercel.app](https://yebente.vercel.app/), served statically from `public/`. The hosted page runs in preview mode: no bridge, no keys, no funds. The working wallet (balance, receive, send, activity, sign-in) runs through the local bridge on your own machine. See Status and Run it below.
 
 This is a separate wallet from the custodial YeBente starter wallet that runs in the Altradits site repo. This one never holds user keys or coins. The user keeps their keys on their own device, and Bitcoin can exit to the base chain without the operator.
 
@@ -14,9 +14,9 @@ This is a separate wallet from the custodial YeBente starter wallet that runs in
 
 Built by Stanley Thuita and a small circle of friends, with the first team in Ethiopia. This is a private pilot for people we know, not a public launch. The goal it serves: Bitcoin off-ramping in Ethiopia, in a small circle first, through ramp layers this team builds and operates separately. Wavelength itself includes no fiat on-ramp or off-ramp.
 
-## Status: v0.1 foundation
+## Status: v0.2 Signet wallet proof, v0.3 exit drill under way
 
-The custodial model and every partner API from the earlier standalone extraction have been removed. What remains is the foundation: this layout, the staged plan in [VERSIONS.md](VERSIONS.md), and a static landing page. No wallet features exist yet. Testnet stages come next and cost nothing.
+The page is a working wallet face: balance, receive (invoice with QR, or boarding address), send (in-Ark by invoice or camera scan, or on-chain cooperative exit), activity, and server-side sign-in, all through the opt-in localhost bridge to the operator's own Signet wallets. The hosted site serves the same page in preview mode only, because a public host must never hold wallet credentials. The v0.3 drill is in progress on Signet: send-onward is complete, cooperative exits are broadcast and registered, and the unilateral exit gate stays open until an unroll sweep lands after its 512-block wait. No mainnet pilot starts before that gate passes. See [docs/transaction-register.md](docs/transaction-register.md) and [docs/signet-quickstart.md](docs/signet-quickstart.md).
 
 Stablecoins are out of scope until Wavelength supports them in production. A later gated stage covers going to USDT for the circle once that support exists and passes its own review. See VERSIONS.md.
 
