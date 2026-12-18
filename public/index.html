@@ -69,6 +69,9 @@
   .activity-list .a-kind { color: var(--blush); font-weight: 700; }
   .activity-list .a-amt { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; color: var(--ivory); white-space: nowrap; }
   .activity-list .a-sub { color: var(--lilac); margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; word-break: break-word; }
+  #recvQrBox { margin-top: 0.7rem; }
+  #recvQrBox svg { width: 220px; height: 220px; max-width: 100%; background: #fff; border-radius: 12px; padding: 10px; }
+  #scanVideo { width: 100%; border-radius: 12px; margin-top: 0.6rem; background: #000; }
   [hidden] { display: none !important; }
   h2 { font-size: 0.875rem; font-weight: 700; color: var(--ivory); margin: 1.4rem 0 0.5rem; }
   .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; padding: 1.6rem 1rem; }
@@ -141,10 +144,15 @@
       <div class="row-btns" id="recvCopyRow" hidden>
         <button type="button" class="mini-btn ghost" id="recvCopy">Copy</button>
       </div>
+      <div id="recvQrBox" hidden></div>
       <p class="err" id="recvErr" hidden></p>
     </section>
 
     <section class="panel" id="sendPanel" hidden>
+      <div class="row-btns" style="margin-top: 0;">
+        <button type="button" class="mini-btn ghost" id="scanBtn">Scan invoice QR</button>
+      </div>
+      <video id="scanVideo" playsinline muted hidden></video>
       <label for="sendInv">Lightning invoice</label>
       <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
       <div class="row-btns">
@@ -259,6 +267,16 @@
     applyBalance();
     await loadActivity();
   }
+  async function loadQr(text) {
+    var box = document.getElementById("recvQrBox");
+    box.hidden = true;
+    box.innerHTML = "";
+    if (!S.token) return;
+    try {
+      var d = await api("/bridge/qr", { text: text });
+      if (d.svg) { box.innerHTML = d.svg; box.hidden = false; }
+    } catch (e) { /* Text and copy stay available without the QR image. */ }
+  }
   function setRecvOut(label, text) {
     var labelEl = document.getElementById("recvOutLabel");
     var out = document.getElementById("recvOut");
@@ -267,6 +285,7 @@
     out.value = text;
     out.hidden = false;
     document.getElementById("recvCopyRow").hidden = false;
+    loadQr(text);
   }
   async function initBridge() {
     var sessRes = await fetch("/bridge/session").catch(function () { return null; });
@@ -365,6 +384,46 @@
         await refreshWallet();
       } catch (e) { showErr(sendErr, e.message); }
       finally { busy(btn, false, "Pay invoice"); }
+    });
+
+    var scanBtn = document.getElementById("scanBtn");
+    var scanVideo = document.getElementById("scanVideo");
+    var scanStream = null;
+    var scanTimer = null;
+    function stopScan() {
+      if (scanTimer) clearInterval(scanTimer);
+      scanTimer = null;
+      if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; }
+      scanVideo.hidden = true;
+      scanBtn.textContent = "Scan invoice QR";
+    }
+    scanBtn.addEventListener("click", async function () {
+      if (scanStream) { stopScan(); return; }
+      if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showErr(sendErr, "Camera scan needs Chrome or Edge here. Paste the invoice instead.");
+        return;
+      }
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        scanVideo.srcObject = scanStream;
+        scanVideo.hidden = false;
+        await scanVideo.play();
+        var detector = new BarcodeDetector({ formats: ["qr_code"] });
+        scanBtn.textContent = "Stop scanning";
+        scanTimer = setInterval(async function () {
+          try {
+            var codes = await detector.detect(scanVideo);
+            if (codes && codes[0] && codes[0].rawValue) {
+              document.getElementById("sendInv").value = codes[0].rawValue;
+              showErr(sendErr, "");
+              stopScan();
+            }
+          } catch (e) { /* keep scanning */ }
+        }, 350);
+      } catch (e) {
+        showErr(sendErr, "Camera unavailable. Paste the invoice instead.");
+        stopScan();
+      }
     });
 
     await refreshWallet();

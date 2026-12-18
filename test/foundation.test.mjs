@@ -58,6 +58,8 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.doesNotMatch(html, /Demo balance/, "no mock balance label");
   assert.match(html, /No local wallet connected/, "preview states no wallet is connected");
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
+  assert.match(html, /recvQrBox/, "invoice QR container ships");
+  assert.match(html, /BarcodeDetector/, "camera scan ships with paste fallback");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 
@@ -167,6 +169,16 @@ else console.log("{}");
     assert.equal(unlocked.ok, true, "wallet 1 signs in from its server-side password file");
     const noFile = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
     assert.equal(noFile.status, 400, "wallet without a password file cannot sign in");
+
+    const qr = await (await fetch(`${base}/bridge/qr`, { method: "POST", headers: H, body: JSON.stringify({ text: inv.invoice.invoice }) })).json();
+    assert.match(qr.svg, /^<svg/, "bridge renders a QR svg for invoices");
+    assert.ok(qr.svg.length > 1000, "qr svg carries the full matrix");
+    const qrEmpty = await fetch(`${base}/bridge/qr`, { method: "POST", headers: H, body: JSON.stringify({ text: "" }) });
+    assert.equal(qrEmpty.status, 400, "empty qr text rejected");
+    const qrHuge = await fetch(`${base}/bridge/qr`, { method: "POST", headers: H, body: JSON.stringify({ text: "x".repeat(5000) }) });
+    assert.equal(qrHuge.status, 400, "oversize qr text rejected");
+    const qrNoToken = await fetch(`${base}/bridge/qr`, { method: "POST", body: JSON.stringify({ text: "lntbs1fake" }) });
+    assert.equal(qrNoToken.status, 401, "qr endpoint needs the bridge token");
   } finally {
     srv.kill("SIGTERM");
     fs.rmSync(dir, { recursive: true, force: true });

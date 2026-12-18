@@ -10,6 +10,13 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
+
+// Vendored QR encoder (MIT, see lib/qr/LICENSE). CommonJS files under
+// lib/qr carry their own package.json so they load despite type: module here.
+const requireCjs = createRequire(import.meta.url);
+const QRCodeCore = requireCjs("./lib/qr/core/qrcode.js");
+const QRSvg = requireCjs("./lib/qr/renderer/svg-tag.js");
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const PUBLIC = path.join(ROOT, "public");
@@ -123,6 +130,19 @@ async function handleBridge(req, res, pathname) {
       });
     }
     return json(res, 200, { bridge: true, network: "signet", wallets });
+  }
+
+  if (pathname === "/bridge/qr" && req.method === "POST") {
+    const body = await readBody(req);
+    if (body === null) return json(res, 400, { error: "Bad JSON" });
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 1600) return json(res, 400, { error: "text must be 1 to 1600 characters" });
+    try {
+      const data = QRCodeCore.create(text, { errorCorrectionLevel: "M" });
+      return json(res, 200, { svg: QRSvg.render(data, { margin: 2 }) });
+    } catch {
+      return json(res, 400, { error: "text does not fit in a QR code" });
+    }
   }
 
   const m = pathname.match(/^\/bridge\/(wallet1|wallet2)\/(balance|recv|send|activity|unlock)$/);
