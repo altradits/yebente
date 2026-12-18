@@ -1,0 +1,63 @@
+# Architecture
+
+## What this is
+
+YeBente Wavelength is a separate, self-custodial Bitcoin wallet built on
+Wavelength: an Ark-based settlement layer with Lightning interoperability
+from Lightning Labs. It exists alongside the custodial YeBente starter
+wallet in the Altradits site repo. The two products make different
+promises and must never blur: custodial inside Altradits (site repo),
+self-custodial here.
+
+## How money moves
+
+- The wallet client holds the user's keys and signs payments. Keys also
+  back up through the SDK's passkey and recovery flows.
+- Receiving over Lightning runs as an atomic swap: the invoice's payment
+  hash locks a virtual HTLC (vHTLC) on Ark, the operator funds the
+  matching side while holding the incoming Lightning HTLC, and the
+  wallet claims its vHTLC. Balances are VTXOs, not channel balances.
+- Sending reverses the flow through a swap into Lightning or onward
+  on-chain.
+- Leaving Ark is unilateral: VTXOs can be claimed to Bitcoin without
+  the operator's cooperation. The exit drill is a stage gate (v0.3),
+  not a hope.
+
+## Trust table
+
+| Piece | Trusted for | Never trusted for |
+|---|---|---|
+| User device | holding keys | — (it is the custody boundary) |
+| Wavelength operator | liveness, liquidity, indexing | holding keys or spending funds |
+| Lightning network | payment routing | custody of Ark balances |
+| Bitcoin base chain | final settlement and exit | — |
+
+The operator sees swap metadata and sets the rail fee (quoted at 0.25%,
+paid by the user). It cannot spend user funds. Copy and UI must say
+this plainly, in sats, before any send.
+
+## What was removed in the foundation, and why
+
+The earlier standalone extraction carried the custodial site wallet with
+it: a server ledger (`lib/ywallet.js`), wallet API endpoints, a 20-sat
+unlock checked against the operator's own Lightning node, and partner
+integrations for mobile money, card payments, and mail. All of it is
+gone. This wallet holds no keys, runs no ledger, settles through no
+node, and calls no partner APIs. Off-ramps arrive later as Altradits'
+own layers per VERSIONS.md, never as embedded partner calls.
+
+## Browser security (stage-gated)
+
+The web wallet keeps keys in the browser, so its headers are custody
+infrastructure: cross-origin isolation as the Wavelength web runtime
+requires, a tight content security policy, and pinned dependencies.
+That work lands with the testnet stages and gets a fresh-eyes review
+before any mainnet pilot. Until then this repo serves a static landing
+page only.
+
+## Hosting
+
+Self-host with `npm start` (serves `public/`), or deploy `public/`
+statically (see `vercel.json` for Vercel, previews per branch). No
+environment secrets are needed for the foundation. Wallet stages will
+document their own configuration in their PRs.

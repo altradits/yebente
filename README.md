@@ -1,47 +1,48 @@
-# Ye₿ente wallet
+# YeBente Wavelength
 
-Ye₿ente is a starter Bitcoin wallet: open one in a minute, receive sats, cash out to M-Pesa.
+<p><img src="public/wavelength.svg" alt="Wavelength symbol" width="72"></p>
 
-This is the standalone Ye₿ente wallet app from [Altradits](https://github.com/altradits/altradits),
-extracted so anyone can run their own instance for their own users, the same
-way Altradits runs it for its users.
+A self-custodial Bitcoin wallet built on Wavelength. Built on Wavelength, an Ark-based system with Lightning interoperability from Lightning Labs.
 
-## Unlock: 20 sats, automatic
+This is a separate wallet from the custodial YeBente starter wallet that runs in the Altradits site repo. This one never holds user keys or coins. The user keeps their keys on their own device, and Bitcoin can exit to the base chain without the operator.
 
-Services stay locked until a **20 sats** Lightning invoice is paid:
+## Scope
 
-1. `POST /api/unlock/invoice` creates the invoice on your own node.
-2. Pay it with any Lightning wallet.
-3. `POST /api/unlock/status` with the `paymentHash` checks the invoice
-   against your node. Settled means unlocked, instantly, no human step.
+Built by Stanley Thuita and a small circle of friends, with the first team in Ethiopia. This is a private pilot for people we know, not a public launch. The goal it serves: Bitcoin off-ramping in Ethiopia, in a small circle first, through ramp layers this team builds and operates separately. Wavelength itself includes no fiat on-ramp or off-ramp.
 
-The fee goes to whoever runs this instance (it is your invoice), so a
-self-hoster earns the unlock fees from their own users. Set
-`UNLOCK_SATS` to change the amount, or `UNLOCK_OFF=1` for local
-development (never in production: it removes the gate).
+## Status: v0.1 foundation
 
-If your provider invoice cannot be checked automatically, set
-`UNLOCK_OPERATOR_CODE` and confirm with that code in the status call.
-It is never accepted silently.
+The custodial model and every partner API from the earlier standalone extraction have been removed. What remains is the foundation: this layout, the staged plan in [VERSIONS.md](VERSIONS.md), and a static landing page. No wallet features exist yet. Testnet stages come next and cost nothing.
+
+Stablecoins are out of scope until Wavelength supports them in production. A later gated stage covers going to USDT for the circle once that support exists and passes its own review. See VERSIONS.md.
 
 ## Run it
 
 ```sh
-cp .env.example .env   # fill in your node and mail settings
 npm install
-npm start              # default port 8651
+npm start          # http://localhost:8651
+npm test
 ```
 
-You need: Node 20+, a Lightning node reachable over REST
-(`LND_REST_URL` with the **invoice/readonly** macaroon, never the admin
-macaroon), a data directory (`DATA_DIR`) or Upstash Redis, and mail
-(SMTP env or sendmail) for codes. See `.env.example` for every variable.
+Node 20 or newer. No dependencies to install beyond Node itself, and no configuration is needed to run the foundation landing.
 
-Safety switch: while `<DATA_DIR>/lockdown.json` exists, sending pauses.
-Remove the file to resume.
+Deploy options, same files:
 
-## Origin
+- Self-host: `npm start` serves `public/` plus `/healthz`.
+- Vercel: `vercel.json` serves `public/` statically. Import this repo in Vercel and every branch gets a preview deployment you can monitor.
 
-Built by Altradits in Kisumu for everyday Bitcoin use. The app code here
-matches the Altradits deployment at the extraction commit; fixes land
-here first from now on.
+## Fees, honestly
+
+When the wallet opens, the Wavelength rail fee quoted today is 0.25%, paid by the user in sats and shown before sending. That fee belongs to the rail. Altradits earns nothing from it today, and there is no developer revenue sharing built in yet. Revenue, if any, comes from Altradits' own ramp and service layers only.
+
+## Trust, in one paragraph
+
+Keys live with the user. An operator coordinates Ark settlement and Lightning liquidity but cannot spend user funds: swaps are hash-locked and exit to Bitcoin is unilateral. The operator is trusted for liveness, fees, and sees swap metadata. Full model in [docs/architecture.md](docs/architecture.md).
+
+## Contributing
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Work moves stage by stage through the issues and milestones in this repo, cheapest and safest first. Testnet stages need no funds and no accounts.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

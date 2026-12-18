@@ -1,0 +1,6 @@
+# Every change needs the maintainer's review. Key handling, fee code,
+# browser security headers and deploy paths stand out for a fresh-eyes pass.
+*            @altradits
+/lib/       @altradits
+/test/      @altradits
+/.github/   @altradits
