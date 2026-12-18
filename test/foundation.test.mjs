@@ -63,6 +63,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /requestVideoFrameCallback/, "scan runs per video frame");
   assert.match(html, /getCapabilities\(\)/, "scan reads device capabilities");
   assert.match(html, /scanTorchBtn/, "torch control ships for low light");
+  assert.match(html, /sendModeOnchain/, "on-chain exit mode ships");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 
@@ -164,6 +165,13 @@ else console.log("{}");
     const sent = await (await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice }) })).json();
     assert.equal(sent.status, "COMPLETE");
     assert.equal(sent.amount_sat, -7000);
+
+    const onchain = await (await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pfakeboardingaddress000000000000000000", amt: 10000 }) })).json();
+    assert.equal(onchain.status, "COMPLETE", "on-chain cooperative exit passes through");
+    const badAddr = await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "not-an-address", amt: 10000 }) });
+    assert.equal(badAddr.status, 400, "invalid on-chain address rejected");
+    const badOnAmt = await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pfakeboardingaddress000000000000000000", amt: -1 }) });
+    assert.equal(badOnAmt.status, 400, "invalid on-chain amount rejected");
 
     const act = await (await fetch(`${base}/bridge/wallet1/activity`, { method: "POST", headers: H, body: "{}" })).json();
     assert.ok(Array.isArray(act) && act[0].kind === "RECV", "activity passes through entries");
