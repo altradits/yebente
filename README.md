@@ -6,6 +6,8 @@ A self-custodial Bitcoin wallet built on Wavelength. Built on Wavelength, an Ark
 
 This is a separate wallet from the custodial YeBente starter wallet that runs in the Altradits site repo. This one never holds user keys or coins. The user keeps their keys on their own device, and Bitcoin can exit to the base chain without the operator.
 
+**Users own their keys.** No server in this project ever holds a user's keys or coins. There is no wallet API, no ledger, and no recovery by the operator. When wallet features arrive, keys stay on the user's device, and losing them means losing access. That is the design, stated plainly.
+
 ## Scope
 
 Built by Stanley Thuita and a small circle of friends, with the first team in Ethiopia. This is a private pilot for people we know, not a public launch. The goal it serves: Bitcoin off-ramping in Ethiopia, in a small circle first, through ramp layers this team builds and operates separately. Wavelength itself includes no fiat on-ramp or off-ramp.
