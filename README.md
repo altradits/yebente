@@ -36,6 +36,7 @@ Deploy options, same files:
 
 - Self-host: `npm start` serves `public/` plus `/healthz`.
 - Vercel: `vercel.json` serves `public/` statically. Import this repo in Vercel and every branch gets a preview deployment you can monitor.
+- Local Signet wallet proof: `YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli npm start` serves the same page with live wallet screens (balance, receive, send, activity) talking to your own local Signet daemons. Localhost only, off by default, nothing held by the server. See [docs/signet-quickstart.md](docs/signet-quickstart.md).
 
 ## Fees, honestly
 

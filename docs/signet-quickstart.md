@@ -79,6 +79,45 @@ Spike exit criteria (VERSIONS.md v0.2): receipt confirmed, keys stayed
 on the device (check the daemon's network calls while receiving), the
 recovery path tried once, results recorded in the PR whatever they are.
 
+## Inside the wallet: the local bridge
+
+The same journey through the wallet screens, no terminal commands
+after setup. Run two daemons (wallet 2 in its own data dir):
+
+```sh
+waved --network=signet --wallet.type=lwwallet                                    # wallet 1
+waved --network=signet --wallet.type=lwwallet --datadir=/tmp/.waved2 --rpc.listenaddr=127.0.0.1:10039
+```
+
+Create and unlock both wallets as in section 2. Then start this repo
+with the bridge on:
+
+```sh
+YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli PORT=8765 node server.mjs
+```
+
+Open http://localhost:8765. Wallet 1 and Wallet 2 switch at the top
+of the balance card. Boarding address shows the receive address for
+faucet funding. Receive creates a Lightning invoice. Send pays a
+pasted invoice and reports amount, fee, and settlement. Activity
+lists each wallet's entries.
+
+Bridge rules, written down because they are the security model:
+
+- Localhost only, and off unless `YEBENTE_BRIDGE=1`. The hosted site
+  serves `public/` statically and has no bridge at all.
+- Every bridge call needs the per-start token the server issues to
+  the page it just served. Wrong host or missing token gets refused.
+- Passwords never enter the browser. Wallet sign-in from the page
+  reads a server-side password file (`BRIDGE_PASSWORD_FILE`, mode
+  0600, created by the operator). The server holds no keys and no
+  funds. It passes requests to your local `wavecli` binary.
+- Never run this server with the bridge on a public host.
+
+Env knobs: `WAVE_CLI`, `BRIDGE_W1_DATADIR`, `BRIDGE_W1_RPC`,
+`BRIDGE_W2_DATADIR` (default `/tmp/.waved2`), `BRIDGE_W2_RPC`
+(default `127.0.0.1:10039`).
+
 ## 4. Later stages, same commands
 
 - `send` pays a BOLT-11 invoice or sends on-chain (v0.3).

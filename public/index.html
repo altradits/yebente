@@ -42,6 +42,34 @@
   .btn.primary { background: var(--purple); color: var(--ivory); }
   .btn.ghost { background: var(--btn2); color: var(--lilac); font-weight: 500; }
   .btn svg { width: 16px; height: 16px; }
+  .btn.live { opacity: 1; cursor: pointer; }
+  .btn.live:active { transform: scale(0.99); }
+  .switcher { display: flex; gap: 0.35rem; margin-top: 0.9rem; background: var(--inset); border: 1px solid var(--border); border-radius: 14px; padding: 0.3rem; }
+  .switcher button { flex: 1; background: transparent; border: 1px solid transparent; color: var(--lilac); border-radius: 10px; padding: 0.45rem 0.5rem; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .switcher button.active { background: #2e203c; border-color: var(--purple); color: var(--ivory); }
+  .unlock-row { margin-top: 0.6rem; }
+  .mini-btn { height: 2.5rem; padding: 0 1rem; border-radius: 12px; border: 0; background: var(--purple); color: var(--ivory); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+  .mini-btn:hover { background: var(--purple-hover); }
+  .mini-btn.ghost { background: var(--btn2); color: var(--lilac); font-weight: 500; }
+  .mini-btn.ghost:hover { background: var(--btn2-hover); color: var(--ivory); }
+  .mini-btn:disabled { opacity: 0.5; cursor: wait; }
+  .mini-status { font-size: 0.82rem; color: var(--lilac); margin: 0.5rem 0 0; line-height: 1.5; }
+  .panel { margin-top: 0.8rem; background: var(--inset); border: 1px solid var(--border); border-radius: 16px; padding: 0.9rem; }
+  .panel label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--blush); margin: 0.65rem 0 0.3rem; }
+  .panel label:first-child { margin-top: 0; }
+  .panel input, .panel textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--ivory); font: inherit; font-size: 0.85rem; padding: 0.55rem 0.7rem; }
+  .panel textarea { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; line-height: 1.5; word-break: break-all; resize: vertical; }
+  .panel input:focus, .panel textarea:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
+  .panel .row-btns { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
+  .err { color: #f0a3a3; font-size: 0.82rem; margin: 0.6rem 0 0; line-height: 1.5; }
+  .ok-line { color: var(--blush); font-size: 0.85rem; font-weight: 600; margin: 0.7rem 0 0; line-height: 1.5; }
+  .activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .activity-list li { background: var(--inset); border: 1px solid var(--border); border-radius: 14px; padding: 0.7rem 0.9rem; font-size: 0.82rem; }
+  .activity-list .a-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .activity-list .a-kind { color: var(--blush); font-weight: 700; }
+  .activity-list .a-amt { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; color: var(--ivory); white-space: nowrap; }
+  .activity-list .a-sub { color: var(--lilac); margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; word-break: break-word; }
+  [hidden] { display: none !important; }
   h2 { font-size: 0.875rem; font-weight: 700; color: var(--ivory); margin: 1.4rem 0 0.5rem; }
   .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; padding: 1.6rem 1rem; }
   .empty .ring { width: 64px; height: 64px; border-radius: 999px; background: rgba(118, 54, 152, 0.2); border: 1px solid rgba(118, 54, 152, 0.45); display: flex; align-items: center; justify-content: center; color: var(--blush); margin-bottom: 0.45rem; }
@@ -77,25 +105,62 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <p class="demo-tag">Demo balance</p>
+    <p class="demo-tag" id="balanceTag">Demo balance</p>
+
+    <div class="switcher" id="walletSwitcher" hidden>
+      <button type="button" data-wallet="wallet1" class="active">Wallet 1</button>
+      <button type="button" data-wallet="wallet2">Wallet 2</button>
+    </div>
+    <div class="unlock-row" id="unlockRow" hidden>
+      <button type="button" class="mini-btn ghost" id="unlockBtn">Unlock wallet</button>
+      <p class="mini-status" id="unlockStatus" hidden></p>
+    </div>
 
     <div class="actions">
-      <button type="button" class="btn primary" disabled title="Receive arrives with the testnet stage">
+      <button type="button" class="btn primary" id="recvBtn" disabled title="Receive arrives with the testnet stage">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
         Receive
       </button>
-      <button type="button" class="btn ghost" disabled title="Send arrives with the testnet stage">
+      <button type="button" class="btn ghost" id="sendBtn" disabled title="Send arrives with the testnet stage">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></svg>
         Send
       </button>
     </div>
 
+    <section class="panel" id="recvPanel" hidden>
+      <label for="recvAmt">Amount in sats</label>
+      <input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000">
+      <label for="recvMemo">Memo (optional)</label>
+      <input id="recvMemo" type="text" placeholder="testnet receipt">
+      <div class="row-btns">
+        <button type="button" class="mini-btn" id="recvCreate">Create invoice</button>
+        <button type="button" class="mini-btn ghost" id="recvBoard">Boarding address</button>
+      </div>
+      <label for="recvOut" id="recvOutLabel" hidden>Invoice</label>
+      <textarea id="recvOut" rows="4" readonly hidden></textarea>
+      <div class="row-btns" id="recvCopyRow" hidden>
+        <button type="button" class="mini-btn ghost" id="recvCopy">Copy</button>
+      </div>
+      <p class="err" id="recvErr" hidden></p>
+    </section>
+
+    <section class="panel" id="sendPanel" hidden>
+      <label for="sendInv">Lightning invoice</label>
+      <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
+      <div class="row-btns">
+        <button type="button" class="mini-btn" id="sendPay">Pay invoice</button>
+      </div>
+      <p class="ok-line" id="sendResult" hidden></p>
+      <p class="err" id="sendErr" hidden></p>
+    </section>
+
     <h2>Activity</h2>
-    <div class="empty">
+    <div class="empty" id="activityEmpty">
       <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>
       <strong>Nothing yet</strong>
       <span>Your first testnet receipt will appear here in stage v0.2.</span>
     </div>
+    <ul class="activity-list" id="activityList" hidden></ul>
 
     <h2>Fees</h2>
     <div class="fees">
@@ -113,14 +178,199 @@
 
 <script>
   var eye = document.getElementById("eyeToggle");
-  var balance = document.getElementById("balance");
-  var hidden = false;
+  var balanceEl = document.getElementById("balance");
+  var tagEl = document.getElementById("balanceTag");
+  var S = { token: null, wallet: "wallet1", shown: "10,000 sats", hidden: false };
+  function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
+  function applyBalance() { balanceEl.textContent = S.hidden ? "••••••" : S.shown; }
   eye.addEventListener("click", function () {
-    hidden = !hidden;
-    balance.textContent = hidden ? "••••••" : "10,000 sats";
-    eye.setAttribute("aria-label", hidden ? "Show digits" : "Hide digits");
-    eye.title = hidden ? "Show digits" : "Hide digits";
+    S.hidden = !S.hidden;
+    applyBalance();
+    eye.setAttribute("aria-label", S.hidden ? "Show digits" : "Hide digits");
+    eye.title = S.hidden ? "Show digits" : "Hide digits";
   });
+  function showErr(el, msg) { el.textContent = msg || ""; el.hidden = !msg; }
+  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+  async function api(path, body) {
+    var res = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "x-ye-bridge-token": S.token, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.error || ("Request failed (" + res.status + ")"));
+    return data;
+  }
+  function entries(data) {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.entries)) return data.entries;
+    if (data.activity && Array.isArray(data.activity.entries)) return data.activity.entries;
+    if (Array.isArray(data.activity)) return data.activity;
+    return data.items || [];
+  }
+  function cleanLabel(v) {
+    return String(v || "").replace(/^ENTRY_KIND_/, "").replace(/^ENTRY_STATUS_/, "");
+  }
+  function findInvoice(d) {
+    try { return d.invoice.invoice || d.invoice || d.request.lightning_invoice.invoice; } catch (e) { return ""; }
+  }
+  function findAddress(o) {
+    if (typeof o === "string") return /^(tb1|bcrt1|bc1)[a-z0-9]+$/i.test(o) ? o : null;
+    if (o && typeof o === "object") { for (var k in o) { var v = findAddress(o[k]); if (v) return v; } }
+    return null;
+  }
+  async function loadActivity() {
+    var data = await api("/bridge/" + S.wallet + "/activity", {});
+    var list = entries(data);
+    var ul = document.getElementById("activityList");
+    var empty = document.getElementById("activityEmpty");
+    ul.innerHTML = "";
+    if (!list.length) { empty.hidden = false; ul.hidden = true; return; }
+    empty.hidden = true; ul.hidden = false;
+    list.slice(0, 20).forEach(function (e) {
+      var li = document.createElement("li");
+      var top = document.createElement("div"); top.className = "a-top";
+      var kind = document.createElement("span"); kind.className = "a-kind";
+      kind.textContent = cleanLabel(e.kind || e.type || "Activity");
+      var amt = document.createElement("span"); amt.className = "a-amt";
+      var av = e.amount_sat !== undefined ? e.amount_sat : (e.amount || "");
+      amt.textContent = av === "" ? "" : fmt(av) + " sats";
+      top.appendChild(kind); top.appendChild(amt);
+      var bits = [];
+      if (e.status) bits.push(cleanLabel(e.status));
+      if (e.note) bits.push(String(e.note));
+      var ts = e.created_at_unix ? Number(e.created_at_unix) * 1000 : (e.created_at || e.timestamp || null);
+      if (ts) bits.push(new Date(ts).toLocaleString("en-GB"));
+      var sub = document.createElement("div"); sub.className = "a-sub";
+      sub.textContent = bits.join(" · ");
+      li.appendChild(top);
+      if (bits.length) li.appendChild(sub);
+      ul.appendChild(li);
+    });
+  }
+  async function refreshWallet() {
+    var st = await api("/bridge/status");
+    var w = (st.wallets || []).find(function (x) { return x.id === S.wallet; }) || {};
+    document.getElementById("unlockRow").hidden = !!w.ready;
+    var bal = await api("/bridge/" + S.wallet + "/balance", {});
+    S.shown = fmt(bal.confirmed_sat) + " sats";
+    var pend = Number(bal.pending_in_sat || 0);
+    tagEl.textContent = "Signet · Wallet " + S.wallet.slice(-1) + (pend > 0 ? (" · " + fmt(pend) + " pending in") : "");
+    applyBalance();
+    await loadActivity();
+  }
+  function setRecvOut(label, text) {
+    var labelEl = document.getElementById("recvOutLabel");
+    var out = document.getElementById("recvOut");
+    labelEl.textContent = label;
+    labelEl.hidden = false;
+    out.value = text;
+    out.hidden = false;
+    document.getElementById("recvCopyRow").hidden = false;
+  }
+  async function initBridge() {
+    var sessRes = await fetch("/bridge/session").catch(function () { return null; });
+    if (!sessRes || !sessRes.ok) return false;
+    var sess = await sessRes.json().catch(function () { return {}; });
+    if (!sess.token) return false;
+    S.token = sess.token;
+    var st = await api("/bridge/status");
+    if (!st.bridge) return false;
+
+    var recvErr = document.getElementById("recvErr");
+    var sendErr = document.getElementById("sendErr");
+    var sendResult = document.getElementById("sendResult");
+    var recvPanel = document.getElementById("recvPanel");
+    var sendPanel = document.getElementById("sendPanel");
+    var rb = document.getElementById("recvBtn");
+    var sb = document.getElementById("sendBtn");
+    document.getElementById("walletSwitcher").hidden = false;
+    [rb, sb].forEach(function (b) { b.disabled = false; b.classList.add("live"); b.removeAttribute("title"); });
+
+    document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (S.wallet === b.getAttribute("data-wallet")) return;
+        document.querySelectorAll("#walletSwitcher button").forEach(function (x) { x.classList.toggle("active", x === b); });
+        S.wallet = b.getAttribute("data-wallet");
+        sendResult.hidden = true;
+        showErr(recvErr, ""); showErr(sendErr, "");
+        refreshWallet().catch(function (e) { showErr(recvErr, e.message); });
+      });
+    });
+    rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) sendPanel.hidden = true; });
+    sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) recvPanel.hidden = true; });
+
+    document.getElementById("unlockBtn").addEventListener("click", async function () {
+      var statusEl = document.getElementById("unlockStatus");
+      statusEl.hidden = false;
+      statusEl.textContent = "Unlocking…";
+      try {
+        await api("/bridge/" + S.wallet + "/unlock", {});
+        statusEl.textContent = "Wallet unlocked.";
+        await refreshWallet();
+      } catch (e) { statusEl.textContent = e.message; }
+    });
+
+    document.getElementById("recvCreate").addEventListener("click", async function () {
+      var btn = this;
+      var amt = parseInt(document.getElementById("recvAmt").value, 10);
+      if (!(amt > 0)) return showErr(recvErr, "Enter a whole amount in sats.");
+      showErr(recvErr, "");
+      busy(btn, true, "Creating…");
+      try {
+        var memo = document.getElementById("recvMemo").value.trim();
+        var d = await api("/bridge/" + S.wallet + "/recv", memo ? { amt: amt, memo: memo } : { amt: amt });
+        var inv = findInvoice(d);
+        if (!inv) throw new Error("No invoice came back from the wallet.");
+        setRecvOut("Invoice", inv);
+        await refreshWallet();
+      } catch (e) { showErr(recvErr, e.message); }
+      finally { busy(btn, false, "Create invoice"); }
+    });
+
+    document.getElementById("recvBoard").addEventListener("click", async function () {
+      var btn = this;
+      showErr(recvErr, "");
+      busy(btn, true, "Loading…");
+      try {
+        var d = await api("/bridge/" + S.wallet + "/recv", { onchain: true });
+        var addr = findAddress(d) || d.address || "";
+        if (!addr) throw new Error("No boarding address came back from the wallet.");
+        setRecvOut("Boarding address", addr);
+      } catch (e) { showErr(recvErr, e.message); }
+      finally { busy(btn, false, "Boarding address"); }
+    });
+
+    document.getElementById("recvCopy").addEventListener("click", async function () {
+      var btn = this;
+      var out = document.getElementById("recvOut");
+      try { await navigator.clipboard.writeText(out.value); }
+      catch (e) { out.select(); document.execCommand("copy"); }
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+    });
+
+    document.getElementById("sendPay").addEventListener("click", async function () {
+      var btn = this;
+      var inv = document.getElementById("sendInv").value.trim();
+      if (!inv) return showErr(sendErr, "Paste a Lightning invoice first.");
+      showErr(sendErr, "");
+      sendResult.hidden = true;
+      busy(btn, true, "Paying…");
+      try {
+        var d = await api("/bridge/" + S.wallet + "/send", { invoice: inv });
+        var amt = Math.abs(Number(d.amount_sat || 0));
+        sendResult.textContent = "Paid " + fmt(amt) + " sats · fee " + fmt(d.fee_sat || 0) + " sats · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        sendResult.hidden = false;
+        await refreshWallet();
+      } catch (e) { showErr(sendErr, e.message); }
+      finally { busy(btn, false, "Pay invoice"); }
+    });
+
+    await refreshWallet();
+    return true;
+  }
+  initBridge().catch(function () { /* No bridge: the preview stays as it is. */ });
 </script>
 </body>
 </html>
