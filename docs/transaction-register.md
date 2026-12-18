@@ -94,6 +94,8 @@ wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 | 14:55:07 | 1,000 sats | W1 → W2 (operator) | Bridge | `3ef6cbd71f700c3efae039b63be42db2b67423b5a7ce66d37fb95c43a35f4c9a` |
 | 14:57:25 | 30,000 sats | Old W1 → New W1 backing wallet | CLI on-chain (exit funding) | `6a7001aa3a8cc0021d674953bc6c2fcd4655b9a870861251d50505994ebecd20` |
 | 15:03:02 | 40,000 sats | W2 → W1 (operator) | CLI (unroll drill VTXO) | `0924861762ef5a1d6602de679f8343a6359964c47eef8eec4a20c4c9775beff3` |
+| 15:06:41 | 20,000 sats | Old W2 → W1 (operator) | CLI (unroll drill VTXO 20k) | `c8decbc19175a5a2c95cbee887fef648d1b9703d79bc50fb76679d6aa3063a96` |
+| 15:08:03 | 13,745 sats | Old W2 → aa868555 backing address | CLI on-chain sweep-all (exit funding remainder) | `63469b03b5c806beec679ac6249ec292c50f8e1850799757f1898cdccf6408ed` |
 
 COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
 bridge proof". This payment doubled as the sign-in cycle proof:
@@ -189,3 +191,48 @@ Re-plan after its 1 confirmation decides the next step: fund
 the remaining shortfall, then start the unroll. Both earlier
 cooperative exits (14:52:51 and 14:57:25 rows) were still
 `request_created` PENDING at this readback.
+
+Cooperative round sealed after that readback: both earlier
+exits broadcast in one signet transaction,
+`a5a14aa4d78ade1ba4afffefe223b7c9929deab47a29e22e82778e2c85d58ddf`.
+Output 0 pays 30,000 sats to the 1,000 sat plan backing address
+`tb1p2tcxnwmgdva82q0zu2q08j59mq4tsz8dswqdjrzvsfj3egywzdcqs5jxv9`;
+output 1 pays 10,000 sats to Old wallet 1's boarding address
+`tb1pgrfcjk6ethnzw6285ydqz0dymk59dfzcyempm3eyaznv235pwwkq7rw534`.
+Both outputs were unconfirmed at the readback. Landing still
+confirms by balance readback: the 30,000 becomes a usable fee
+UTXO for the 1,000 sat plan (which stays sweep-below-dust), the
+10,000 boards into Old wallet 1, and both senders expect change
+VTXOs back (39,779 sats to New W1, 19,745 sats to Old W1) once
+their pending exits settle.
+
+20k drill VTXO (15:06:41 row): COMPLETE, fee 0, in-Ark. Old
+wallet 2 paid wallet 1's invoice by CLI (`--yes` after preview);
+Old W2 confirmed fell 33,745 to 13,745 sats. Wallet 1
+materialized `9a583fce2fbc98d4e9424851fcfc4d54f141ebe4ce1a8d5cdeb6c07132549f90:0`
+(20,000 sats). Its exit plan: shortfall and recommended 58,752
+sats at 13 sat/vB, `UNECONOMICAL` until funded, funding address
+`tb1pp50unlnghcyjsp2l3fax3juv6v87zgtp6eljsqghmm58dhjxmcuq9xgz44`.
+Not pursued: one faucet payout (50,000) cannot cover it, and
+the 40,000 sat VTXO plan carries the smaller excess over its
+amount. Plan pattern at 13 sat/vB across wallet 1 VTXOs:
+1,000 sats `e54e3eb3...:0` needs 26,486 (below dust), 1,000
+`272c6aeb...:0` needs 35,599 (below dust), 2,000 `22a318aa...:0`
+needs 31,218 (below dust), 20,000 `9a583fce...:0` needs 58,752,
+40,000 `aa868555...:0` needs 62,938. Recommended funding tracks
+each VTXO's recovery tree, not its amount alone.
+
+Remainder funding for the 40,000 sat plan (15:08:03 row): on-chain
+sends of 13,000 and 12,950 sats were refused at prepare time
+because live VTXOs must cover the amount plus 2,000 sats, and
+Old W2 held 13,745 live. `--sweep-all` dispatched instead: the
+whole 13,745 sat VTXO `58128daa...:0` queues to the funding
+address, fee 0, PENDING `request_created`. Total funding once
+both UTXOs confirm: 63,745 sats (50,000 faucet + 13,745 sweep)
+against 62,938 recommended, an 807 sat margin at 13 sat/vB. A
+second faucet payout to the same address was refused (24 hour
+per-address limit). If the quoted fee rate drifts the margin
+away, the top-up source is Old W1's expected 19,745 change VTXO.
+The unroll starts only on a fresh plan reporting `can_start`
+true, destination wallet 1 boarding address
+`tb1pk0vpftsxpqz2em9tmvs0qx7y5m4vkjuj46jcawea4l8gxd4jx0yslmtzax`.

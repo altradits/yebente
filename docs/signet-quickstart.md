@@ -332,6 +332,10 @@ wallet. Nothing in this routine needs a terminal after sign-in.
   (found in the CLI spike). Always pay between two wallets.
 - Bridge answers 401: stale page token after a bridge restart.
   Reload the page. Bridge answers 403: Host is not localhost.
+- On-chain send refused with "live VTXOs cover X of Y": in this
+  build, live VTXOs must cover the amount plus 2,000 sats. Send
+  a smaller amount, or use `--sweep-all` to drain every live
+  VTXO to the destination.
 
 ## Exit drill (v0.3)
 
