@@ -33,7 +33,12 @@ Deploy options, same files:
 
 ## Fees, honestly
 
-When the wallet opens, the Wavelength rail fee quoted today is 0.25%, paid by the user in sats and shown before sending. That fee belongs to the rail. Altradits earns nothing from it today, and there is no developer revenue sharing built in yet. Revenue, if any, comes from Altradits' own ramp and service layers only.
+The total cost a client pays YeBente is capped at **1%**, in sats, itemized before sending:
+
+- Wavelength rail fee: 0.25% as quoted today, paid to the rail.
+- YeBente service fee: the remainder, up to 0.75%. This is the wallet's revenue.
+
+0.25% + 0.75% = 1.00%. If the rail fee moves, the service fee adjusts so the total stays at or under 1%. No hidden spread, no second charge after the fact. How the service fee is collected in practice is pilot-stage design work (see the fee issue in this repo). There is no developer revenue sharing built into Wavelength today, and this model does not need it.
 
 ## Trust, in one paragraph
 

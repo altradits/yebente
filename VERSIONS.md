@@ -32,10 +32,13 @@ failure modes listed. No mainnet work until this passes.
 
 ## v0.4 Private mainnet pilot (small real fees)
 
-Circle only: named friends and testers, tiny amounts. Fee disclosure
-in sats before every send (rail fee quoted today: 0.25%, user paid).
-Browser security headers for the web wallet reviewed and tested
-(cross-origin isolation, content security policy).
+Circle only: named friends and testers, tiny amounts. Total client
+cost capped at 1%, itemized in sats before every send: the rail fee
+(0.25% as quoted today) plus the YeBente service fee (up to 0.75%),
+which is the wallet's revenue. Collection mechanism designed in the
+fee issue before this stage opens. Browser security headers for the
+web wallet reviewed and tested (cross-origin isolation, content
+security policy).
 
 Exit criteria: a set number of successful sends and receives by the
 circle, zero custody incidents, support notes from real attempts.

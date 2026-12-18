@@ -36,6 +36,14 @@ The operator sees swap metadata and sets the rail fee (quoted at 0.25%,
 paid by the user). It cannot spend user funds. Copy and UI must say
 this plainly, in sats, before any send.
 
+Client cost rule: the total a client pays is capped at 1% of the
+transaction. The rail fee is one itemized part. The YeBente service
+fee is the remainder, up to 0.75%, and is the wallet's revenue. If
+the rail fee changes, the service fee adjusts to hold the total at
+or under 1%. No hidden spread. How the service fee is collected is
+pilot-stage design (see VERSIONS.md v0.4); the cap and itemization
+are foundation rules.
+
 ## What was removed in the foundation, and why
 
 The earlier standalone extraction carried the custodial site wallet with

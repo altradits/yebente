@@ -15,3 +15,5 @@
 - Landing page and static server only. No wallet features yet.
 - Vercel-ready: `vercel.json` serves `public/` statically, previews
   per branch.
+- Client cost model fixed: total 1% maximum, rail fee plus YeBente
+  service fee, itemized in sats before sending.
