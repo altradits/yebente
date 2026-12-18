@@ -332,6 +332,10 @@ wallet. Nothing in this routine needs a terminal after sign-in.
   (found in the CLI spike). Always pay between two wallets.
 - Bridge answers 401: stale page token after a bridge restart.
   Reload the page. Bridge answers 403: Host is not localhost.
+- On-chain send refused with "live VTXOs cover X of Y": in this
+  build, live VTXOs must cover the amount plus 2,000 sats. Send
+  a smaller amount, or use `--sweep-all` to drain every live
+  VTXO to the destination.
 
 ## Exit drill (v0.3)
 
@@ -379,11 +383,35 @@ typed action:
    Re-run plan until `can_start` is true. Small VTXOs fail with
    `SWEEP_BELOW_DUST` when the tree fees would eat the sweep:
    pick a VTXO comfortably larger than the fee estimate.
+   Funding to zero shortfall still does not guarantee
+   `can_start`: the daemon also compares the VTXO amount with
+   its recovery-tree fees at the quoted rate and can report
+   `UNECONOMICAL` with no shortfall (daemon log: "Exit plan
+   entry infeasible without a funding shortfall ...
+   reason=uneconomical"). In the first drill run every VTXO
+   from 1,000 to 70,000 sats planned below dust or uneconomical
+   at 13 sat/vB, and recommended funding grew with the VTXO
+   amount, so larger alone was not the fix. The 40,000 and
+   70,000 sat plans still read `UNECONOMICAL` at shortfall 0
+   (recommended 62,938 and 95,106, both above the VTXO amounts).
+   Do not force the acknowledgement past an uneconomical
+   verdict to find out: the daemon is comparing the amount
+   with the tree fees, and a forced unroll can spend the VTXO
+   and its fee UTXOs for a negative sweep.
 4. Start the unroll:
-   `wavecli exit --outpoint <txid:vout> --onchain-address <dest>
-   --force-unroll-ack I_KNOW_WHAT_I_AM_DOING`. The acknowledgement
-   string is exact and deliberate. Without it the command only
-   queues cooperative leave.
+   `wavecli exit --outpoint <txid:vout>
+   --force-unroll-ack I_KNOW_WHAT_I_AM_DOING`. There is no
+   destination flag: combining `--onchain-address` with the
+   acknowledgement is rejected, because a unilateral exit spends
+   the VTXO back to this wallet's own backing address for that
+   plan. The acknowledgement string is exact and deliberate.
+   Without it the command only queues cooperative leave.
+   `--dry-run` validates CLI inputs only; it does not dispatch
+   and does not test the daemon's economics verdict. Verify the
+   VTXO is still live immediately before dispatching (a recent
+   balance or inspect): dispatching on an already-spent outpoint
+   returns an actor id and a generic started line, but no job
+   ever appears in `exit status`.
 5. Poll `wavecli exit status --outpoint <txid:vout>`. It reports
    job phase, recovery-tree progress, the CSV maturity countdown
    in blocks, a best-case block estimate, the fee breakdown, and
@@ -392,9 +420,13 @@ typed action:
    queryable.
 6. CSV period here is 512 blocks (`boarding_exit_delay` in
    `getinfo`). On signet at roughly 10-minute blocks that is
-   about 3.5 days. The sweep lands at the destination only
-   after maturity. Confirm by destination balance readback,
-   then register the sweep txid.
+   about 3.5 days. The sweep lands in the backing wallet (the
+   plan's funding address) only after maturity. Confirm by
+   the sweep txid in `exit status` and the backing address
+   balance, then move the funds onward with
+   `wavecli wallet-sweep --destination <addr>` (preview;
+   add `--broadcast --yes` to publish), and register the
+   sweep txid.
 
 First drill run (2026-12-18, register has the rows): plan on a
 1,000 sat VTXO returned shortfall 26,486 sats and
@@ -403,3 +435,14 @@ of 30,000 sats to the allocated backing address was queued from
 the old spike wallet the same hour. Next drill step after both
 pending cooperative exits land: re-plan on the larger change
 VTXO, then unroll with the acknowledgement above.
+
+Later the same day both cooperative exits confirmed at block
+335,730 (fees 244 sats and about 243; changes landed 39,535 and
+19,502 sats). The 40,000 sat drill VTXO's plan reached shortfall
+0 (63,477 confirmed against 62,938 recommended) and still read
+`UNECONOMICAL`; that VTXO was then spent by the 70,000 sat
+consolidation payment before any dispatch on it. The drill
+continued on the 70,000 sat VTXO in wallet 2 and fully funded
+its 95,106 sat plan: at shortfall 0 it still read
+`UNECONOMICAL`. Gate #3 stays open until a sweep lands; open
+questions for the Wavelength team are recorded in the register.

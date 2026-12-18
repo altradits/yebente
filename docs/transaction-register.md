@@ -93,6 +93,10 @@ wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 | 14:54:27 | 2,000 sats | W2 → W1 (operator) | Bridge | `c166de372e67ee9ba7205dc4e08610e9ffbe579648f579b079e309010034ae57` |
 | 14:55:07 | 1,000 sats | W1 → W2 (operator) | Bridge | `3ef6cbd71f700c3efae039b63be42db2b67423b5a7ce66d37fb95c43a35f4c9a` |
 | 14:57:25 | 30,000 sats | Old W1 → New W1 backing wallet | CLI on-chain (exit funding) | `6a7001aa3a8cc0021d674953bc6c2fcd4655b9a870861251d50505994ebecd20` |
+| 15:03:02 | 40,000 sats | W2 → W1 (operator) | CLI (unroll drill VTXO) | `0924861762ef5a1d6602de679f8343a6359964c47eef8eec4a20c4c9775beff3` |
+| 15:06:41 | 20,000 sats | Old W2 → W1 (operator) | CLI (unroll drill VTXO 20k) | `c8decbc19175a5a2c95cbee887fef648d1b9703d79bc50fb76679d6aa3063a96` |
+| 15:08:03 | 13,745 sats | Old W2 → aa868555 backing address | CLI on-chain sweep-all (exit funding remainder) | `63469b03b5c806beec679ac6249ec292c50f8e1850799757f1898cdccf6408ed` |
+| 15:34:20 | 70,000 sats | W1 → W2 (operator) | CLI (unroll drill VTXO 70k) | `7f415d86cc13e31e7b3151481f6fc8c0161a06b62e52e15e048e44fb71bdb2bb` |
 
 COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
 bridge proof". This payment doubled as the sign-in cycle proof:
@@ -165,3 +169,138 @@ picks a larger VTXO (the cooperative change VTXO), re-plans, and
 starts the unroll. Gate status: initiated and funded in flight,
 claim lands only after the 512-block CSV period. The written
 drill is in docs/signet-quickstart.md, Exit drill section.
+
+Drill VTXO (15:03:02 row): COMPLETE both sides, fee 0, in-Ark.
+Operator wallet 2 paid wallet 1's invoice by CLI. The first send
+attempt was refused with `CONFIRMATION_REQUIRED` (non-interactive
+CLI needs `--yes` after the preview); re-run with `--yes`
+completed. Wallet 1 materialized a 40,000 sat VTXO,
+`aa868555a7ccfc6ad620576fd441296d892a13d1eabdc1a05bb3b6dedf5db63a:0`.
+Balances after: wallet 1 confirmed 43,000 sats (plus the still
+pending cooperative exit), wallet 2 confirmed 5,779 sats.
+
+Exit plan on that VTXO: `can_start: false`, recommended and
+shortfall 62,938 sats at 13 sat/vB, one fee UTXO required,
+infeasibility `EXIT_INFEASIBILITY_REASON_UNECONOMICAL` until
+funded. The funding address allocated for this outpoint is
+`tb1phr3s2c50g0uvzc6gw67s4apgwd3vuany0353z5r6ncq5fy8xthesydzaza`
+(allocations are per outpoint; this differs from the 1,000 sat
+plan address above). Funded 50,000 sats from the RGBMap signet
+faucet (50,000 sats per day per address), txid
+`c389c9a1d6b3a70225cb8dc95e282171754ab428342fbd3568dc77f7cf6012c7`.
+Re-plan after its 1 confirmation decides the next step: fund
+the remaining shortfall, then start the unroll. Both earlier
+cooperative exits (14:52:51 and 14:57:25 rows) were still
+`request_created` PENDING at this readback.
+
+Cooperative round sealed after that readback: both earlier
+exits broadcast in one signet transaction,
+`a5a14aa4d78ade1ba4afffefe223b7c9929deab47a29e22e82778e2c85d58ddf`.
+Output 0 pays 30,000 sats to the 1,000 sat plan backing address
+`tb1p2tcxnwmgdva82q0zu2q08j59mq4tsz8dswqdjrzvsfj3egywzdcqs5jxv9`;
+output 1 pays 10,000 sats to Old wallet 1's boarding address
+`tb1pgrfcjk6ethnzw6285ydqz0dymk59dfzcyempm3eyaznv235pwwkq7rw534`.
+Both outputs were unconfirmed at the readback. Landing still
+confirms by balance readback: the 30,000 becomes a usable fee
+UTXO for the 1,000 sat plan (which stays sweep-below-dust), the
+10,000 boards into Old wallet 1, and both senders expect change
+VTXOs back (39,779 sats to New W1, 19,745 sats to Old W1) once
+their pending exits settle.
+
+20k drill VTXO (15:06:41 row): COMPLETE, fee 0, in-Ark. Old
+wallet 2 paid wallet 1's invoice by CLI (`--yes` after preview);
+Old W2 confirmed fell 33,745 to 13,745 sats. Wallet 1
+materialized `9a583fce2fbc98d4e9424851fcfc4d54f141ebe4ce1a8d5cdeb6c07132549f90:0`
+(20,000 sats). Its exit plan: shortfall and recommended 58,752
+sats at 13 sat/vB, `UNECONOMICAL` until funded, funding address
+`tb1pp50unlnghcyjsp2l3fax3juv6v87zgtp6eljsqghmm58dhjxmcuq9xgz44`.
+Not pursued: one faucet payout (50,000) cannot cover it, and
+the 40,000 sat VTXO plan carries the smaller excess over its
+amount. Plan pattern at 13 sat/vB across wallet 1 VTXOs:
+1,000 sats `e54e3eb3...:0` needs 26,486 (below dust), 1,000
+`272c6aeb...:0` needs 35,599 (below dust), 2,000 `22a318aa...:0`
+needs 31,218 (below dust), 20,000 `9a583fce...:0` needs 58,752,
+40,000 `aa868555...:0` needs 62,938. Recommended funding tracks
+each VTXO's recovery tree, not its amount alone.
+
+Remainder funding for the 40,000 sat plan (15:08:03 row): on-chain
+sends of 13,000 and 12,950 sats were refused at prepare time
+because live VTXOs must cover the amount plus 2,000 sats, and
+Old W2 held 13,745 live. `--sweep-all` dispatched instead: the
+whole 13,745 sat VTXO `58128daa...:0` queues to the funding
+address, fee 0, PENDING `request_created`. Total funding once
+both UTXOs confirm: 63,745 sats (50,000 faucet + 13,745 sweep)
+against 62,938 recommended, an 807 sat margin at 13 sat/vB. A
+second faucet payout to the same address was refused (24 hour
+per-address limit). If the quoted fee rate drifts the margin
+away, the top-up source is Old W1's expected 19,745 change VTXO.
+The unroll starts only on a fresh plan reporting `can_start`
+true. Correction learned later the same day: the dispatch takes
+no destination. The daemon rejects `--onchain-address` combined
+with `--force-unroll-ack`, because a unilateral exit spends the
+VTXO back to the wallet's own backing address for that plan
+(`tb1phr3s...` above); funds move onward afterwards with
+`wallet-sweep --destination <addr> --broadcast --yes`.
+
+Landings (later readbacks, same day): cooperative tx
+`a5a14aa4...` confirmed at block 335,730. New W1 confirmed
+102,535 sats: change landed 39,535 (39,779 minus the 244 sat
+exit fee on the entry). Old W1 confirmed 36,502 (change 19,502,
+fee about 243), with the 10,000 boarding payment then showing
+as `pending_in`. Old W2 sweep exit `63469b03...` COMPLETE,
+landing 13,477 sats at `tb1phr3s...` (268 under the queued
+13,745). Faucet UTXO `c389c9a1...` (50,000) confirmed in block
+335,730. Funding for the `aa868555` plan was therefore
+complete: 63,477 confirmed against 62,938 recommended, shortfall
+0. The plan still reported `can_start: false`, reason
+`UNECONOMICAL`, and the daemon log said it plainly: "Exit plan
+entry infeasible without a funding shortfall ...
+reason=uneconomical". Funding sufficiency is not economics: at
+13 sat/vB the daemon compares the VTXO amount with its
+recovery-tree fees, and 40,000 sats did not clear it.
+
+`aa868555...:0` was then spent before any dispatch on it could
+start: the 70,000 sat consolidation below used it as an input
+(daemon log 15:34:23: VTXO actor terminated, final_state=Spent,
+"OOR spend completed"). An acknowledged unroll dispatch sent
+afterwards returned `EXIT_MODE_UNILATERAL` with an actor id but
+`queued_outpoints: []`, and no job ever appeared (`exit status`
+found:false, summary empty, across repeated polls). A dispatch
+on a spent outpoint goes nowhere silently. Verify the VTXO is
+still live immediately before dispatching. `--dry-run` would
+not have caught this: it validates CLI inputs only and does
+not dispatch.
+
+70k drill VTXO (15:34:20 row): COMPLETE both sides, fee 0,
+in-Ark, wallet 1 paid wallet 2 by CLI (`--yes`). Wallet 2
+materialized `04de1e823c0f1ba33f85a6f82e4406ea3ac893bb93ffcdebb5e40c3990f25346:0`
+(70,000 sats); wallet 2 confirmed 75,779, wallet 1 confirmed
+32,535 after the payment. Its exit plan: recommended and
+shortfall 95,106 sats at 13 sat/vB, `UNECONOMICAL` unfunded,
+funding address
+`tb1pkda3v6zxu64g2jwuzegzply5lvarvdtqyy08sa9z2kdj77l5e85sv37zku`.
+Funding queued: faucet 50,000 sats, txid
+`d03c6f06dabea36ce6705238edef467201f0b7b9629a4a65a7c138fedf64355b`;
+Old W1 sweep-all exit `538b5b99...` (46,247 sats queued);
+wallet 1 sweep-all exit `769c3723...` (32,535 queued). At the
+first poll after the faucet confirmed, the plan counted 47,553
+sats usable (the 50,000 UTXO minus its estimated spend fee at
+13 sat/vB) with shortfall 47,553. Decisive read landed: at
+shortfall 0 (3 usable fee UTXOs against 2 required; recommended
+fee-UTXO amount 47,553 of the 95,106 total) the plan still
+reported `can_start: false`, `UNECONOMICAL`. Two funded plans
+now prove the rule at 13 sat/vB: funding sufficiency does not
+make a VTXO economical. Recommended totals (62,938 on 40,000;
+95,106 on 70,000) both exceed their VTXO amounts, so the daemon
+is comparing amount against recovery-tree fees at the quoted
+rate. An acknowledged dispatch on the funded 70,000 sat VTXO
+was not attempted: the daemon's verdict is uneconomical, and
+forcing it could spend the VTXO and its fee UTXOs for a
+negative sweep. If the operator chooses to learn empirically
+on Signet test funds, the command on wallet 2 is
+`wavecli exit --outpoint 04de1e823c0f1ba33f85a6f82e4406ea3ac893bb93ffcdebb5e40c3990f25346:0 --force-unroll-ack I_KNOW_WHAT_I_AM_DOING`,
+then `exit status --outpoint` the same outpoint. Open questions
+for the Wavelength team: is `recommended_total_funding_sat`
+the tree fees alone, and at what fee rate does a VTXO of this
+size turn economical? Gate #3 stays open until a sweep
+actually lands.
