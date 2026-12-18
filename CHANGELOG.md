@@ -1,0 +1,19 @@
+# Changelog
+
+## Unreleased
+
+### Foundation (v0.1)
+
+- Repo set out as the Wavelength wallet project: symbol, README,
+  contributing rules, staged versions, architecture note, MIT license.
+- Removed the custodial wallet model from the earlier standalone
+  extraction: ledger balances, wallet API, and the 20-sat node unlock.
+- Removed every partner integration, the mail relay, and the
+  AI-provider shim. Wavelength is the only external service this
+  repo talks to. No other integration, in Kenya or anywhere else.
+- Removed node-dependent off-ramps and settlement code.
+- Landing page and static server only. No wallet features yet.
+- Vercel-ready: `vercel.json` serves `public/` statically, previews
+  per branch.
+- Client cost model fixed: total 1% maximum, rail fee plus YeBente
+  service fee, itemized in sats before sending.
