@@ -276,7 +276,9 @@ The faucet pays 50,000 signet sats per address per day. This run:
 Balance behaviour to expect: `pending_in_sat` becomes 50000 first
 while `confirmed_sat` stays 0. Boarding UTXOs wait for a scheduled
 Ark round, so confirmation takes minutes or longer, not one block.
-Confirmed lands at 49,745 sats (255 sats boarding/round fee,
+Confirmed lands at the deposit minus the boarding/round fee
+quoted at seal time (255 sats in the spike runs, 221 sats for
+the operator wallets at 49,779 confirmed each,
 `boarding_exit_delay` 512). Poll `balance` every 30 seconds. Do
 not re-request the faucet for the same address the same day.
 Other signet faucets were down or timing out during earlier runs,
