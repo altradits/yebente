@@ -63,6 +63,11 @@ That work lands with the testnet stages and gets a fresh-eyes review
 before any mainnet pilot. Until then this repo serves a static landing
 page only.
 
+## Signet spike
+
+The no-cost first run (daemon, create, receive) is written step by step
+in [signet-quickstart.md](signet-quickstart.md).
+
 ## Hosting
 
 Self-host with `npm start` (serves `public/`), or deploy `public/`
