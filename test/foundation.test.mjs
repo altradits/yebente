@@ -68,6 +68,14 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /Connect again/, "disconnected state offers a reconnect action");
   assert.match(html, /Wallet locked/, "locked wallet state is stated plainly on load");
   assert.match(html, /pending out/, "pending-out exits are shown beside the balance");
+  assert.match(html, /panel-title/, "panels carry titled component structure");
+  assert.match(html, /aria-live="polite"/, "wallet status changes are announced");
+  assert.match(html, /role="alert"/, "panel errors are alerts");
+  assert.match(html, /Connect your wallet/, "connect panel is titled plainly");
+  assert.match(html, /setWalletUi/, "wallet states render through one component function");
+  assert.match(html, /tx-details/, "activity rows carry expandable transaction details");
+  assert.match(html, /tx-group/, "activity rows group by day");
+  assert.match(html, /"Fee "/, "activity subline shows the fee");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
@@ -121,7 +129,7 @@ else if (a.includes("balance")) console.log(JSON.stringify({ confirmed_sat: "567
 else if (a.includes("recv") && a.includes("--onchain")) console.log(JSON.stringify({ address: "tb1pfakeboardingaddress000000000000000000" }));
 else if (a.includes("recv")) console.log(JSON.stringify({ invoice: { invoice: "lntbs1fakeinvoice0000000000000000000000000000000000000000", payment_hash: "abc" } }));
 else if (a.includes("send")) console.log("phase: confirmed\\n" + JSON.stringify({ status: "COMPLETE", amount_sat: -7000, fee_sat: 0, settlement: "IN_ARK" }) + "\\ntrailing junk");
-else if (a.includes("activity")) console.log(JSON.stringify([{ kind: "RECV", status: "COMPLETE", amount_sat: "7000", note: "hi", created_at_unix: 1797586136 }]));
+else if (a.includes("activity")) console.log(JSON.stringify([{ kind: "RECV", status: "COMPLETE", amount_sat: "7000", fee_sat: "0", note: "hi", created_at_unix: 1797586136, progress: { txid: "faketxid0000000000000000000000000000000000000000000000000", confirmation_height: 335711, phase_label: "confirmed" } }]));
 else if (a.includes("unlock-mode")) console.log("{}");
 else console.log("{}");
 `);
@@ -181,6 +189,7 @@ else console.log("{}");
 
     const act = await (await fetch(`${base}/bridge/wallet1/activity`, { method: "POST", headers: H, body: "{}" })).json();
     assert.ok(Array.isArray(act) && act[0].kind === "RECV", "activity passes through entries");
+    assert.equal(act[0].fee_sat, "0", "activity entries carry the fee from the wallet");
 
     const unlocked = await (await fetch(`${base}/bridge/wallet1/unlock`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(unlocked.ok, true, "wallet 1 signs in from its server-side password file");
