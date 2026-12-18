@@ -8,6 +8,19 @@ This wallet will handle real Bitcoin for people who are new to it. It is run the
 - `npm start` serves the landing page on http://localhost:8651.
 - `npm test` runs the full suite. Run it before pushing. CI runs the same command.
 
+### Preview your change before merging
+
+Contributors see their own work the same way the maintainer does: locally first, then on the pull request.
+
+1. Start the server on your branch: `npm start`. Use another port with `PORT=8765 npm start` if 8651 is taken.
+2. Open http://localhost:8651/ in your browser (or your chosen port). The Wavelength symbol and foundation status should render.
+3. Check http://localhost:8651/healthz returns `ok`. If it does not answer, the server did not start; read its terminal output.
+4. Run `npm test` and make sure the suite is green.
+5. Push your branch and open the PR. Once the repo is connected to Vercel, a preview deployment link appears on the PR automatically. Until then, say in your PR description that you previewed locally, with the port you used.
+6. Stop the server with Ctrl+C when done. Nothing to clean up: the foundation server writes no files.
+
+That preview is the same landing, symbol, and headers the tests exercise, so what you saw locally is what reviewers see.
+
 ## Before you write code
 
 1. Look for an existing issue. If there is none, open one: describe the problem, not the solution. One issue per change; it closes when the work is finished, not on the first PR. Issues carry a stage label (see VERSIONS.md). Start at the lowest stage that fits your change.
