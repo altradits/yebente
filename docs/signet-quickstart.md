@@ -391,7 +391,13 @@ typed action:
    reason=uneconomical"). In the first drill run every VTXO
    from 1,000 to 70,000 sats planned below dust or uneconomical
    at 13 sat/vB, and recommended funding grew with the VTXO
-   amount, so larger alone was not the fix.
+   amount, so larger alone was not the fix. The 40,000 and
+   70,000 sat plans still read `UNECONOMICAL` at shortfall 0
+   (recommended 62,938 and 95,106, both above the VTXO amounts).
+   Do not force the acknowledgement past an uneconomical
+   verdict to find out: the daemon is comparing the amount
+   with the tree fees, and a forced unroll can spend the VTXO
+   and its fee UTXOs for a negative sweep.
 4. Start the unroll:
    `wavecli exit --outpoint <txid:vout>
    --force-unroll-ack I_KNOW_WHAT_I_AM_DOING`. There is no
@@ -436,6 +442,7 @@ Later the same day both cooperative exits confirmed at block
 0 (63,477 confirmed against 62,938 recommended) and still read
 `UNECONOMICAL`; that VTXO was then spent by the 70,000 sat
 consolidation payment before any dispatch on it. The drill
-continues on the 70,000 sat VTXO in wallet 2, fully funding its
-95,106 sat plan to learn whether `can_start` flips at zero
-shortfall. Gate #3 stays open until a sweep lands.
+continued on the 70,000 sat VTXO in wallet 2 and fully funded
+its 95,106 sat plan: at shortfall 0 it still read
+`UNECONOMICAL`. Gate #3 stays open until a sweep lands; open
+questions for the Wavelength team are recorded in the register.

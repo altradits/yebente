@@ -285,12 +285,22 @@ Old W1 sweep-all exit `538b5b99...` (46,247 sats queued);
 wallet 1 sweep-all exit `769c3723...` (32,535 queued). At the
 first poll after the faucet confirmed, the plan counted 47,553
 sats usable (the 50,000 UTXO minus its estimated spend fee at
-13 sat/vB) with shortfall 47,553. Decisive read pending at this
-writing: the plan at shortfall 0. If it flips to `can_start`,
-the unroll dispatches with the acknowledgement and no
-destination, and the sweep returns to `tb1pkda3...` for
-`wallet-sweep` onward. If it stays `UNECONOMICAL` at shortfall
-0, the rule is amount versus tree fees at the quoted rate, and
-the drill needs a larger VTXO, a cheaper fee environment, or
-both. Either outcome gets appended here; gate #3 stays open
-until a sweep actually lands.
+13 sat/vB) with shortfall 47,553. Decisive read landed: at
+shortfall 0 (3 usable fee UTXOs against 2 required; recommended
+fee-UTXO amount 47,553 of the 95,106 total) the plan still
+reported `can_start: false`, `UNECONOMICAL`. Two funded plans
+now prove the rule at 13 sat/vB: funding sufficiency does not
+make a VTXO economical. Recommended totals (62,938 on 40,000;
+95,106 on 70,000) both exceed their VTXO amounts, so the daemon
+is comparing amount against recovery-tree fees at the quoted
+rate. An acknowledged dispatch on the funded 70,000 sat VTXO
+was not attempted: the daemon's verdict is uneconomical, and
+forcing it could spend the VTXO and its fee UTXOs for a
+negative sweep. If the operator chooses to learn empirically
+on Signet test funds, the command on wallet 2 is
+`wavecli exit --outpoint 04de1e823c0f1ba33f85a6f82e4406ea3ac893bb93ffcdebb5e40c3990f25346:0 --force-unroll-ack I_KNOW_WHAT_I_AM_DOING`,
+then `exit status --outpoint` the same outpoint. Open questions
+for the Wavelength team: is `recommended_total_funding_sat`
+the tree fees alone, and at what fee rate does a VTXO of this
+size turn economical? Gate #3 stays open until a sweep
+actually lands.
