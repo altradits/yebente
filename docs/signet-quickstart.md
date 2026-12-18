@@ -332,3 +332,74 @@ wallet. Nothing in this routine needs a terminal after sign-in.
   (found in the CLI spike). Always pay between two wallets.
 - Bridge answers 401: stale page token after a bridge restart.
   Reload the page. Bridge answers 403: Host is not localhost.
+
+## Exit drill (v0.3)
+
+Two exit paths, in order. Cooperative first, because it is fast
+and cheap. Unilateral second, because it must work when the
+operator does not cooperate.
+
+### Cooperative exit (page or CLI)
+
+On the page: Send, tick On-chain address instead of invoice,
+enter a base-chain address and amount, Send on-chain. The whole
+selected VTXO queues for the next cooperative-leave round
+(`pending_out` shows the full VTXO amount, not only the exit
+amount). Change returns as a new VTXO once the round seals.
+Verify by balance readback on both wallets: destination wallet
+shows the amount first as `pending_in` (boarding UTXO seen),
+then confirmed after its boarding round. Activity shows an EXIT
+entry, PENDING until the round confirms on chain.
+
+CLI equivalent: `wavecli send <address> --onchain --amt <sats>
+--force`. The return receipt is PENDING with the exit id and
+the queued VTXO outpoint.
+
+### Unilateral unroll (CLI only, by design)
+
+The page never offers this. Starting an unroll locks the VTXO
+until the CSV contest period passes. It stays a deliberate,
+typed action:
+
+1. Pick an owned VTXO. `activity inspect <entry-id>` on a
+   received payment lists VTXOs with `ours: true` and
+   `source: ledger` (the materialized output). Note its id,
+   which is the outpoint (`txid:vout`).
+2. Plan first, always:
+   `wavecli exit plan --outpoint <txid:vout>`. Read
+   `can_start`, `total_funding_shortfall_sat`,
+   `recommended_total_funding_sat`, and any
+   `infeasibility_reason`. Fees are quoted at plan time
+   (13 sat/vB in the first run) and move.
+3. Fund the backing wallet. If there is a shortfall, send at
+   least the recommended total to the allocated
+   `funding_address` from another wallet (cooperative on-chain
+   send works), then wait for that UTXO to confirm
+   (`required_confirmations` in the plan, 1 in the first run).
+   Re-run plan until `can_start` is true. Small VTXOs fail with
+   `SWEEP_BELOW_DUST` when the tree fees would eat the sweep:
+   pick a VTXO comfortably larger than the fee estimate.
+4. Start the unroll:
+   `wavecli exit --outpoint <txid:vout> --onchain-address <dest>
+   --force-unroll-ack I_KNOW_WHAT_I_AM_DOING`. The acknowledgement
+   string is exact and deliberate. Without it the command only
+   queues cooperative leave.
+5. Poll `wavecli exit status --outpoint <txid:vout>`. It reports
+   job phase, recovery-tree progress, the CSV maturity countdown
+   in blocks, a best-case block estimate, the fee breakdown, and
+   the sweep txid once broadcast. Keep the daemon running.
+   Restarting the daemon does not cancel the job; status stays
+   queryable.
+6. CSV period here is 512 blocks (`boarding_exit_delay` in
+   `getinfo`). On signet at roughly 10-minute blocks that is
+   about 3.5 days. The sweep lands at the destination only
+   after maturity. Confirm by destination balance readback,
+   then register the sweep txid.
+
+First drill run (2026-12-18, register has the rows): plan on a
+1,000 sat VTXO returned shortfall 26,486 sats and
+`SWEEP_BELOW_DUST`, so no unroll started on that VTXO. Funding
+of 30,000 sats to the allocated backing address was queued from
+the old spike wallet the same hour. Next drill step after both
+pending cooperative exits land: re-plan on the larger change
+VTXO, then unroll with the acknowledgement above.

@@ -87,6 +87,12 @@ wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 | Time | Amount | Direction | Via | Payment hash |
 |---|---|---|---|---|
 | 13:33:40 | 1,000 sats | W2 → W1 (operator) | Bridge | `fa047ed68c354882eea2bdeb035af4f78f15bddf88e883ef4eb7f76f8d0bb9f0` |
+| 13:41:28 | 1,000 sats | W2 → W1 (operator) | Bridge QR | `189e1a2b94210756d481845e4d54fe9ea26e22be14f8271f39b02cc59f13f975` |
+| 14:52:05 | 1,000 sats | New W2 → Old W1 | Bridge (send onward) | `ff6cacc5302379f02affc738c3eb7d2091af8b69fe3538c8843d2bff61ec1520` |
+| 14:52:51 | 10,000 sats | New W1 → Old W1 boarding address | Bridge on-chain | `285c279ff1640a3653ab5d99284e4af73e78fe21516dbb11851e0ae8ac126edc` |
+| 14:54:27 | 2,000 sats | W2 → W1 (operator) | Bridge | `c166de372e67ee9ba7205dc4e08610e9ffbe579648f579b079e309010034ae57` |
+| 14:55:07 | 1,000 sats | W1 → W2 (operator) | Bridge | `3ef6cbd71f700c3efae039b63be42db2b67423b5a7ce66d37fb95c43a35f4c9a` |
+| 14:57:25 | 30,000 sats | Old W1 → New W1 backing wallet | CLI on-chain (exit funding) | `6a7001aa3a8cc0021d674953bc6c2fcd4655b9a870861251d50505994ebecd20` |
 
 COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
 bridge proof". This payment doubled as the sign-in cycle proof:
@@ -97,8 +103,8 @@ its ready wallet. The invoice was created on wallet 1 through
 the bridge and paid from wallet 2 through the bridge, taking
 the invoice string from the wallet 1 response into the wallet 2
 send call. That is the same data path as copy on the Receive
-panel and paste on the Send panel. No camera QR step exists in
-the page yet.
+panel and paste on the Send panel. Camera QR display and
+scanning arrived with the next transaction below.
 
 One unpaid invoice from the same session is registered for
 completeness: created 13:33:30 on wallet 1 during a response
@@ -108,3 +114,54 @@ still PENDING, no funds moved.
 
 Balances after the payment: wallet 1 confirmed 50,779 sats,
 wallet 2 confirmed 48,779 sats, nothing pending either way.
+
+Second operator transaction (QR proof): COMPLETE on both sides,
+fee 0 sats, in-Ark, memo "qr scan bridge proof". The sign-in
+cycle ran again first (wallet 1 daemon stopped to LOCKED, bridge
+unlock from its password file back to READY, wallet 2 unlock OK).
+Wallet 1 created the invoice through the bridge. The bridge
+rendered it as a QR code (POST /bridge/qr). That QR was rendered
+to an image and decoded back to the exact invoice string with
+jsQR, an independent decoder. The decoded string was submitted
+as wallet 2's send through the bridge, which is the same value
+BarcodeDetector delivers from a camera scan in the page, and it
+completed. Camera capture in a real browser is shipped in the
+page (Scan invoice QR button, paste fallback) but was not
+exercised with a physical camera in this session.
+
+Bug found during this proof: right after a daemon restart, recv
+failed with "indexer client not initialized" and wavecli
+returned that error as a JSON object with exit code 0, which the
+bridge passed through as apparent success. The bridge now maps
+daemon error objects to HTTP 502 with the daemon's message.
+
+Balances after the QR payment: wallet 1 confirmed 51,779 sats,
+wallet 2 confirmed 47,779 sats, nothing pending either way.
+
+v0.3 run (same afternoon): send onward COMPLETE both sides, fee
+0, in-Ark (invoice created by Old wallet 1 via CLI, paid by
+operator Wallet 2 through the bridge). The 14:54:27 and 14:55:07
+rows are a both-directions send/receive check between the
+operator wallets through the bridge, COMPLETE both sides, fee 0.
+
+Cooperative exit (14:52:51 row): PENDING at register time. The
+whole 49,779 sat VTXO queues for cooperative leave
+(`pending_out` 49,779), 10,000 sats destined for Old wallet 1's
+boarding address
+`tb1pgrfcjk6ethnzw6285ydqz0dymk59dfzcyempm3eyaznv235pwwkq7rw534`,
+change of 39,779 sats expected back as a new VTXO when the round
+seals. Landing is confirmed by balance readback on both wallets
+when it happens, not by this row alone.
+
+Unilateral drill: plan run for the 1,000 sat VTXO
+`e54e3eb3aa0cacd035806efae2748ee976d8a039427e0c91ae6ab57a0657a6ee:0`
+returned `can_start: false`, shortfall 26,486 sats (fee quoted
+13 sat/vB), infeasibility `SWEEP_BELOW_DUST` at that size. The
+backing wallet funding address allocated is
+`tb1p2tcxnwmgdva82q0zu2q08j59mq4tsz8dswqdjrzvsfj3egywzdcqs5jxv9`.
+The 14:57:25 row is the funding exit from Old wallet 1 to that
+address, PENDING at register time. After it confirms, the drill
+picks a larger VTXO (the cooperative change VTXO), re-plans, and
+starts the unroll. Gate status: initiated and funded in flight,
+claim lands only after the 512-block CSV period. The written
+drill is in docs/signet-quickstart.md, Exit drill section.
