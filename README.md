@@ -1,8 +1,8 @@
-# YeBente wallet
+# Ye₿ente wallet
 
-YeBente is a starter Bitcoin wallet: open one in a minute, receive sats, cash out to M-Pesa.
+Ye₿ente is a starter Bitcoin wallet: open one in a minute, receive sats, cash out to M-Pesa.
 
-This is the standalone YeBente wallet app from [Altradits](https://github.com/altradits/altradits),
+This is the standalone Ye₿ente wallet app from [Altradits](https://github.com/altradits/altradits),
 extracted so anyone can run their own instance for their own users, the same
 way Altradits runs it for its users.
 

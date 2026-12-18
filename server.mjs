@@ -1,4 +1,4 @@
-// YeBente wallet standalone server: static app plus its API, behind a 20-sats unlock.
+// Ye₿ente wallet standalone server: static app plus its API, behind a 20-sats unlock.
 // Run: npm install && npm start   (see README.md and .env.example)
 import http from "node:http";
 import fs from "node:fs";
@@ -65,4 +65,4 @@ const server = http.createServer(async (req, res) => {
   if (!serveStatic(req, res, url.pathname)) json(res, 404, { error: "Not found" });
 });
 
-server.listen(PORT, process.env.HOST || "127.0.0.1", () => console.log("YeBente wallet on %s:%s", process.env.HOST || "127.0.0.1", PORT));
+server.listen(PORT, process.env.HOST || "127.0.0.1", () => console.log("Ye₿ente wallet on %s:%s", process.env.HOST || "127.0.0.1", PORT));
