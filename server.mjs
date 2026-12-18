@@ -181,6 +181,14 @@ async function handleBridge(req, res, pathname) {
   }
 
   if (action === "send") {
+    if (body.onchain === true) {
+      const address = typeof body.address === "string" ? body.address.trim() : "";
+      const amt = Number(body.amt);
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(address)) return json(res, 400, { error: "address must be a bech32 on-chain address" });
+      if (!Number.isInteger(amt) || amt < 1 || amt > Number.MAX_SAFE_INTEGER) return json(res, 400, { error: "amt must be a whole number of sats" });
+      const r = await runWave(walletId, ["send", address, "--onchain", "--amt", String(amt), "--force"], 330000);
+      return waveJson(res, r, "on-chain send failed");
+    }
     const invoice = typeof body.invoice === "string" ? body.invoice.trim() : "";
     if (!/^ln[A-Za-z0-9]{20,2000}$/.test(invoice)) return json(res, 400, { error: "invoice must be a BOLT-11 invoice" });
     const r = await runWave(walletId, ["send", invoice, "--offchain", "--force"], 330000);

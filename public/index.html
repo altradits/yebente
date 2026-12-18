@@ -158,8 +158,13 @@
       </div>
       <video id="scanVideo" playsinline muted hidden></video>
       <p class="mini-status" id="scanStatus" hidden></p>
-      <label for="sendInv">Lightning invoice</label>
+      <label class="zoom-wrap" style="margin-bottom: 0.2rem;"><input type="checkbox" id="sendModeOnchain"> On-chain address instead of invoice (cooperative exit)</label>
+      <label for="sendInv" id="sendLabel">Lightning invoice</label>
       <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
+      <div id="sendAmtRow" hidden>
+        <label for="sendAmt">Amount in sats</label>
+        <input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000">
+      </div>
       <div class="row-btns">
         <button type="button" class="mini-btn" id="sendPay">Pay invoice</button>
       </div>
@@ -374,21 +379,37 @@
       setTimeout(function () { btn.textContent = "Copy"; }, 1500);
     });
 
+    var sendMode = document.getElementById("sendModeOnchain");
+    sendMode.addEventListener("change", function () {
+      var on = sendMode.checked;
+      document.getElementById("sendLabel").textContent = on ? "On-chain address" : "Lightning invoice";
+      document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
+      document.getElementById("sendAmtRow").hidden = !on;
+      document.getElementById("sendPay").textContent = on ? "Send on-chain" : "Pay invoice";
+    });
     document.getElementById("sendPay").addEventListener("click", async function () {
       var btn = this;
       var inv = document.getElementById("sendInv").value.trim();
-      if (!inv) return showErr(sendErr, "Paste a Lightning invoice first.");
+      var onchain = sendMode.checked;
+      if (!inv) return showErr(sendErr, onchain ? "Paste an on-chain address first." : "Paste a Lightning invoice first.");
+      var payload = { invoice: inv };
+      var amtVal = 0;
+      if (onchain) {
+        amtVal = parseInt(document.getElementById("sendAmt").value, 10);
+        if (!(amtVal > 0)) return showErr(sendErr, "Enter a whole amount in sats.");
+        payload = { onchain: true, address: inv, amt: amtVal };
+      }
       showErr(sendErr, "");
       sendResult.hidden = true;
-      busy(btn, true, "Paying…");
+      busy(btn, true, onchain ? "Exiting…" : "Paying…");
       try {
-        var d = await api("/bridge/" + S.wallet + "/send", { invoice: inv });
-        var amt = Math.abs(Number(d.amount_sat || 0));
-        sendResult.textContent = "Paid " + fmt(amt) + " sats · fee " + fmt(d.fee_sat || 0) + " sats · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        var d = await api("/bridge/" + S.wallet + "/send", payload);
+        var amt = Math.abs(Number(d.amount_sat || amtVal || 0));
+        sendResult.textContent = (onchain ? "On-chain exit queued · " : "Paid ") + fmt(amt) + " sats · fee " + fmt(d.fee_sat || 0) + " sats · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
         sendResult.hidden = false;
         await refreshWallet();
       } catch (e) { showErr(sendErr, e.message); }
-      finally { busy(btn, false, "Pay invoice"); }
+      finally { busy(btn, false, onchain ? "Send on-chain" : "Pay invoice"); }
     });
 
     var scanBtn = document.getElementById("scanBtn");
