@@ -87,6 +87,7 @@ wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 | Time | Amount | Direction | Via | Payment hash |
 |---|---|---|---|---|
 | 13:33:40 | 1,000 sats | W2 → W1 (operator) | Bridge | `fa047ed68c354882eea2bdeb035af4f78f15bddf88e883ef4eb7f76f8d0bb9f0` |
+| 13:41:28 | 1,000 sats | W2 → W1 (operator) | Bridge QR | `189e1a2b94210756d481845e4d54fe9ea26e22be14f8271f39b02cc59f13f975` |
 
 COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
 bridge proof". This payment doubled as the sign-in cycle proof:
@@ -97,8 +98,8 @@ its ready wallet. The invoice was created on wallet 1 through
 the bridge and paid from wallet 2 through the bridge, taking
 the invoice string from the wallet 1 response into the wallet 2
 send call. That is the same data path as copy on the Receive
-panel and paste on the Send panel. No camera QR step exists in
-the page yet.
+panel and paste on the Send panel. Camera QR display and
+scanning arrived with the next transaction below.
 
 One unpaid invoice from the same session is registered for
 completeness: created 13:33:30 on wallet 1 during a response
@@ -108,3 +109,26 @@ still PENDING, no funds moved.
 
 Balances after the payment: wallet 1 confirmed 50,779 sats,
 wallet 2 confirmed 48,779 sats, nothing pending either way.
+
+Second operator transaction (QR proof): COMPLETE on both sides,
+fee 0 sats, in-Ark, memo "qr scan bridge proof". The sign-in
+cycle ran again first (wallet 1 daemon stopped to LOCKED, bridge
+unlock from its password file back to READY, wallet 2 unlock OK).
+Wallet 1 created the invoice through the bridge. The bridge
+rendered it as a QR code (POST /bridge/qr). That QR was rendered
+to an image and decoded back to the exact invoice string with
+jsQR, an independent decoder. The decoded string was submitted
+as wallet 2's send through the bridge, which is the same value
+BarcodeDetector delivers from a camera scan in the page, and it
+completed. Camera capture in a real browser is shipped in the
+page (Scan invoice QR button, paste fallback) but was not
+exercised with a physical camera in this session.
+
+Bug found during this proof: right after a daemon restart, recv
+failed with "indexer client not initialized" and wavecli
+returned that error as a JSON object with exit code 0, which the
+bridge passed through as apparent success. The bridge now maps
+daemon error objects to HTTP 502 with the daemon's message.
+
+Balances after the QR payment: wallet 1 confirmed 51,779 sats,
+wallet 2 confirmed 47,779 sats, nothing pending either way.
