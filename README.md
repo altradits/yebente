@@ -38,6 +38,22 @@ Deploy options, same files:
 - Vercel: `vercel.json` serves `public/` statically. Import this repo in Vercel and every branch gets a preview deployment you can monitor.
 - Local Signet wallet proof: `YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli npm start` serves the same page with live wallet screens (balance, receive, send, activity) talking to your own local Signet daemons. Localhost only, off by default, nothing held by the server. See [docs/signet-quickstart.md](docs/signet-quickstart.md).
 
+## Wallet sign-in (local Signet wallets)
+
+Password values never go in this repo or chat. Each wallet signs in from a password file only the operator holds:
+
+- Wallet 1: credential file `~/.yebente-signet/wallet1.pass` (mode 600), data dir `~/.yebente-signet/w1`, RPC `127.0.0.1:10049`. Boarding address (receive only): `tb1ps5q4qf8m5xeyfdnkn58czj6scp2x4gs7g8yhzat9u22fxv0tl9vqdltulv`
+- Wallet 2: credential file `~/.yebente-signet/wallet2.pass` (mode 600), data dir `~/.yebente-signet/w2`, RPC `127.0.0.1:10059`. Boarding address (receive only): `tb1pgr363xtkzl0dg7xvrf3qe3mtn77z6axa6lvv7k066tyxpx0fzynq9m4rkr`
+
+Sign in two ways. On the page: the bridge env vars `BRIDGE_W1_PASSWORD_FILE` and `BRIDGE_W2_PASSWORD_FILE` point at those files, and the Unlock wallet button signs in server-side. No password prompt appears in the browser. In a terminal, the shell reads the file and nothing is printed:
+
+```sh
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet1.pass)" wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 unlock
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet2.pass)" wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 unlock
+```
+
+Full setup, daily routine, and troubleshooting: [docs/signet-quickstart.md](docs/signet-quickstart.md). Transaction history: [docs/transaction-register.md](docs/transaction-register.md).
+
 ## Fees, honestly
 
 The total cost a client pays YeBente is capped at **1%**, in sats, itemized before sending:
