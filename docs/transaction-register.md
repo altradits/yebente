@@ -71,19 +71,40 @@ instead (see register table).
 |---|---|---|---|---|
 | 10:56:21 | Old wallet 1 | 50,000 sats | 255 sats | COMPLETE |
 | 11:21:11 | Old wallet 2 | 50,000 sats | 255 sats | COMPLETE |
-| 13:07:21 | Wallet 1 (operator) | 50,000 sats | pending seal | PENDING |
-| 13:07:17 | Wallet 2 (operator) | 50,000 sats | pending seal | PENDING |
+| 13:07:21 | Wallet 1 (operator) | 50,000 sats | 221 sats | COMPLETE |
+| 13:07:17 | Wallet 2 (operator) | 50,000 sats | 221 sats | COMPLETE |
 
 Operator-wallet deposits joined round `01a28898…` at 13:15–13:16,
-registration closing 13:20 local. Confirmed landing is expected at
-49,745 sats each after the 255 sat fee. Faucet transaction ids:
+registration closing 13:20 local. Both confirmed at
+49,779 sats each after a 221 sat fee (balance readback after the
+round sealed). The fee is quoted at seal time and varies by round:
+255 sats in the earlier spike runs, 221 sats here. Faucet transaction ids:
 wallet 1 `0483cc9f27076ac8e7a1a5b1e10d5f8a4879bbdac2808ed925d70f88eb8c6090`,
 wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 
 ## Operator pair between-wallet history
 
-None yet. Wallet 1 and Wallet 2 (operator-owned) have no
-transactions between them as of this register. Their first
-transaction will be appended here with time, amount, fee,
-settlement, memo, and payment hash when it happens through the
-page or the CLI.
+| Time | Amount | Direction | Via | Payment hash |
+|---|---|---|---|---|
+| 13:33:40 | 1,000 sats | W2 → W1 (operator) | Bridge | `fa047ed68c354882eea2bdeb035af4f78f15bddf88e883ef4eb7f76f8d0bb9f0` |
+
+COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
+bridge proof". This payment doubled as the sign-in cycle proof:
+wallet 1's daemon was stopped (wallet LOCKED), then signed in
+again through the bridge unlock endpoint using its server-side
+password file, and wallet 2's sign-in endpoint returned OK on
+its ready wallet. The invoice was created on wallet 1 through
+the bridge and paid from wallet 2 through the bridge, taking
+the invoice string from the wallet 1 response into the wallet 2
+send call. That is the same data path as copy on the Receive
+panel and paste on the Send panel. No camera QR step exists in
+the page yet.
+
+One unpaid invoice from the same session is registered for
+completeness: created 13:33:30 on wallet 1 during a response
+shape check, hash
+`443b095da3a8b3480fa1d81f091f85035e1e7f2c5e53a2dad7c7997ea2f779af`,
+still PENDING, no funds moved.
+
+Balances after the payment: wallet 1 confirmed 50,779 sats,
+wallet 2 confirmed 48,779 sats, nothing pending either way.
