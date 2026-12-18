@@ -23,6 +23,13 @@ before(async () => {
 
 after(() => { child?.kill("SIGTERM"); });
 
+test("no wallet API exists: users own their keys, the server holds nothing", async () => {
+  for (const p of ["/api/yebente", "/api/wallet", "/api/keys"]) {
+    const r = await fetch(`http://127.0.0.1:${PORT}${p}`);
+    assert.equal(r.status, 404, `${p} must not exist in the foundation`);
+  }
+});
+
 test("health endpoint answers", async () => {
   const r = await fetch(`http://127.0.0.1:${PORT}/healthz`);
   assert.equal(r.status, 200);
