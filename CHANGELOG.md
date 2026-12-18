@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Wallet UI structure (minimal)
+
+- Flat component layout following Phoenix, Muun, and Breez patterns: one centered balance focal point, two primary actions, hairline-separated Receive, Send, Activity, and Fees sections. Nested cards and heavy borders removed.
+- Consistent wallet states through one render function (ready, locked, unreachable), 44px touch targets, 16px inputs, visible focus, polite status announcements, and alert errors.
+
 ### Production hardening (v0.2 wallet proof)
 
 - Hosted preview explains the local bridge and offers reconnect, instead of dead controls.

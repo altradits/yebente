@@ -68,6 +68,11 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /Connect again/, "disconnected state offers a reconnect action");
   assert.match(html, /Wallet locked/, "locked wallet state is stated plainly on load");
   assert.match(html, /pending out/, "pending-out exits are shown beside the balance");
+  assert.match(html, /panel-title/, "panels carry titled component structure");
+  assert.match(html, /aria-live="polite"/, "wallet status changes are announced");
+  assert.match(html, /role="alert"/, "panel errors are alerts");
+  assert.match(html, /Connect your wallet/, "connect panel is titled plainly");
+  assert.match(html, /setWalletUi/, "wallet states render through one component function");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
