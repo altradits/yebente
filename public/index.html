@@ -3,26 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YeBente Wavelength: a self-custodial Bitcoin wallet in foundation</title>
-<meta name="description" content="A self-custodial Bitcoin wallet built on Wavelength, in foundation stage. Private circle pilot for Ethiopia and Kenya. No funds held here yet.">
+<title>YeBente Wavelength: self-custodial Bitcoin wallet, foundation preview</title>
+<meta name="description" content="Preview of the YeBente Wavelength wallet, a self-custodial Bitcoin wallet in foundation stage. Private circle pilot for Ethiopia and Kenya. No funds held here yet.">
 <style>
-  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; background: #fffdf8; }
-  img.symbol { width: 72px; height: 72px; }
-  h1 { font-size: 1.8rem; margin: 0.5rem 0 0.2rem; }
-  .sub { color: #555; margin-top: 0; }
-  .status { border: 1px solid #e8a33d; border-radius: 12px; padding: 1rem 1.2rem; margin: 1.5rem 0; background: #fff6e8; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: clamp(1rem, 4vw, 2.5rem) 0; background: #f6f1e7; color: #1a1a1a; }
+  .shell { width: min(100% - 2rem, 430px); margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+  header img { width: 44px; height: 44px; }
+  header .name { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+  header .pill { margin-left: auto; font-size: 0.75rem; font-weight: 600; border: 1px solid #e8a33d; color: #8a5a00; border-radius: 999px; padding: 0.25rem 0.65rem; background: #fff6e8; }
+  .card { background: #fffdf8; border: 1px solid #eadfc8; border-radius: 20px; padding: clamp(1.2rem, 5vw, 1.8rem); box-shadow: 0 8px 30px rgba(90, 60, 0, 0.08); }
+  .balance-label { font-size: 0.85rem; color: #6b6252; margin: 0; }
+  .balance { font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 800; margin: 0.2rem 0 0.1rem; }
+  .balance-note { font-size: 0.85rem; color: #6b6252; margin: 0 0 1.2rem; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .btn { border-radius: 999px; padding: 0.8rem 1rem; font-weight: 700; font-size: 1rem; text-align: center; text-decoration: none; display: block; }
+  .btn.primary { background: #e8a33d; color: #241a00; }
+  .btn.ghost { border: 1.5px solid #d9c9a3; color: #6b5a33; background: transparent; }
+  .btn[aria-disabled="true"] { opacity: 0.55; }
+  .status { border: 1px solid #e8a33d; border-radius: 14px; padding: 0.9rem 1.1rem; margin: 1.2rem 0; background: #fff6e8; font-size: 0.95rem; }
+  .status p { margin: 0.3rem 0; }
+  h2 { font-size: 1rem; margin: 1.4rem 0 0.5rem; }
+  .empty { border: 1.5px dashed #d9c9a3; border-radius: 14px; padding: 1rem; color: #6b6252; font-size: 0.95rem; margin: 0; }
+  .row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid #f0e6d2; font-size: 0.95rem; }
+  .row:last-child { border-bottom: 0; }
+  footer { font-size: 0.88rem; color: #6b6252; margin-top: 1.2rem; line-height: 1.55; }
   a { color: #b56f00; }
 </style>
 </head>
 <body>
-<img class="symbol" src="/wavelength.svg" alt="Wavelength symbol">
-<h1>YeBente Wavelength</h1>
-<p class="sub">A self-custodial Bitcoin wallet in foundation. Built for a small private circle in Ethiopia and Kenya. Not a public launch.</p>
-<div class="status">
-<p><strong>Stage 0: foundation.</strong> The repo is being set out first: custodial code and partner integrations removed, stages and issues laid out. Wallet features come in the next stages, starting on testnet at no cost.</p>
-<p>No funds are held here yet. When the wallet opens, your keys stay on your device. Bitcoin can exit to the base chain without the operator.</p>
+<div class="shell">
+  <header>
+    <img src="/wavelength.svg" alt="Wavelength symbol">
+    <div class="name">YeBente<br>Wavelength</div>
+    <span class="pill">Private pilot</span>
+  </header>
+
+  <main class="card">
+    <p class="balance-label">Balance</p>
+    <p class="balance">0 sats</p>
+    <p class="balance-note">The wallet opens in stage v0.2, on testnet first.</p>
+
+    <div class="actions">
+      <a class="btn primary" href="#status" aria-disabled="true" title="Receive arrives with the testnet stage">Receive</a>
+      <a class="btn ghost" href="#status" aria-disabled="true" title="Send arrives with the testnet stage">Send</a>
+    </div>
+
+    <div class="status" id="status">
+      <p><strong>Stage 0: foundation preview.</strong> This page shows the shape of the wallet. It is not a wallet yet: no keys, no balances, no payments.</p>
+      <p>When it opens, your keys stay on your device. Bitcoin can exit to the base chain without the operator.</p>
+    </div>
+
+    <h2>Activity</h2>
+    <p class="empty">Nothing yet. Your first testnet receipt will appear here in stage v0.2.</p>
+
+    <h2>Fees</h2>
+    <div class="row"><span>Total client cost</span><strong>capped at 1%</strong></div>
+    <div class="row"><span>Wavelength rail fee</span><span>0.25% as quoted today</span></div>
+    <div class="row"><span>YeBente service fee</span><span>up to 0.75%</span></div>
+  </main>
+
+  <footer>
+    <p>Built for a small private circle in Ethiopia and Kenya. Not a public launch. Users own their keys.</p>
+    <p>Follow the stages in the <a href="https://github.com/altradits/yebente">project repository</a>.</p>
+  </footer>
 </div>
-<p>On the roadmap: receive and send Bitcoin over Lightning and on-chain, prove the exit path on testnet, then a small private pilot. Total client cost is capped at 1%: the Wavelength rail fee (0.25% as quoted today) plus the YeBente service fee. Both parts are shown in sats before sending.</p>
-<p>Follow the build stages and versions in the <a href="https://github.com/altradits/yebente">project repository</a>.</p>
 </body>
 </html>
