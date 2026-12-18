@@ -26,6 +26,8 @@ npm start          # http://localhost:8651
 npm test
 ```
 
+Preview before merging, the same way contributors do: run the server, open the URL above, and check `/healthz` answers `ok`. Full steps in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Node 20 or newer. No dependencies to install beyond Node itself, and no configuration is needed to run the foundation landing.
 
 Deploy options, same files:
