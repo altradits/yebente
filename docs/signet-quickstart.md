@@ -190,3 +190,135 @@ and no human in the loop.
 Repo rules for MCP: signet wallets only until the v0.4 pilot design
 says otherwise. Never point an agent at a mainnet wallet without the
 pilot's limits, approvals, and kill switch written down first.
+
+## Build process: two wallets from scratch
+
+The exact setup behind the operator-owned wallets in
+`~/.yebente-signet`, from empty machine to a paid invoice through
+the page. Dates, ports, and hashes are from the 2026-12-18 run.
+
+### 0. What you need
+
+- Wavelength v0.2.1 release binaries (`waved`, `wavecli`), commit
+  `76fabd0`. Verify the archive against the release manifest before
+  running it. This run used
+  `/tmp/wavelength-bin/wavelength-darwin-arm64-v0.2.1`. Set `BIN` to
+  your own extracted folder.
+- Node 20 or newer for this repo's server.
+- A signet faucet. RGBMap worked (`https://faucet.rgbmap.org`).
+- Three terminal tabs: one per daemon, one for commands. Shell
+  variables do not survive across tabs. Set `BIN` in every tab that
+  uses it. Forgetting this fails as
+  `zsh: no such file or directory: /wavecli`.
+
+### 1. Password files (once)
+
+See "Your credentials, your machine" above. In short: create
+`wallet1.pass` and `wallet2.pass` with `openssl rand -hex 32` under
+`umask 077`, directory mode 700, files mode 600. Values are never
+printed, never in git, never in chat. Back the files up like any
+password. Losing them loses these signet wallets only, but treat
+the habit as mainnet hygiene from day one.
+
+### 2. Start two daemons
+
+One terminal tab each, foreground, left open:
+
+| Wallet | Data dir | RPC port | Gateway port |
+|---|---|---|---|
+| Wallet 1 | `~/.yebente-signet/w1` | 10049 | 10051 |
+| Wallet 2 | `~/.yebente-signet/w2` | 10059 | 10061 |
+
+```sh
+BIN=/tmp/wavelength-bin/wavelength-darwin-arm64-v0.2.1
+$BIN/waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w1 --rpc.listenaddr=127.0.0.1:10049 --rpc.gateway.listenaddr=127.0.0.1:10051
+$BIN/waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w2 --rpc.listenaddr=127.0.0.1:10059 --rpc.gateway.listenaddr=127.0.0.1:10061
+```
+
+Healthy logs show `Daemon ready`, the gRPC listener, and the HTTP
+gateway listener. If `wavecli` later reports a missing `tls.cert`
+in the data dir, the daemon is not running in that data dir.
+
+### 3. Create and unlock
+
+In the third tab (with `BIN` set again, see step 0):
+
+```sh
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/w1.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 create
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/w2.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 create
+sleep 3
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/w1.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 unlock
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/w2.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 unlock
+```
+
+Known v0.2.1 quirks: `create` can exit 1 with DEADLINE_EXCEEDED
+while the daemon finishes creation anyway, and `unlock` can exit 2
+while still unlocking. Do not trust exit codes here. Verify with
+`getinfo`: both wallets must show `WALLET_STATE_READY` and
+`server_connected: true`. This run created wallet 1 at 13:04:07 and
+wallet 2 at 13:04:37 local time, both ready at block height 335715.
+
+### 4. Board from the faucet
+
+Get each wallet's boarding address (`recv --onchain`, or the
+page's Boarding address button once the bridge runs):
+
+```sh
+$BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 recv --onchain
+curl -s -X POST https://faucet.rgbmap.org/v1/faucet -H 'Content-Type: application/json' -d '{"address":"tb1p..."}'
+```
+
+The faucet pays 50,000 signet sats per address per day. This run:
+
+- Wallet 1: `0483cc9f27076ac8e7a1a5b1e10d5f8a4879bbdac2808ed925d70f88eb8c6090`
+- Wallet 2: `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`
+
+Balance behaviour to expect: `pending_in_sat` becomes 50000 first
+while `confirmed_sat` stays 0. Boarding UTXOs wait for a scheduled
+Ark round, so confirmation takes minutes or longer, not one block.
+Confirmed lands at 49,745 sats (255 sats boarding/round fee,
+`boarding_exit_delay` 512). Poll `balance` every 30 seconds. Do
+not re-request the faucet for the same address the same day.
+Other signet faucets were down or timing out during earlier runs,
+and testnet3 faucets pay the wrong network. Reject those.
+
+### 5. Start the bridge and operate the page
+
+```sh
+YEBENTE_BRIDGE=1 WAVE_CLI=$BIN/wavecli PORT=8765 BRIDGE_W1_DATADIR=$HOME/.yebente-signet/w1 BRIDGE_W1_RPC=127.0.0.1:10049 BRIDGE_W2_DATADIR=$HOME/.yebente-signet/w2 BRIDGE_W2_RPC=127.0.0.1:10059 BRIDGE_W1_PASSWORD_FILE=$HOME/.yebente-signet/wallet1.pass BRIDGE_W2_PASSWORD_FILE=$HOME/.yebente-signet/wallet2.pass node server.mjs
+```
+
+Open http://localhost:8765.
+Journey through the screens: on Wallet 1, Receive, enter amount
+and memo, Create invoice, copy it. Switch to Wallet 2, Send, paste
+the invoice, Pay invoice. The result line shows amount, fee,
+settlement, and status. Balances and Activity refresh on both
+wallets. A wallet that is not ready shows an Unlock wallet button,
+which signs in from the server-side password file. No password
+prompt ever appears in the browser.
+
+### 6. The daily routine (any other time)
+
+1. Start both daemons (step 2), keep the tabs open.
+2. Unlock both wallets (step 3 unlock commands, or the page button).
+3. Start the bridge (step 5).
+4. Open http://localhost:8765 and operate from there.
+
+Closing a daemon tab stops that daemon and locks its wallet. Data
+persists in the data dirs, so the next start resumes the same
+wallet. Nothing in this routine needs a terminal after sign-in.
+
+### Troubleshooting
+
+- `tls.cert: no such file or directory`: daemon down, or wrong
+  `--datadir` for the RPC port. Check the tab is still running.
+- `/wavecli: no such file or directory`: `BIN` is unset in this
+  tab. Set it again (step 0).
+- `wallet_state` not `WALLET_STATE_READY`: run unlock again, wait,
+  re-check with `getinfo`. Trust the state, not exit codes.
+- `pending_in_sat` stuck at 50000: waiting for the scheduled
+  round. The daemon log shows round registration under `ROND`.
+- A send to your own invoice hangs in settling: self-pay deadlock
+  (found in the CLI spike). Always pay between two wallets.
+- Bridge answers 401: stale page token after a bridge restart.
+  Reload the page. Bridge answers 403: Host is not localhost.
