@@ -60,6 +60,9 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
   assert.match(html, /recvQrBox/, "invoice QR container ships");
   assert.match(html, /BarcodeDetector/, "camera scan ships with paste fallback");
+  assert.match(html, /requestVideoFrameCallback/, "scan runs per video frame");
+  assert.match(html, /getCapabilities\(\)/, "scan reads device capabilities");
+  assert.match(html, /scanTorchBtn/, "torch control ships for low light");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 

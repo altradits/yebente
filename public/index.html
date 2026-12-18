@@ -71,7 +71,9 @@
   .activity-list .a-sub { color: var(--lilac); margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; word-break: break-word; }
   #recvQrBox { margin-top: 0.7rem; }
   #recvQrBox svg { width: 220px; height: 220px; max-width: 100%; background: #fff; border-radius: 12px; padding: 10px; }
-  #scanVideo { width: 100%; border-radius: 12px; margin-top: 0.6rem; background: #000; }
+  #scanVideo { width: 100%; border-radius: 12px; margin-top: 0.6rem; background: #000; cursor: pointer; }
+  .zoom-wrap { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--lilac); font-size: 0.8rem; }
+  #scanZoom { width: 110px; accent-color: var(--purple); }
   [hidden] { display: none !important; }
   h2 { font-size: 0.875rem; font-weight: 700; color: var(--ivory); margin: 1.4rem 0 0.5rem; }
   .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; padding: 1.6rem 1rem; }
@@ -151,8 +153,11 @@
     <section class="panel" id="sendPanel" hidden>
       <div class="row-btns" style="margin-top: 0;">
         <button type="button" class="mini-btn ghost" id="scanBtn">Scan invoice QR</button>
+        <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden>Light</button>
+        <label class="zoom-wrap" id="scanZoomWrap" hidden>Zoom <input id="scanZoom" type="range"></label>
       </div>
       <video id="scanVideo" playsinline muted hidden></video>
+      <p class="mini-status" id="scanStatus" hidden></p>
       <label for="sendInv">Lightning invoice</label>
       <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
       <div class="row-btns">
@@ -388,15 +393,87 @@
 
     var scanBtn = document.getElementById("scanBtn");
     var scanVideo = document.getElementById("scanVideo");
+    var scanTorchBtn = document.getElementById("scanTorchBtn");
+    var scanZoomWrap = document.getElementById("scanZoomWrap");
+    var scanZoom = document.getElementById("scanZoom");
+    var scanStatus = document.getElementById("scanStatus");
     var scanStream = null;
+    var scanTrack = null;
     var scanTimer = null;
+    var scanFrameId = null;
+    var scanTorchOn = false;
     function stopScan() {
-      if (scanTimer) clearInterval(scanTimer);
+      if (scanTimer) clearTimeout(scanTimer);
       scanTimer = null;
+      if (scanFrameId !== null && scanVideo.cancelVideoFrameCallback) {
+        try { scanVideo.cancelVideoFrameCallback(scanFrameId); } catch (e) {}
+      }
+      scanFrameId = null;
       if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; }
+      scanTrack = null;
+      scanTorchOn = false;
       scanVideo.hidden = true;
+      scanStatus.hidden = true;
+      scanTorchBtn.hidden = true;
+      scanZoomWrap.hidden = true;
       scanBtn.textContent = "Scan invoice QR";
     }
+    function setScanStatus(msg) {
+      scanStatus.textContent = msg;
+      scanStatus.hidden = !msg;
+    }
+    // Enhanced fallback pass: grayscale with contrast stretch on a
+    // downscaled canvas. Helps when the raw frame is blurry, dim, or
+    // low contrast. Direct detection on the video stays the fast path;
+    // frames alternate between the two.
+    var scanCanvas = document.createElement("canvas");
+    function enhancedCodes(detector) {
+      var w = scanVideo.videoWidth, h = scanVideo.videoHeight;
+      if (!w || !h) return Promise.resolve([]);
+      var scale = Math.min(1, 1280 / w);
+      scanCanvas.width = Math.max(1, Math.round(w * scale));
+      scanCanvas.height = Math.max(1, Math.round(h * scale));
+      var ctx = scanCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(scanVideo, 0, 0, scanCanvas.width, scanCanvas.height);
+      var img = ctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+      var px = img.data;
+      var lo = 255, hi = 0;
+      var lum = new Uint8Array(scanCanvas.width * scanCanvas.height);
+      for (var i = 0, p = 0; i < px.length; i += 4, p++) {
+        var y = (px[i] * 77 + px[i + 1] * 150 + px[i + 2] * 29) >> 8;
+        lum[p] = y;
+        if (y < lo) lo = y;
+        if (y > hi) hi = y;
+      }
+      var range = Math.max(1, hi - lo);
+      for (var j = 0, q = 0; j < px.length; j += 4, q++) {
+        var v = Math.round((lum[q] - lo) * 255 / range);
+        px[j] = px[j + 1] = px[j + 2] = v;
+        px[j + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return detector.detect(scanCanvas);
+    }
+    scanTorchBtn.addEventListener("click", async function () {
+      if (!scanTrack) return;
+      scanTorchOn = !scanTorchOn;
+      try { await scanTrack.applyConstraints({ advanced: [{ torch: scanTorchOn }] }); }
+      catch (e) { scanTorchOn = false; scanTorchBtn.hidden = true; }
+    });
+    scanZoom.addEventListener("input", async function () {
+      if (!scanTrack) return;
+      try { await scanTrack.applyConstraints({ advanced: [{ zoom: Number(scanZoom.value) }] }); } catch (e) {}
+    });
+    scanVideo.addEventListener("click", async function () {
+      if (!scanTrack) return;
+      try {
+        var capsNow = scanTrack.getCapabilities ? scanTrack.getCapabilities() : {};
+        if (capsNow.focusMode && capsNow.focusMode.includes("continuous")) {
+          await scanTrack.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+        }
+        setScanStatus("Scanning… centre the QR code. Tap the preview to refocus.");
+      } catch (e) {}
+    });
     scanBtn.addEventListener("click", async function () {
       if (scanStream) { stopScan(); return; }
       if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -404,22 +481,70 @@
         return;
       }
       try {
-        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        scanStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            frameRate: { ideal: 30 },
+          },
+        });
+        scanTrack = scanStream.getVideoTracks()[0] || null;
         scanVideo.srcObject = scanStream;
         scanVideo.hidden = false;
         await scanVideo.play();
-        var detector = new BarcodeDetector({ formats: ["qr_code"] });
+        var caps = scanTrack && scanTrack.getCapabilities ? scanTrack.getCapabilities() : {};
+        if (caps.torch !== undefined) scanTorchBtn.hidden = false;
+        if (caps.zoom && scanTrack.getSettings) {
+          scanZoom.min = String(caps.zoom.min);
+          scanZoom.max = String(caps.zoom.max);
+          scanZoom.step = String(caps.zoom.step || 0.1);
+          scanZoom.value = String(scanTrack.getSettings().zoom || caps.zoom.min);
+          scanZoomWrap.hidden = false;
+        }
+        if (scanTrack) {
+          var adv0 = {};
+          if (caps.focusMode && caps.focusMode.includes("continuous")) adv0.focusMode = "continuous";
+          if (caps.exposureMode && caps.exposureMode.includes("continuous")) adv0.exposureMode = "continuous";
+          if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes("continuous")) adv0.whiteBalanceMode = "continuous";
+          if (Object.keys(adv0).length) {
+            try { await scanTrack.applyConstraints({ advanced: [adv0] }); } catch (e) {}
+          }
+        }
         scanBtn.textContent = "Stop scanning";
-        scanTimer = setInterval(async function () {
-          try {
-            var codes = await detector.detect(scanVideo);
-            if (codes && codes[0] && codes[0].rawValue) {
-              document.getElementById("sendInv").value = codes[0].rawValue;
-              showErr(sendErr, "");
-              stopScan();
-            }
-          } catch (e) { /* keep scanning */ }
-        }, 350);
+        setScanStatus("Scanning… centre the QR code. Tap the preview to refocus.");
+        var detector = new BarcodeDetector({ formats: ["qr_code"] });
+        var lastTime = -1;
+        var busy = false;
+        var useEnhanced = false;
+        function schedule() {
+          if (!scanStream) return;
+          if (scanVideo.requestVideoFrameCallback) {
+            scanFrameId = scanVideo.requestVideoFrameCallback(function () { tick(); });
+          } else {
+            scanTimer = setTimeout(tick, 50);
+          }
+        }
+        async function tick() {
+          if (!scanStream) return;
+          if (scanVideo.readyState >= 2 && scanVideo.currentTime !== lastTime && !busy) {
+            lastTime = scanVideo.currentTime;
+            busy = true;
+            try {
+              var codes = useEnhanced ? await enhancedCodes(detector) : await detector.detect(scanVideo);
+              useEnhanced = !useEnhanced;
+              if (codes && codes[0] && codes[0].rawValue) {
+                document.getElementById("sendInv").value = codes[0].rawValue;
+                showErr(sendErr, "");
+                stopScan();
+                return;
+              }
+            } catch (e) { /* keep scanning */ }
+            finally { busy = false; }
+          }
+          schedule();
+        }
+        schedule();
       } catch (e) {
         showErr(sendErr, "Camera unavailable. Paste the invoice instead.");
         stopScan();
