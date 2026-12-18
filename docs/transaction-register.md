@@ -93,6 +93,7 @@ wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 | 14:54:27 | 2,000 sats | W2 → W1 (operator) | Bridge | `c166de372e67ee9ba7205dc4e08610e9ffbe579648f579b079e309010034ae57` |
 | 14:55:07 | 1,000 sats | W1 → W2 (operator) | Bridge | `3ef6cbd71f700c3efae039b63be42db2b67423b5a7ce66d37fb95c43a35f4c9a` |
 | 14:57:25 | 30,000 sats | Old W1 → New W1 backing wallet | CLI on-chain (exit funding) | `6a7001aa3a8cc0021d674953bc6c2fcd4655b9a870861251d50505994ebecd20` |
+| 15:03:02 | 40,000 sats | W2 → W1 (operator) | CLI (unroll drill VTXO) | `0924861762ef5a1d6602de679f8343a6359964c47eef8eec4a20c4c9775beff3` |
 
 COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
 bridge proof". This payment doubled as the sign-in cycle proof:
@@ -165,3 +166,26 @@ picks a larger VTXO (the cooperative change VTXO), re-plans, and
 starts the unroll. Gate status: initiated and funded in flight,
 claim lands only after the 512-block CSV period. The written
 drill is in docs/signet-quickstart.md, Exit drill section.
+
+Drill VTXO (15:03:02 row): COMPLETE both sides, fee 0, in-Ark.
+Operator wallet 2 paid wallet 1's invoice by CLI. The first send
+attempt was refused with `CONFIRMATION_REQUIRED` (non-interactive
+CLI needs `--yes` after the preview); re-run with `--yes`
+completed. Wallet 1 materialized a 40,000 sat VTXO,
+`aa868555a7ccfc6ad620576fd441296d892a13d1eabdc1a05bb3b6dedf5db63a:0`.
+Balances after: wallet 1 confirmed 43,000 sats (plus the still
+pending cooperative exit), wallet 2 confirmed 5,779 sats.
+
+Exit plan on that VTXO: `can_start: false`, recommended and
+shortfall 62,938 sats at 13 sat/vB, one fee UTXO required,
+infeasibility `EXIT_INFEASIBILITY_REASON_UNECONOMICAL` until
+funded. The funding address allocated for this outpoint is
+`tb1phr3s2c50g0uvzc6gw67s4apgwd3vuany0353z5r6ncq5fy8xthesydzaza`
+(allocations are per outpoint; this differs from the 1,000 sat
+plan address above). Funded 50,000 sats from the RGBMap signet
+faucet (50,000 sats per day per address), txid
+`c389c9a1d6b3a70225cb8dc95e282171754ab428342fbd3568dc77f7cf6012c7`.
+Re-plan after its 1 confirmation decides the next step: fund
+the remaining shortfall, then start the unroll. Both earlier
+cooperative exits (14:52:51 and 14:57:25 rows) were still
+`request_created` PENDING at this readback.
