@@ -95,6 +95,12 @@ function parseLoose(text) {
   }
   return null;
 }
+function waveJson(res, r, fallbackMsg) {
+  const data = parseLoose(r.out);
+  if (data && !data.error) return json(res, 200, data);
+  const msg = data?.error?.message || r.out.trim().slice(0, 300) || fallbackMsg;
+  return json(res, 502, { error: msg });
+}
 function readBody(req) {
   return new Promise((resolve) => {
     let data = "";
@@ -153,37 +159,32 @@ async function handleBridge(req, res, pathname) {
 
   if (action === "balance") {
     const r = await runWave(walletId, ["balance"]);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "balance failed" });
+    return waveJson(res, r, "balance failed");
   }
 
   if (action === "activity") {
     const r = await runWave(walletId, ["activity", "--format", "json"]);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "activity failed" });
+    return waveJson(res, r, "activity failed");
   }
 
   if (action === "recv") {
     if (body.onchain === true) {
       const r = await runWave(walletId, ["recv", "--onchain"]);
-      const data = parseLoose(r.out);
-      return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "boarding address failed" });
+      return waveJson(res, r, "boarding address failed");
     }
     const amt = Number(body.amt);
     if (!Number.isInteger(amt) || amt < 1 || amt > Number.MAX_SAFE_INTEGER) return json(res, 400, { error: "amt must be a whole number of sats" });
     const args = ["recv", "--offchain", "--amt", String(amt)];
     if (typeof body.memo === "string" && body.memo.trim()) args.push("--memo", body.memo.trim().slice(0, 200));
     const r = await runWave(walletId, args, 120000);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "invoice creation failed" });
+    return waveJson(res, r, "invoice creation failed");
   }
 
   if (action === "send") {
     const invoice = typeof body.invoice === "string" ? body.invoice.trim() : "";
     if (!/^ln[A-Za-z0-9]{20,2000}$/.test(invoice)) return json(res, 400, { error: "invoice must be a BOLT-11 invoice" });
     const r = await runWave(walletId, ["send", invoice, "--offchain", "--force"], 330000);
-    const data = parseLoose(r.out);
-    return data ? json(res, 200, data) : json(res, 502, { error: r.out.trim().slice(0, 300) || "send failed" });
+    return waveJson(res, r, "send failed");
   }
 
   // action === "unlock": the password lives only in a server-side file the
