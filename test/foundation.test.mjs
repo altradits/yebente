@@ -52,8 +52,11 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /#120e16/i, "demo dark canvas");
   assert.match(html, /#763698/i, "demo brand purple");
   assert.match(html, /Current Balance/, "demo balance label");
-  assert.match(html, /10,000 sats/, "demo balance figure shows");
-  assert.match(html, /Demo balance/, "demo figure is labelled as demo");
+  // No mock figures: the balance element shows a dash until the local
+  // bridge serves a real wallet balance through the server (v0.2).
+  assert.doesNotMatch(html, /10,000 sats/, "no mock balance figure");
+  assert.doesNotMatch(html, /Demo balance/, "no mock balance label");
+  assert.match(html, /No local wallet connected/, "preview states no wallet is connected");
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });

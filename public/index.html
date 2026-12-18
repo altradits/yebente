@@ -100,12 +100,12 @@
   <main class="card">
     <p class="balance-label">Current Balance</p>
     <div class="balance-row">
-      <p class="balance" id="balance">10,000 sats</p>
+      <p class="balance" id="balance">— sats</p>
       <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" title="Hide digits">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <p class="demo-tag" id="balanceTag">Demo balance</p>
+    <p class="demo-tag" id="balanceTag">No local wallet connected</p>
 
     <div class="switcher" id="walletSwitcher" hidden>
       <button type="button" data-wallet="wallet1" class="active">Wallet 1</button>
@@ -180,7 +180,7 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", shown: "10,000 sats", hidden: false };
+  var S = { token: null, wallet: "wallet1", shown: "— sats", hidden: false };
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function applyBalance() { balanceEl.textContent = S.hidden ? "••••••" : S.shown; }
   eye.addEventListener("click", function () {
