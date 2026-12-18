@@ -69,4 +69,8 @@ test("custodial model, partner APIs, and node off-ramps stay removed", () => {
 test("static hosting config serves public/", () => {
   const v = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   assert.equal(v.outputDirectory, "public");
+  // framework preset detection treats server.mjs as the root entrypoint and
+  // builds that instead of serving public/ (Vercel CLI 69 build log,
+  // 2026-12-18). Null disables the preset so hosting stays purely static.
+  assert.equal(v.framework, null, "no framework preset: Vercel serves public/ statically");
 });
