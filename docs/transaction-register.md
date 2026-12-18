@@ -96,6 +96,7 @@ wallet 2 `7da47524789be51328e9d5ffdb6f8015a42019af575ef3caff09e2283a223d35`.
 | 15:03:02 | 40,000 sats | W2 → W1 (operator) | CLI (unroll drill VTXO) | `0924861762ef5a1d6602de679f8343a6359964c47eef8eec4a20c4c9775beff3` |
 | 15:06:41 | 20,000 sats | Old W2 → W1 (operator) | CLI (unroll drill VTXO 20k) | `c8decbc19175a5a2c95cbee887fef648d1b9703d79bc50fb76679d6aa3063a96` |
 | 15:08:03 | 13,745 sats | Old W2 → aa868555 backing address | CLI on-chain sweep-all (exit funding remainder) | `63469b03b5c806beec679ac6249ec292c50f8e1850799757f1898cdccf6408ed` |
+| 15:34:20 | 70,000 sats | W1 → W2 (operator) | CLI (unroll drill VTXO 70k) | `7f415d86cc13e31e7b3151481f6fc8c0161a06b62e52e15e048e44fb71bdb2bb` |
 
 COMPLETE on both sides, fee 0 sats, in-Ark, memo "login logout
 bridge proof". This payment doubled as the sign-in cycle proof:
@@ -234,5 +235,62 @@ second faucet payout to the same address was refused (24 hour
 per-address limit). If the quoted fee rate drifts the margin
 away, the top-up source is Old W1's expected 19,745 change VTXO.
 The unroll starts only on a fresh plan reporting `can_start`
-true, destination wallet 1 boarding address
-`tb1pk0vpftsxpqz2em9tmvs0qx7y5m4vkjuj46jcawea4l8gxd4jx0yslmtzax`.
+true. Correction learned later the same day: the dispatch takes
+no destination. The daemon rejects `--onchain-address` combined
+with `--force-unroll-ack`, because a unilateral exit spends the
+VTXO back to the wallet's own backing address for that plan
+(`tb1phr3s...` above); funds move onward afterwards with
+`wallet-sweep --destination <addr> --broadcast --yes`.
+
+Landings (later readbacks, same day): cooperative tx
+`a5a14aa4...` confirmed at block 335,730. New W1 confirmed
+102,535 sats: change landed 39,535 (39,779 minus the 244 sat
+exit fee on the entry). Old W1 confirmed 36,502 (change 19,502,
+fee about 243), with the 10,000 boarding payment then showing
+as `pending_in`. Old W2 sweep exit `63469b03...` COMPLETE,
+landing 13,477 sats at `tb1phr3s...` (268 under the queued
+13,745). Faucet UTXO `c389c9a1...` (50,000) confirmed in block
+335,730. Funding for the `aa868555` plan was therefore
+complete: 63,477 confirmed against 62,938 recommended, shortfall
+0. The plan still reported `can_start: false`, reason
+`UNECONOMICAL`, and the daemon log said it plainly: "Exit plan
+entry infeasible without a funding shortfall ...
+reason=uneconomical". Funding sufficiency is not economics: at
+13 sat/vB the daemon compares the VTXO amount with its
+recovery-tree fees, and 40,000 sats did not clear it.
+
+`aa868555...:0` was then spent before any dispatch on it could
+start: the 70,000 sat consolidation below used it as an input
+(daemon log 15:34:23: VTXO actor terminated, final_state=Spent,
+"OOR spend completed"). An acknowledged unroll dispatch sent
+afterwards returned `EXIT_MODE_UNILATERAL` with an actor id but
+`queued_outpoints: []`, and no job ever appeared (`exit status`
+found:false, summary empty, across repeated polls). A dispatch
+on a spent outpoint goes nowhere silently. Verify the VTXO is
+still live immediately before dispatching. `--dry-run` would
+not have caught this: it validates CLI inputs only and does
+not dispatch.
+
+70k drill VTXO (15:34:20 row): COMPLETE both sides, fee 0,
+in-Ark, wallet 1 paid wallet 2 by CLI (`--yes`). Wallet 2
+materialized `04de1e823c0f1ba33f85a6f82e4406ea3ac893bb93ffcdebb5e40c3990f25346:0`
+(70,000 sats); wallet 2 confirmed 75,779, wallet 1 confirmed
+32,535 after the payment. Its exit plan: recommended and
+shortfall 95,106 sats at 13 sat/vB, `UNECONOMICAL` unfunded,
+funding address
+`tb1pkda3v6zxu64g2jwuzegzply5lvarvdtqyy08sa9z2kdj77l5e85sv37zku`.
+Funding queued: faucet 50,000 sats, txid
+`d03c6f06dabea36ce6705238edef467201f0b7b9629a4a65a7c138fedf64355b`;
+Old W1 sweep-all exit `538b5b99...` (46,247 sats queued);
+wallet 1 sweep-all exit `769c3723...` (32,535 queued). At the
+first poll after the faucet confirmed, the plan counted 47,553
+sats usable (the 50,000 UTXO minus its estimated spend fee at
+13 sat/vB) with shortfall 47,553. Decisive read pending at this
+writing: the plan at shortfall 0. If it flips to `can_start`,
+the unroll dispatches with the acknowledgement and no
+destination, and the sweep returns to `tb1pkda3...` for
+`wallet-sweep` onward. If it stays `UNECONOMICAL` at shortfall
+0, the rule is amount versus tree fees at the quoted rate, and
+the drill needs a larger VTXO, a cheaper fee environment, or
+both. Either outcome gets appended here; gate #3 stays open
+until a sweep actually lands.
