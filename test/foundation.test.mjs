@@ -4,6 +4,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +14,7 @@ const PORT = 18931;
 let child;
 
 before(async () => {
-  child = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1" }, stdio: "ignore" });
+  child = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", YEBENTE_BRIDGE: "0" }, stdio: "ignore" });
   for (let i = 0; i < 50; i++) {
     try { const r = await fetch(`http://127.0.0.1:${PORT}/healthz`); if (r.ok) return; } catch { /* booting */ }
     await new Promise((r) => setTimeout(r, 100));
@@ -23,11 +24,15 @@ before(async () => {
 
 after(() => { child?.kill("SIGTERM"); });
 
-test("no wallet API exists: users own their keys, the server holds nothing", async () => {
+test("no custodial API: users own their keys, the server holds nothing", async () => {
   for (const p of ["/api/yebente", "/api/wallet", "/api/keys"]) {
     const r = await fetch(`http://127.0.0.1:${PORT}${p}`);
     assert.equal(r.status, 404, `${p} must not exist in the foundation`);
   }
+  // The v0.2 localhost bridge is off unless YEBENTE_BRIDGE=1 (this server
+  // has it off): no bridge surface exists by default.
+  const b = await fetch(`http://127.0.0.1:${PORT}/bridge/status`);
+  assert.equal(b.status, 404, "bridge stays off by default");
 });
 
 test("health endpoint answers", async () => {
@@ -49,6 +54,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /Current Balance/, "demo balance label");
   assert.match(html, /10,000 sats/, "demo balance figure shows");
   assert.match(html, /Demo balance/, "demo figure is labelled as demo");
+  assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 
@@ -70,7 +76,12 @@ test("custodial model, partner APIs, and node off-ramps stay removed", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.deepEqual(pkg.dependencies ?? {}, {}, "no runtime dependencies in the foundation");
   const server = fs.readFileSync(path.join(root, "server.mjs"), "utf8");
-  assert.doesNotMatch(server, /ywallet|mpesa|pesapal|airtel|bitika|tando|unlock|macaroon/i, "server carries no custodial or partner wiring");
+  assert.doesNotMatch(server, /ywallet|mpesa|pesapal|airtel|bitika|tando|macaroon/i, "server carries no custodial or partner wiring");
+  // The v0.2 bridge passes through to the operator's own local daemon via
+  // wavecli. It is opt-in, localhost-only, and token-gated; it holds no
+  // keys (sign-in goes through a server-side password file, never the page).
+  assert.match(server, /YEBENTE_BRIDGE === "1"/, "bridge is opt-in");
+  assert.match(server, /x-ye-bridge-token/, "bridge requires its token");
 });
 
 test("static hosting config serves public/", () => {
@@ -80,4 +91,81 @@ test("static hosting config serves public/", () => {
   // builds that instead of serving public/ (Vercel CLI 69 build log,
   // 2026-12-18). Null disables the preset so hosting stays purely static.
   assert.equal(v.framework, null, "no framework preset: Vercel serves public/ statically");
+});
+
+test("bridge passes through to a local wallet binary when enabled", async () => {
+  // Fake wavecli: canned JSON per subcommand, so the bridge contract is
+  // tested without a daemon. The real binary is exercised in the Signet
+  // spike on the operator machine (docs/signet-quickstart.md).
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ye-bridge-test-"));
+  const fake = path.join(dir, "wavecli-fake.mjs");
+  fs.writeFileSync(fake, `#!/usr/bin/env node
+const a = process.argv.slice(2).join(" ");
+if (a.includes("getinfo")) console.log(JSON.stringify({ wallet_state: "WALLET_STATE_READY", network: "signet", block_height: 335711 }));
+else if (a.includes("balance")) console.log(JSON.stringify({ confirmed_sat: "56745", pending_in_sat: "0", pending_out_sat: "0" }));
+else if (a.includes("recv") && a.includes("--onchain")) console.log(JSON.stringify({ address: "tb1pfakeboardingaddress000000000000000000" }));
+else if (a.includes("recv")) console.log(JSON.stringify({ invoice: { invoice: "lntbs1fakeinvoice0000000000000000000000000000000000000000", payment_hash: "abc" } }));
+else if (a.includes("send")) console.log("phase: confirmed\\n" + JSON.stringify({ status: "COMPLETE", amount_sat: -7000, fee_sat: 0, settlement: "IN_ARK" }) + "\\ntrailing junk");
+else if (a.includes("activity")) console.log(JSON.stringify([{ kind: "RECV", status: "COMPLETE", amount_sat: "7000", note: "hi", created_at_unix: 1797586136 }]));
+else if (a.includes("unlock-mode")) console.log("{}");
+else console.log("{}");
+`);
+  fs.chmodSync(fake, 0o755);
+  const pwFile = path.join(dir, "w1.pass");
+  fs.writeFileSync(pwFile, "test-dummy-password\n"); // dummy value, exists only to prove the file path
+
+  const BP = 18932;
+  const srv = spawn("node", ["server.mjs"], {
+    cwd: root,
+    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_W1_PASSWORD_FILE: pwFile },
+    stdio: "ignore",
+  });
+  const base = `http://127.0.0.1:${BP}`;
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`${base}/healthz`); if (r.ok) break; } catch { /* booting */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const noToken = await fetch(`${base}/bridge/status`);
+    assert.equal(noToken.status, 401, "bridge rejects requests without its token");
+
+    const { token } = await (await fetch(`${base}/bridge/session`)).json();
+    assert.ok(token, "session issues the per-start token");
+    const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
+
+    const status = await (await fetch(`${base}/bridge/status`, { headers: H })).json();
+    assert.equal(status.bridge, true);
+    assert.equal(status.wallets.length, 2);
+    assert.equal(status.wallets[0].ready, true);
+
+    const bal = await (await fetch(`${base}/bridge/wallet2/balance`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(bal.confirmed_sat, "56745");
+
+    const inv = await (await fetch(`${base}/bridge/wallet1/recv`, { method: "POST", headers: H, body: JSON.stringify({ amt: 7000 }) })).json();
+    assert.match(inv.invoice.invoice, /^lntbs1/);
+
+    const badAmt = await fetch(`${base}/bridge/wallet1/recv`, { method: "POST", headers: H, body: JSON.stringify({ amt: -5 }) });
+    assert.equal(badAmt.status, 400, "negative amounts rejected");
+
+    const board = await (await fetch(`${base}/bridge/wallet1/recv`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true }) })).json();
+    assert.match(board.address, /^tb1/);
+
+    const badSend = await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: "nope" }) });
+    assert.equal(badSend.status, 400, "non-invoice send rejected");
+
+    const sent = await (await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice }) })).json();
+    assert.equal(sent.status, "COMPLETE");
+    assert.equal(sent.amount_sat, -7000);
+
+    const act = await (await fetch(`${base}/bridge/wallet1/activity`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.ok(Array.isArray(act) && act[0].kind === "RECV", "activity passes through entries");
+
+    const unlocked = await (await fetch(`${base}/bridge/wallet1/unlock`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(unlocked.ok, true, "wallet 1 signs in from its server-side password file");
+    const noFile = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
+    assert.equal(noFile.status, 400, "wallet without a password file cannot sign in");
+  } finally {
+    srv.kill("SIGTERM");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

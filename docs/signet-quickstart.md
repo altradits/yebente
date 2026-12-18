@@ -79,6 +79,94 @@ Spike exit criteria (VERSIONS.md v0.2): receipt confirmed, keys stayed
 on the device (check the daemon's network calls while receiving), the
 recovery path tried once, results recorded in the PR whatever they are.
 
+## Inside the wallet: the local bridge
+
+The same journey through the wallet screens, no terminal commands
+after setup. Run two daemons (wallet 2 in its own data dir):
+
+```sh
+waved --network=signet --wallet.type=lwwallet                                    # wallet 1
+waved --network=signet --wallet.type=lwwallet --datadir=/tmp/.waved2 --rpc.listenaddr=127.0.0.1:10039
+```
+
+Create and unlock both wallets as in section 2. Then start this repo
+with the bridge on:
+
+```sh
+YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli PORT=8765 node server.mjs
+```
+
+Open http://localhost:8765. Wallet 1 and Wallet 2 switch at the top
+of the balance card. Boarding address shows the receive address for
+faucet funding. Receive creates a Lightning invoice. Send pays a
+pasted invoice and reports amount, fee, and settlement. Activity
+lists each wallet's entries.
+
+Bridge rules, written down because they are the security model:
+
+- Localhost only, and off unless `YEBENTE_BRIDGE=1`. The hosted site
+  serves `public/` statically and has no bridge at all.
+- Every bridge call needs the per-start token the server issues to
+  the page it just served. Wrong host or missing token gets refused.
+- Passwords never enter the browser. Wallet sign-in from the page
+  reads a per-wallet server-side password file
+  (`BRIDGE_W1_PASSWORD_FILE`, `BRIDGE_W2_PASSWORD_FILE`, with
+  `BRIDGE_PASSWORD_FILE` as a shared fallback; mode 0600, created by
+  the operator). The server holds no keys and no funds. It passes
+  requests to your local `wavecli` binary.
+- Never run this server with the bridge on a public host.
+
+Env knobs: `WAVE_CLI`, `BRIDGE_W1_DATADIR`, `BRIDGE_W1_RPC`,
+`BRIDGE_W2_DATADIR` (default `/tmp/.waved2`), `BRIDGE_W2_RPC`
+(default `127.0.0.1:10039`), `BRIDGE_W1_PASSWORD_FILE`,
+`BRIDGE_W2_PASSWORD_FILE`.
+
+## Your credentials, your machine
+
+Wallet passwords for the earlier spike were generated inside an
+agent session and never handed over. They are not recoverable, and
+nothing real is lost: those wallets hold signet funds only. Use
+fresh wallets whose passwords you generate and keep yourself.
+Nothing below puts a password value in chat, git, or this repo.
+
+Run this once, in your own terminal (values stay on your machine):
+
+```sh
+mkdir -p ~/.yebente-signet && chmod 700 ~/.yebente-signet
+umask 077
+openssl rand -hex 32 > ~/.yebente-signet/wallet1.pass
+openssl rand -hex 32 > ~/.yebente-signet/wallet2.pass
+chmod 600 ~/.yebente-signet/wallet1.pass ~/.yebente-signet/wallet2.pass
+unset umask
+```
+
+Start both daemons, one terminal tab each, and keep them open:
+
+```sh
+BIN=/tmp/wavelength-bin/wavelength-darwin-arm64-v0.2.1
+$BIN/waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w1 --rpc.listenaddr=127.0.0.1:10049 --rpc.gateway.listenaddr=127.0.0.1:10051
+$BIN/waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w2 --rpc.listenaddr=127.0.0.1:10059 --rpc.gateway.listenaddr=127.0.0.1:10061
+```
+
+Create and unlock both wallets (the shell reads the files; values
+are never printed). `create` may exit 1 with DEADLINE_EXCEEDED while
+creation finishes anyway, so confirm with `getinfo` afterwards:
+
+```sh
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet1.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 create
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet2.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 create
+sleep 3
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet1.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 unlock
+WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet2.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 unlock
+```
+
+Any other time, the daily routine is: start both daemons, unlock
+both wallets with the two commands above, start the bridge with
+`BRIDGE_W1_PASSWORD_FILE` and `BRIDGE_W2_PASSWORD_FILE` pointing at
+the files, open http://localhost:8765, and operate the wallets from
+the page. Boarding uses the page's Boarding address button plus a
+signet faucet, then wait for the round to confirm the balance.
+
 ## 4. Later stages, same commands
 
 - `send` pays a BOLT-11 invoice or sends on-chain (v0.3).
