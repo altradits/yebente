@@ -107,13 +107,22 @@
   .empty .ring svg { width: 24px; height: 24px; }
   .empty strong { display: block; color: var(--ivory); font-size: 1rem; margin-bottom: 0.25rem; }
   .empty span { font-size: 0.88rem; line-height: 1.5; }
+  /* Activity: compact wallet rows grouped by day; full details on tap */
   .activity-list { list-style: none; margin: 0; padding: 0; }
-  .activity-list li { padding: 0.85rem 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
-  .activity-list li:first-child { border-top: 0; padding-top: 0.2rem; }
-  .activity-list .a-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-  .activity-list .a-kind { color: var(--ivory); font-weight: 700; }
-  .activity-list .a-amt { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; color: var(--ivory); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .activity-list .a-sub { color: var(--lilac); margin-top: 0.2rem; font-size: 0.82rem; line-height: 1.5; word-break: break-word; }
+  .tx-group { font-size: 0.8rem; font-weight: 700; color: var(--lilac); padding: 0.9rem 0 0.35rem; }
+  .tx-group:first-child { padding-top: 0.1rem; }
+  .tx { border-top: 1px solid var(--line); }
+  .tx-main { display: block; width: 100%; background: transparent; border: 0; padding: 0.7rem 1.1rem 0.7rem 0; font: inherit; text-align: left; cursor: pointer; color: var(--ivory); position: relative; }
+  .tx-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .tx-kind { font-weight: 700; font-size: 0.95rem; }
+  .tx-amt { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; font-size: 0.95rem; color: var(--ivory); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tx-sub { display: block; margin-top: 0.18rem; color: var(--lilac); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-main::after { content: "›"; position: absolute; right: 0.05rem; top: 0.62rem; color: var(--lilac); font-size: 1.05rem; line-height: 1; transition: transform 0.15s; }
+  .tx-main.open::after { transform: rotate(90deg); }
+  .tx-details { padding: 0.15rem 0 0.9rem; }
+  .tx-details dl { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; margin: 0; font-size: 0.82rem; }
+  .tx-details dt { color: var(--lilac); }
+  .tx-details dd { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem; text-align: right; word-break: break-all; }
 
   /* Fees: flat rows */
   .fees .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
@@ -303,6 +312,29 @@
     if (o && typeof o === "object") { for (var k in o) { var v = findAddress(o[k]); if (v) return v; } }
     return null;
   }
+  function txKindLabel(k) {
+    var c = cleanLabel(k).toUpperCase();
+    var m = { RECV: "Received", SEND: "Sent", EXIT: "On-chain exit", DEPOSIT: "Boarding" };
+    return m[c] || cleanLabel(k).toLowerCase() || "Activity";
+  }
+  function txStatusLabel(s) {
+    var c = cleanLabel(s).toUpperCase();
+    var m = { COMPLETE: "Completed", PENDING: "Pending", FAILED: "Failed" };
+    return m[c] || cleanLabel(s).toLowerCase();
+  }
+  function shortText(v, head, tail) {
+    var s = String(v || "");
+    return s.length > head + tail + 3 ? s.slice(0, head) + "…" + s.slice(-tail) : s;
+  }
+  function dayLabel(ts) {
+    var d = new Date(ts);
+    var startOf = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((startOf(new Date()) - startOf(d)) / 86400000);
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Yesterday";
+    if (diff === -1) return "Tomorrow";
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
   async function loadActivity() {
     var data = await api("/bridge/" + S.wallet + "/activity", {});
     var list = entries(data);
@@ -311,24 +343,76 @@
     ul.innerHTML = "";
     if (!list.length) { empty.hidden = false; ul.hidden = true; return; }
     empty.hidden = true; ul.hidden = false;
+    var lastDay = "";
     list.slice(0, 20).forEach(function (e) {
+      var tsMs = e.created_at_unix ? Number(e.created_at_unix) * 1000 : (e.created_at || e.timestamp || null);
+      var day = tsMs ? dayLabel(tsMs) : "";
+      if (day && day !== lastDay) {
+        lastDay = day;
+        var gh = document.createElement("li");
+        gh.className = "tx-group";
+        gh.textContent = day;
+        ul.appendChild(gh);
+      }
+      var fee = Number(e.fee_sat || 0);
+      var amtVal = e.amount_sat !== undefined ? Number(e.amount_sat) : Number(e.amount || 0);
       var li = document.createElement("li");
-      var top = document.createElement("div"); top.className = "a-top";
-      var kind = document.createElement("span"); kind.className = "a-kind";
-      kind.textContent = cleanLabel(e.kind || e.type || "Activity");
-      var amt = document.createElement("span"); amt.className = "a-amt";
-      var av = e.amount_sat !== undefined ? e.amount_sat : (e.amount || "");
-      amt.textContent = (av === "" || Number(av) === 0) ? "" : fmt(av) + " sats";
+      li.className = "tx";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tx-main";
+      btn.setAttribute("aria-expanded", "false");
+      var top = document.createElement("span");
+      top.className = "tx-top";
+      var kind = document.createElement("span");
+      kind.className = "tx-kind";
+      kind.textContent = txKindLabel(e.kind || e.type || "");
+      var amt = document.createElement("span");
+      amt.className = "tx-amt";
+      amt.textContent = amtVal === 0 ? "" : (amtVal > 0 ? "+" : "") + fmt(amtVal) + " sats";
       top.appendChild(kind); top.appendChild(amt);
+      btn.appendChild(top);
       var bits = [];
-      if (e.status) bits.push(cleanLabel(e.status));
+      var st = e.status ? txStatusLabel(e.status) : "";
+      if (st) bits.push(st);
       if (e.note) bits.push(String(e.note));
-      var ts = e.created_at_unix ? Number(e.created_at_unix) * 1000 : (e.created_at || e.timestamp || null);
-      if (ts) bits.push(new Date(ts).toLocaleString("en-GB"));
-      var sub = document.createElement("div"); sub.className = "a-sub";
+      bits.push("Fee " + fmt(fee) + (fee === 1 ? " sat" : " sats"));
+      if (tsMs) bits.push(new Date(tsMs).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+      var sub = document.createElement("span");
+      sub.className = "tx-sub";
       sub.textContent = bits.join(" · ");
-      li.appendChild(top);
-      if (bits.length) li.appendChild(sub);
+      btn.appendChild(sub);
+      li.appendChild(btn);
+      var det = document.createElement("div");
+      det.className = "tx-details";
+      det.hidden = true;
+      var dl = document.createElement("dl");
+      var addRow = function (k, v) {
+        if (v === "" || v === undefined || v === null) return;
+        var dt = document.createElement("dt"); dt.textContent = k;
+        var dd = document.createElement("dd"); dd.textContent = v;
+        dl.appendChild(dt); dl.appendChild(dd);
+      };
+      addRow("Status", st);
+      addRow("Fee", fmt(fee) + (fee === 1 ? " sat" : " sats"));
+      if (e.note) addRow("Note", String(e.note));
+      if (e.failure_reason) addRow("Reason", String(e.failure_reason));
+      var addr = (e.request && e.request.onchain_address && e.request.onchain_address.address) || e.counterparty || "";
+      if (addr) addRow("Address", shortText(addr, 14, 6));
+      var prog = e.progress || {};
+      if (prog.txid) addRow("Transaction", shortText(prog.txid, 12, 6));
+      if (prog.confirmation_height) addRow("Confirmed at block", String(prog.confirmation_height));
+      if (prog.phase_label) addRow("Phase", String(prog.phase_label).replace(/^WALLET_ENTRY_PHASE_/, "").toLowerCase());
+      if (prog.vtxo_outpoint) addRow("VTXO", shortText(prog.vtxo_outpoint, 12, 6));
+      if (tsMs) addRow("Time", new Date(tsMs).toLocaleString("en-GB"));
+      if (e.id) addRow("Entry", shortText(e.id, 12, 6));
+      det.appendChild(dl);
+      li.appendChild(det);
+      btn.addEventListener("click", function () {
+        det.hidden = !det.hidden;
+        btn.setAttribute("aria-expanded", det.hidden ? "false" : "true");
+        btn.classList.toggle("open", !det.hidden);
+      });
       ul.appendChild(li);
     });
   }

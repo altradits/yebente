@@ -6,6 +6,7 @@
 
 - Flat component layout following Phoenix, Muun, and Breez patterns: one centered balance focal point, two primary actions, hairline-separated Receive, Send, Activity, and Fees sections. Nested cards and heavy borders removed.
 - Consistent wallet states through one render function (ready, locked, unreachable), 44px touch targets, 16px inputs, visible focus, polite status announcements, and alert errors.
+- Activity rebuilt as compact day-grouped wallet rows: human labels (Received, Sent, On-chain exit, Boarding), signed amounts, fee in the subline, and full details on tap (status, fee, note or failure reason, address, transaction, confirmation block, phase, VTXO, time, entry).
 
 ### Production hardening (v0.2 wallet proof)
 
