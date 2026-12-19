@@ -20,7 +20,7 @@ const QRCodeCore = requireCjs("./lib/qr/core/qrcode.js");
 const QRSvg = requireCjs("./lib/qr/renderer/svg-tag.js");
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const SECURITY_HEADERS = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
+const SECURITY_HEADERS = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=()" };
 const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 8651);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".ttf": "font/ttf" };
