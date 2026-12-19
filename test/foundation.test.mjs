@@ -127,6 +127,11 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /renderRecent/, "recent destinations derive from activity");
   assert.match(html, /yebente-hidden/, "hidden-balance choice is remembered");
   assert.match(html, /"expired"/, "past-invoice readout flags expired invoices");
+  // Loop 3 guards: amounts follow the chosen unit everywhere,
+  // fee-cap warning at confirmation, dimmed expired QR.
+  assert.match(html, /function fmtAmt/, "amounts format in the chosen unit");
+  assert.match(html, /Fee above the 1% cap/, "confirm warns when the fee breaks the 1% cap");
+  assert.match(html, /style\.opacity/, "expired invoice QR is dimmed");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // YeBente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.
