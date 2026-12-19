@@ -45,7 +45,9 @@ test("naming record states the standalone checks and live results honestly", () 
   assert.match(doc, /no docs\/brand\.md and no AGENTS\.md/, "this repo carries no brand or agents file");
   assert.match(doc, /github\.com\/yebente exists as a GitHub user account/, "bare GitHub handle result is recorded");
   assert.match(doc, /RDAP returned HTTP 404/, "dotcom RDAP result is recorded with its date");
-  assert.match(doc, /unverified on 2026-12-19/, "unchecked handles are marked unverified with the date");
+  assert.match(doc, /verified-present on 2026-12-19/, "X handle result is recorded as verified present with the date");
+  assert.match(doc, /verified-absent-at-check-time on 2026-12-19/, "LinkedIn company result is recorded as verified absent at check time");
+  assert.match(doc, /inconclusive-blocked on 2026-12-19/, "blocked handles are marked inconclusive-blocked with the date");
   assert.match(doc, /What stays fixed/, "record closes with what stays fixed");
   assert.doesNotMatch(doc, /\u2014/, "record carries no em-dash");
   assert.doesNotMatch(doc, /[$£€]/, "record carries no fiat symbols");
