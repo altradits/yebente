@@ -82,9 +82,9 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.doesNotMatch(html, /Demo balance/, "no mock balance label");
   assert.match(html, /No local wallet connected/, "preview states no wallet is connected");
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
-  assert.match(html, /function walletLabel/, "switcher labels derive from wallet ids, not a fixed pair");
-  assert.match(html, /yebente-wlabel-/, "device wallet names override bridge labels");
-  assert.match(html, /Name this wallet\. Leave empty/, "tapping the active wallet renames it");
+  assert.doesNotMatch(html, /function walletLabel/, "no wallet name builder remains on the page");
+  assert.doesNotMatch(html, /yebente-wlabel-/, "no device wallet names are stored");
+  assert.doesNotMatch(html, /Name this wallet/, "no wallet rename prompt remains on the page");
   assert.doesNotMatch(html, /data-wallet="second"/, "switcher buttons are built from the bridge status list");
   assert.match(html, /recvQrBox/, "invoice QR container ships");
   assert.match(html, /BarcodeDetector/, "camera scan ships with paste fallback");
@@ -104,9 +104,9 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-details/, "activity rows carry expandable transaction details");
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /t\("feeLabel"\) \+ " " \+ fmtAmt\(fee\)/, "activity subline shows the fee");
-  // Batch guards: real Ye₿ente logo, send fee preview + confirmation,
+  assert.doesNotMatch(html, /class="brand-logo"/, "header shows the wordmark only, no icon before it");
   // balance unit toggle, activity filter/refresh/export tools.
-  assert.match(html, /src="\/logo\.png"/, "header carries the real Ye₿ente logo");
+  assert.doesNotMatch(html, /class="brand-logo"/, "header shows the wordmark only, no icon before it");
   assert.match(html, /rel="icon"[^>]*favicon\.png/, "page ships the Ye₿ente favicon");
   assert.match(html, /id="sendConfirm"/, "send confirmation step ships");
   assert.match(html, /id="sendConfirmBtn"/, "send confirmation button ships");
@@ -733,7 +733,6 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
     receive: "Receive", send: "Send", activity: "Activity", questions: "Questions", fees: "Fees",
     connectTitle: "Connect your wallet", connectAgain: "Connect",
     createInvoice: "Create", onchainAddress: "On-chain", reviewPayment: "Review",
-    wallet1: "Wallet 1",
   };
   for (const [key, text] of Object.entries(enExpect)) assert.equal(valueOf(enSlice, key), text, `EN ${key} is unchanged`);
   assert.match(html, /data-i18n="receive">Receive</, "static EN chrome still ships as the default");
@@ -744,7 +743,6 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
     if (key !== "onchainAddress") assert.notEqual(valueOf(swSlice, key), valueOf(enSlice, key), `SW ${key} differs from EN`);
     assert.notEqual(valueOf(amSlice, key), valueOf(enSlice, key), `AM ${key} differs from EN`);
   }
-  assert.notEqual(valueOf(amSlice, "wallet1"), valueOf(enSlice, "wallet1"), "AM wallet labels are translated");
   // Brand stays untranslated; amounts carry the Bitcoin symbol only
   // (no unit words in any language, Stanley direction 2026-12-19).
   for (const [name, slice] of [["EN", enSlice], ["SW", swSlice], ["AM", amSlice]]) {
@@ -759,9 +757,7 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
     ...[...html.matchAll(/data-i18n(?:-\w+)?="(\w+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\bt\("(\w+)"\)/g)].map((m) => m[1]),
   ]);
-  // The wallet1 label is built dynamically from configured ids by
-  // the wallet switcher, so its dictionary entry stays unused.
-  for (const key of enKeys.filter((k) => k !== "wallet1")) assert.ok(used.has(key), `${key} is applied on the page`);
+  for (const key of enKeys) assert.ok(used.has(key), `${key} is applied on the page`);
 });
 
 test("Gate #3 exit re-probe is recorded in the register and the paths note matches", () => {
