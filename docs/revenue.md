@@ -103,7 +103,7 @@ Sample sends:
 | 100 sats, either rail, no rail fee | 0 | 1 | Accrued. The 1 sat minimum inside the cap. |
 | 7,000 sats by invoice | 0 | 17 | Accrued to the service balance. |
 | 1,000 sats on-chain | mining 313 (outside cap) | 2 | Accrued to the service balance. |
-| 50,000 sats on-chain | mining 313 (outside cap) | 125 | Accrued; collected in bulk with all prior accrual at 1,000 sats total. |
+| 50,000 sats on-chain | mining 313 (outside cap) | 125 | Accrued; collected in bulk with all prior accrual at the collect-at threshold (1,000 sats by default). |
 | 50,000 sats by invoice | 0 | 125 | Accrued; same bulk collection. |
 | 50,000 sats by invoice if the rail fee were 250 (0.5%) | 250 | 125 | Accrued. The pilot rate stands: min(125, 500 - 250). |
 
@@ -115,14 +115,19 @@ Collection rules:
   payment would pay a full mining fee per transaction (313
   sats at the Signet quote on 2026-12-19, more than most small
   fees), and sub-dust fees cannot move on-chain at all.
-- When the accrued balance reaches 1,000 sats, the next
-  successful send collects the whole balance to the service
+- When the accrued balance reaches the collect-at threshold,
+  the next successful send collects the whole balance to the service
   address as one on-chain payment after the main send, on
   either rail. It pays its own mining fee; the confirmation
   names the accumulated total and quotes that mining fee
   before you confirm (when the daemon quotes it), and the
   break-even ledger (docs/revenue-ledger.md) records that cost
   next to every collection so the threshold stays honest.
+  The threshold is a device choice in Fees: 500, 1,000, or
+  5,000 sats, stored as `yebente-collect-at` on the device.
+  The default is 1,000 sats, and any other stored value falls
+  back to 1,000 sats. Fees shows the threshold in plain words
+  and the accrued progress toward it.
 - The service address defaults in code to Stanley's public
   receiving address (provided 2026-12-19). A device override
   (`yebente-service-addr`) exists for Signet tests. There is
@@ -167,10 +172,11 @@ Collection rules:
 1. Done 2026-12-19: Stanley provided the mainnet service
    receiving address. It ships as the code default. Signet
    proofs override it on the test device only.
-2. From Stanley: approve the 1,000 sat bulk-collection
-   threshold, or set another number. It should stay
-   comfortably above the collection payment's mining fee;
-   313 sats was the Signet quote on 2026-12-19.
+2. The bulk-collection threshold is now a device choice
+   (500, 1,000, or 5,000 sats in Fees, default 1,000 sats).
+   It should stay comfortably above the collection payment's
+   mining fee; 313 sats was the Signet quote on 2026-12-19,
+   so the 500 sat preset spends a larger share on mining.
 3. The pilot gate itself: Gate #3 (a unilateral sweep landing)
    and the v0.4 private pilot scope (issue #7 milestone).
    Until then the mechanism is proven on Signet and inert in
