@@ -76,6 +76,18 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-details/, "activity rows carry expandable transaction details");
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /"Fee "/, "activity subline shows the fee");
+  // Batch guards: real YeBente logo, send fee preview + confirmation,
+  // balance unit toggle, activity filter/refresh/export tools.
+  assert.match(html, /src="\/logo\.png"/, "header carries the real YeBente logo");
+  assert.match(html, /rel="icon"[^>]*favicon\.png/, "page ships the YeBente favicon");
+  assert.match(html, /id="sendConfirm"/, "send confirmation step ships");
+  assert.match(html, /id="sendConfirmBtn"/, "send confirmation button ships");
+  assert.match(html, /Switch between sats and bitcoin/, "balance offers a sats/BTC unit toggle");
+  assert.match(html, /data-filter=/, "activity filter chips ship");
+  assert.match(html, /id="activityExport"/, "activity CSV export ships");
+  assert.match(html, /id="activityRefresh"/, "activity refresh ships");
+  assert.ok(fs.existsSync(path.join(root, "public/logo.png")), "logo file ships");
+  assert.ok(fs.existsSync(path.join(root, "public/favicon.png")), "favicon file ships");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
@@ -128,6 +140,7 @@ if (a.includes("getinfo")) console.log(JSON.stringify({ wallet_state: "WALLET_ST
 else if (a.includes("balance")) console.log(JSON.stringify({ confirmed_sat: "56745", pending_in_sat: "0", pending_out_sat: "0" }));
 else if (a.includes("recv") && a.includes("--onchain")) console.log(JSON.stringify({ address: "tb1pfakeboardingaddress000000000000000000" }));
 else if (a.includes("recv")) console.log(JSON.stringify({ invoice: { invoice: "lntbs1fakeinvoice0000000000000000000000000000000000000000", payment_hash: "abc" } }));
+else if (a.includes("send") && a.includes("--dry-run")) console.log(JSON.stringify({ dry_run: true, preview: { amount_sat: "1000", expected_fee_sat: "0", fee_known: true, expected_total_outflow_sat: "1000", total_outflow_known: true, rail: "SEND_RAIL_IN_ARK", quote_status: "SEND_QUOTE_STATUS_COMPLETE", invoice_description: "", expires_at_unix: "0" } }));
 else if (a.includes("send")) console.log("phase: confirmed\\n" + JSON.stringify({ status: "COMPLETE", amount_sat: -7000, fee_sat: 0, settlement: "IN_ARK" }) + "\\ntrailing junk");
 else if (a.includes("activity")) console.log(JSON.stringify([{ kind: "RECV", status: "COMPLETE", amount_sat: "7000", fee_sat: "0", note: "hi", created_at_unix: 1797586136, progress: { txid: "faketxid0000000000000000000000000000000000000000000000000", confirmation_height: 335711, phase_label: "confirmed" } }]));
 else if (a.includes("unlock-mode")) console.log("{}");
@@ -179,6 +192,10 @@ else console.log("{}");
     const sent = await (await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice }) })).json();
     assert.equal(sent.status, "COMPLETE");
     assert.equal(sent.amount_sat, -7000);
+
+    const preview = await (await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice, preview: true }) })).json();
+    assert.equal(preview.dry_run, true, "preview asks the daemon for a dry-run quote");
+    assert.equal(preview.preview.expected_total_outflow_sat, "1000", "preview carries the expected total outflow");
 
     const onchain = await (await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pfakeboardingaddress000000000000000000", amt: 10000 }) })).json();
     assert.equal(onchain.status, "COMPLETE", "on-chain cooperative exit passes through");
