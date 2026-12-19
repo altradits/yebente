@@ -35,6 +35,11 @@
   .wordmark { font-family: "Banana Yeti", "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: 0.02em; }
   .wordmark .btc { color: var(--blush); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 800; font-size: 24px; padding: 0 1px; }
   .pill { font-size: 0.72rem; font-weight: 600; color: var(--blush); border: 1px solid rgba(118, 54, 152, 0.5); border-radius: 999px; padding: 0.28rem 0.65rem; white-space: nowrap; }
+  .header-tools { display: flex; align-items: center; gap: 0.5rem; }
+  .lang-switcher { display: flex; gap: 0.15rem; }
+  .lang-switcher button { min-height: 36px; padding: 0.25rem 0.55rem; background: transparent; border: 0; border-radius: 999px; color: var(--lilac); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .lang-switcher button:hover { color: var(--ivory); }
+  .lang-switcher button.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, 0.55); }
 
   /* Balance: the single focal point */
   .balance-block { text-align: center; padding: 2.2rem 0 1.5rem; }
@@ -179,12 +184,19 @@
       <img class="brand-logo" src="/logo.png" alt="Ye₿ente logo">
       <span class="wordmark">Ye<span class="btc">₿</span>ente</span>
     </div>
-    <span class="pill">Private pilot</span>
+    <div class="header-tools">
+      <span class="pill" data-i18n="privatePilot">Private pilot</span>
+      <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+        <button type="button" data-lang="sw" aria-pressed="false" aria-label="Kiswahili">SW</button>
+        <button type="button" data-lang="am" aria-pressed="false" aria-label="አማርኛ">AM</button>
+      </div>
+    </div>
   </header>
 
   <main class="wallet">
     <section class="balance-block" aria-labelledby="balanceLabel">
-      <p class="balance-label" id="balanceLabel">Current Balance</p>
+      <p class="balance-label" id="balanceLabel" data-i18n="currentBalance">Current Balance</p>
       <div class="balance-row">
         <button type="button" class="balance" id="balance" aria-label="Balance — sats. Switch between sats and bitcoin" title="Switch units">— sats</button>
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits">
@@ -196,53 +208,53 @@
     </section>
 
     <section class="panel" id="startCard" aria-labelledby="startTitle" hidden>
-      <h2 class="panel-title" id="startTitle">Start here</h2>
+      <h2 class="panel-title" id="startTitle" data-i18n="startTitle">Start here</h2>
       <ol class="steps">
-        <li>Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.</li>
-        <li>Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.</li>
-        <li>Your keys stay on this device. Tap the balance to switch between sats and BTC.</li>
+        <li data-i18n="startStep1">Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.</li>
+        <li data-i18n="startStep2">Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.</li>
+        <li data-i18n="startStep3">Your keys stay on this device. Tap the balance to switch between sats and BTC.</li>
       </ol>
       <div class="row-btns">
-        <button type="button" class="mini-btn ghost" id="startDismiss">Got it</button>
+        <button type="button" class="mini-btn ghost" id="startDismiss" data-i18n="gotIt">Got it</button>
       </div>
     </section>
 
     <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" hidden></div>
     <div class="unlock-row" id="unlockRow" hidden>
-      <button type="button" class="mini-btn ghost" id="unlockBtn">Unlock wallet</button>
+      <button type="button" class="mini-btn ghost" id="unlockBtn" data-i18n="unlockWallet">Unlock wallet</button>
       <p class="mini-status" id="unlockStatus" aria-live="polite" hidden></p>
     </div>
 
     <div class="actions" role="group" aria-label="Wallet actions">
       <button type="button" class="btn primary" id="recvBtn" disabled title="Connect the local wallet first">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
-        Receive
+        <span data-i18n="receive">Receive</span>
       </button>
       <button type="button" class="btn ghost" id="sendBtn" disabled title="Connect the local wallet first">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></svg>
-        Send
+        <span data-i18n="send">Send</span>
       </button>
     </div>
 
     <section class="panel" id="connectPanel" aria-labelledby="connectTitle" hidden>
-      <h2 class="panel-title" id="connectTitle">Connect your wallet</h2>
-      <p class="panel-text">Receive and Send talk to a local bridge on your own machine, never to this hosted page. No keys or coins are held here.</p>
+      <h2 class="panel-title" id="connectTitle" data-i18n="connectTitle">Connect your wallet</h2>
+      <p class="panel-text" data-i18n="connectText">Receive and Send talk to a local bridge on your own machine, never to this hosted page. No keys or coins are held here.</p>
       <code class="cmd">YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli npm start</code>
       <ol class="steps">
-        <li>Start the bridge in the project folder.</li>
-        <li>Open the localhost address it prints.</li>
-        <li>Choose Connect again below.</li>
+        <li data-i18n="connectStep1">Start the bridge in the project folder.</li>
+        <li data-i18n="connectStep2">Open the localhost address it prints.</li>
+        <li data-i18n="connectStep3">Choose Connect again below.</li>
       </ol>
       <div class="row-btns">
-        <button type="button" class="mini-btn" id="connectBtn">Connect again</button>
+        <button type="button" class="mini-btn" id="connectBtn" data-i18n="connectAgain">Connect again</button>
       </div>
       <p class="err" id="connectErr" role="alert" hidden></p>
     </section>
 
     <section class="panel" id="recvPanel" aria-labelledby="recvTitle" hidden>
-      <h2 class="panel-title" id="recvTitle">Receive</h2>
+      <h2 class="panel-title" id="recvTitle" data-i18n="receive">Receive</h2>
       <div class="field">
-        <label for="recvAmt">Amount</label>
+        <label for="recvAmt" data-i18n="amount">Amount</label>
         <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix" id="recvAmtSuffix">sats</span></div>
         <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
@@ -252,82 +264,82 @@
         </div>
       </div>
       <div class="field">
-        <label for="recvMemo">Memo <span class="opt">(optional)</span></label>
+        <label for="recvMemo"><span data-i18n="memo">Memo</span> <span class="opt" data-i18n="optional">(optional)</span></label>
         <input id="recvMemo" type="text" placeholder="testnet receipt">
       </div>
-      <p class="mini-status">Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.</p>
+      <p class="mini-status" data-i18n="recvNote">Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.</p>
       <div class="row-btns">
-        <button type="button" class="mini-btn" id="recvCreate">Create invoice</button>
-        <button type="button" class="mini-btn ghost" id="recvBoard">On-chain address</button>
+        <button type="button" class="mini-btn" id="recvCreate" data-i18n="createInvoice">Create invoice</button>
+        <button type="button" class="mini-btn ghost" id="recvBoard" data-i18n="onchainAddress">On-chain address</button>
       </div>
       <label for="recvOut" id="recvOutLabel" hidden>Invoice</label>
       <textarea id="recvOut" rows="4" readonly hidden></textarea>
       <div class="row-btns" id="recvCopyRow" hidden>
-        <button type="button" class="mini-btn ghost" id="recvCopy">Copy</button>
+        <button type="button" class="mini-btn ghost" id="recvCopy" data-i18n="copy">Copy</button>
       </div>
       <div id="recvQrBox" role="img" aria-label="Invoice QR code" hidden></div>
       <p class="mini-status" id="recvEcho" hidden></p>
-      <p class="mini-status" id="recvBoardNote" hidden>On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.</p>
+      <p class="mini-status" id="recvBoardNote" hidden data-i18n="recvBoardNote">On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.</p>
       <p class="mini-status" id="recvExpiry" hidden></p>
       <p class="err" id="recvErr" role="alert" hidden></p>
     </section>
 
     <section class="panel" id="sendPanel" aria-labelledby="sendTitle" hidden>
-      <h2 class="panel-title" id="sendTitle">Send</h2>
+      <h2 class="panel-title" id="sendTitle" data-i18n="send">Send</h2>
       <div class="row-btns" style="margin-top: 0;">
-        <button type="button" class="mini-btn ghost" id="scanBtn">Scan invoice QR</button>
-        <button type="button" class="mini-btn ghost" id="scanFileBtn">QR photo</button>
+        <button type="button" class="mini-btn ghost" id="scanBtn" data-i18n="scanInvoiceQr">Scan invoice QR</button>
+        <button type="button" class="mini-btn ghost" id="scanFileBtn" data-i18n="qrPhoto">QR photo</button>
         <input type="file" id="scanFile" accept="image/*" hidden>
-        <button type="button" class="mini-btn ghost" id="sendPaste">Paste</button>
-        <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden>Light</button>
-        <label class="zoom-wrap" id="scanZoomWrap" hidden>Zoom <input id="scanZoom" type="range"></label>
+        <button type="button" class="mini-btn ghost" id="sendPaste" data-i18n="paste">Paste</button>
+        <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden data-i18n="light">Light</button>
+        <label class="zoom-wrap" id="scanZoomWrap" hidden><span data-i18n="zoom">Zoom</span> <input id="scanZoom" type="range"></label>
       </div>
       <video id="scanVideo" class="scan-frame" playsinline muted hidden></video>
       <p class="mini-status" id="scanStatus" aria-live="polite" hidden></p>
-      <label class="toggle-row"><input type="checkbox" id="sendModeOnchain"> On-chain address instead of invoice (cooperative exit)</label>
+      <label class="toggle-row"><input type="checkbox" id="sendModeOnchain"> <span data-i18n="onchainInstead">On-chain address instead of invoice (cooperative exit)</span></label>
       <div class="field">
-        <label for="sendInv" id="sendLabel">Lightning invoice</label>
+        <label for="sendInv" id="sendLabel" data-i18n="lightningInvoice">Lightning invoice</label>
         <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
       </div>
       <p class="mini-status" id="sendInvInfo" hidden></p>
       <div id="sendAmtRow" class="field" hidden>
-        <label for="sendAmt">Amount</label>
+        <label for="sendAmt" data-i18n="amount">Amount</label>
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix" id="sendAmtSuffix">sats</span></div>
         <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
           <button type="button" class="quick-chip" data-amt="10000">10,000</button>
           <button type="button" class="quick-chip" data-amt="50000">50,000</button>
-          <button type="button" class="quick-chip" id="sendMax">Max</button>
+          <button type="button" class="quick-chip" id="sendMax" data-i18n="max">Max</button>
         </div>
       </div>
       <div id="recentRow" class="field" hidden>
-        <label>Recent destinations</label>
+        <label data-i18n="recentDestinations">Recent destinations</label>
         <div class="quick-row" id="recentList" role="group" aria-label="Recent destinations"></div>
       </div>
       <div id="addrBookRow" class="field" hidden>
-        <label for="addrName">Saved addresses</label>
+        <label for="addrName" data-i18n="savedAddresses">Saved addresses</label>
         <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above">
         <div class="row-btns">
-          <button type="button" class="mini-btn ghost" id="addrSave">Save address above</button>
+          <button type="button" class="mini-btn ghost" id="addrSave" data-i18n="saveAddressAbove">Save address above</button>
         </div>
         <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses"></div>
-        <p class="mini-status">Saved on this device only.</p>
+        <p class="mini-status" data-i18n="savedOnDevice">Saved on this device only.</p>
       </div>
       <div class="row-btns">
-        <button type="button" class="mini-btn wide" id="sendPay">Review payment</button>
+        <button type="button" class="mini-btn wide" id="sendPay" data-i18n="reviewPayment">Review payment</button>
       </div>
       <div class="confirm-box" id="sendConfirm" hidden role="group" aria-label="Confirm payment">
         <dl class="confirm-rows">
-          <div><dt>Amount</dt><dd id="cfAmount">—</dd></div>
+          <div><dt data-i18n="amount">Amount</dt><dd id="cfAmount">—</dd></div>
           <div><dt id="cfFeeLabel">Network fee</dt><dd id="cfFee">—</dd></div>
-          <div><dt>Ye₿ente service fee</dt><dd id="cfService">—</dd></div>
-          <div><dt>Total</dt><dd id="cfTotal">—</dd></div>
+          <div><dt data-i18n="serviceFeeYe">Ye₿ente service fee</dt><dd id="cfService">—</dd></div>
+          <div><dt data-i18n="total">Total</dt><dd id="cfTotal">—</dd></div>
         </dl>
         <p class="mini-status" id="cfRail" hidden></p>
         <div class="row-btns">
-          <button type="button" class="mini-btn wide" id="sendConfirmBtn">Confirm and pay</button>
-          <button type="button" class="mini-btn ghost" id="sendCancelBtn">Cancel</button>
+          <button type="button" class="mini-btn wide" id="sendConfirmBtn" data-i18n="confirmAndPay">Confirm and pay</button>
+          <button type="button" class="mini-btn ghost" id="sendCancelBtn" data-i18n="cancel">Cancel</button>
         </div>
       </div>
       <p class="ok-line" id="sendResult" role="status" aria-live="polite" hidden></p>
@@ -335,15 +347,15 @@
     </section>
 
     <section class="listing" aria-labelledby="activityHeading">
-      <h2 id="activityHeading">Activity</h2>
+      <h2 id="activityHeading" data-i18n="activity">Activity</h2>
       <div class="tx-tools" role="group" aria-label="Filter activity">
-        <button type="button" class="tx-chip active" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="tx-chip" data-filter="in" aria-pressed="false">Received</button>
-        <button type="button" class="tx-chip" data-filter="out" aria-pressed="false">Sent</button>
-        <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false">Exits</button>
+        <button type="button" class="tx-chip active" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
+        <button type="button" class="tx-chip" data-filter="in" aria-pressed="false" data-i18n="received">Received</button>
+        <button type="button" class="tx-chip" data-filter="out" aria-pressed="false" data-i18n="sentChip">Sent</button>
+        <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false" data-i18n="exits">Exits</button>
         <span class="tx-spacer"></span>
-        <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh">Refresh</button>
-        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter">Export CSV</button>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh" data-i18n="refresh">Refresh</button>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv">Export CSV</button>
       </div>
       <div class="tx-search">
         <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity">
@@ -356,14 +368,14 @@
       </div>
       <ul class="activity-list" id="activityList" hidden></ul>
       <div class="row-btns" id="activityMoreRow" hidden>
-        <button type="button" class="mini-btn ghost" id="activityMore">Show more</button>
+        <button type="button" class="mini-btn ghost" id="activityMore" data-i18n="showMore">Show more</button>
       </div>
     </section>
 
     <section class="listing" aria-labelledby="questionsHeading">
-      <h2 id="questionsHeading">Questions</h2>
+      <h2 id="questionsHeading" data-i18n="questions">Questions</h2>
       <details>
-        <summary>What does sending cost?</summary>
+        <summary data-i18n="q1">What does sending cost?</summary>
         <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Ye₿ente service fee is 0.25% on every send. It is collected in bulk once at least 1,000 sats has accrued by default. Smaller amounts stay in your service balance until that threshold is reached. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
       </details>
       <details>
@@ -375,7 +387,7 @@
         <p>Use QR photo, Paste, or type the invoice yourself. QR photo needs a browser that supports it here. Paste needs clipboard permission, or type the destination by hand. Send works the same way once the invoice is in the box.</p>
       </details>
       <details>
-        <summary>Who holds my keys?</summary>
+        <summary data-i18n="q2">Who holds my keys?</summary>
         <p>You do. The wallet and its keys stay on this device. This page talks only to a local bridge on your machine and can never move coins by itself.</p>
       </details>
       <details>
@@ -383,34 +395,34 @@
         <p>Not yet. Share a Lightning invoice for a Lightning sender, or an on-chain address for a regular bitcoin wallet. A Lightning address needs a hosted endpoint that stays online. This wallet does not run one yet, so there is no address to share.</p>
       </details>
       <details>
-        <summary>How do coins become shillings?</summary>
+        <summary data-i18n="q3">How do coins become shillings?</summary>
         <p>This wallet sends and receives Bitcoin only. Turning Bitcoin into shillings is a separate step that does not exist in this build yet. The setup guide shows the testnet exit drill.</p>
       </details>
       <details>
-        <summary>What does getting coins out cost?</summary>
+        <summary data-i18n="q4">What does getting coins out cost?</summary>
         <p>Cooperative exit to an on-chain address costs the network mining fee, quoted before you send, plus the service fee on the amount. A self-help exit with no operator costs more: a fee payment sized to close the whole tree, which can exceed a small balance itself. That path is a documented drill today, not a button in this page yet.</p>
       </details>
       <details>
-        <summary>Is this real money?</summary>
+        <summary data-i18n="q5">Is this real money?</summary>
         <p>No. This is a private pilot on test networks with test coins. Real coins arrive only when the pilot opens, and the page will say so.</p>
       </details>
       <details>
-        <summary>Where do I get help?</summary>
+        <summary data-i18n="q6">Where do I get help?</summary>
         <p>The setup guide in the project repository explains every step. For support beyond the guide, use the contact routes on altradits.com.</p>
       </details>
     </section>
 
     <section class="listing" aria-labelledby="feesHeading">
-      <h2 id="feesHeading">Fees</h2>
-      <p class="section-note">Total cost shown in sats before sending. Uses <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol"> Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</p>
+      <h2 id="feesHeading" data-i18n="fees">Fees</h2>
+      <p class="section-note"><span data-i18n="feesNote1">Total cost shown in sats before sending. Uses</span> <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol"> <span data-i18n="feesNote2">Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</span></p>
       <div class="fees">
-        <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
-        <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
-        <div class="row"><span class="k">Ye₿ente service fee</span><span class="v plain" id="feesServiceVal">0.25% on every send</span></div>
-        <div class="row"><span class="k">Service balance</span><span class="v plain" id="feesAccrued">0 sats of 1,000 sats</span></div>
+        <div class="row"><span class="k" data-i18n="feesTotalClientCost">Total client cost</span><span class="v" data-i18n="cappedAt1">capped at 1%</span></div>
+        <div class="row"><span class="k" data-i18n="wavelengthRailFee">Wavelength rail fee</span><span class="v plain" data-i18n="railFeeValue">0.25% as quoted today</span></div>
+        <div class="row"><span class="k" data-i18n="serviceFeeYe">Ye₿ente service fee</span><span class="v plain" id="feesServiceVal" data-i18n="serviceFeeValue">0.25% on every send</span></div>
+        <div class="row"><span class="k" data-i18n="serviceBalance">Service balance</span><span class="v plain" id="feesAccrued">0 sats of 1,000 sats</span></div>
         <div class="row"><span class="k">Bulk collection</span><span class="v plain" id="feesCollectAt">Service fees collect in bulk at 1,000 sats</span></div>
         <div class="row"><span class="k"><label for="collectAtSelect">Collect at</label></span><span class="v plain"><select id="collectAtSelect" aria-label="Service fee collection threshold in sats"><option value="500">500 sats</option><option value="1000" selected>1,000 sats</option><option value="5000">5,000 sats</option></select></span></div>
-        <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
+        <div class="row"><span class="k" data-i18n="onchainMiningFee">On-chain mining fee</span><span class="v plain" data-i18n="miningFeeValue">Quoted before sending, not capped</span></div>
       </div>
     </section>
   </main>
@@ -422,6 +434,291 @@
 </div>
 
 <script>
+  // Localization: static chrome only. Dynamic daemon and bridge messages
+  // stay in English in this slice. The Ye₿ente brand and the word sats
+  // stay untranslated in every language.
+  var STRINGS = {
+    en: {
+      receive: "Receive",
+      send: "Send",
+      activity: "Activity",
+      questions: "Questions",
+      fees: "Fees",
+      currentBalance: "Current Balance",
+      privatePilot: "Private pilot",
+      startTitle: "Start here",
+      startStep1: "Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.",
+      startStep2: "Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.",
+      startStep3: "Your keys stay on this device. Tap the balance to switch between sats and BTC.",
+      gotIt: "Got it",
+      wallet1: "Wallet 1",
+      wallet2: "Wallet 2",
+      unlockWallet: "Unlock wallet",
+      connectTitle: "Connect your wallet",
+      connectText: "Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here.",
+      connectStep1: "Start the bridge in the project folder.",
+      connectStep2: "Open the localhost address it prints.",
+      connectStep3: "Choose Connect again below.",
+      connectAgain: "Connect again",
+      amount: "Amount",
+      memo: "Memo",
+      optional: "(optional)",
+      recvNote: "Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.",
+      createInvoice: "Create invoice",
+      onchainAddress: "On-chain address",
+      copy: "Copy",
+      recvBoardNote: "On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.",
+      scanInvoiceQr: "Scan invoice QR",
+      stopScanning: "Stop scanning",
+      qrPhoto: "QR photo",
+      paste: "Paste",
+      light: "Light",
+      zoom: "Zoom",
+      onchainInstead: "On-chain address instead of invoice (cooperative exit)",
+      lightningInvoice: "Lightning invoice",
+      max: "Max",
+      recentDestinations: "Recent destinations",
+      savedAddresses: "Saved addresses",
+      saveAddressAbove: "Save address above",
+      savedOnDevice: "Saved on this device only.",
+      reviewPayment: "Review payment",
+      reviewOnchain: "Review on-chain send",
+      networkFee: "Network fee",
+      miningFee: "Mining fee",
+      serviceFeeYe: "Ye₿ente service fee",
+      total: "Total",
+      confirmAndPay: "Confirm and pay",
+      confirmAndExit: "Confirm and exit on-chain",
+      cancel: "Cancel",
+      filterAll: "All",
+      received: "Received",
+      sentChip: "Sent",
+      exits: "Exits",
+      refresh: "Refresh",
+      exportCsv: "Export CSV",
+      nothingYet: "Nothing yet",
+      nothingYetText: "Your first testnet receipt will appear here in stage v0.2.",
+      noMatches: "No matches",
+      noMatchesText: "Nothing matches this search yet.",
+      nothingHere: "Nothing here",
+      nothingHereText: "No transactions match this filter yet.",
+      showMore: "Show more",
+      q1: "What does sending cost?",
+      q2: "Who holds my keys?",
+      q3: "How do coins become shillings?",
+      q4: "What does getting coins out cost?",
+      q5: "Is this real money?",
+      q6: "Where do I get help?",
+      feesNote1: "Total cost shown in sats before sending. Uses",
+      feesNote2: "Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.",
+      feesTotalClientCost: "Total client cost",
+      cappedAt1: "capped at 1%",
+      wavelengthRailFee: "Wavelength rail fee",
+      railFeeValue: "0.25% as quoted today",
+      serviceFeeValue: "0.25% on every send",
+      serviceBalance: "Service balance",
+      onchainMiningFee: "On-chain mining fee",
+      miningFeeValue: "Quoted before sending, not capped"
+    },
+    sw: {
+      receive: "Pokea",
+      send: "Tuma",
+      activity: "Shughuli",
+      questions: "Maswali",
+      fees: "Ada",
+      currentBalance: "Salio la Sasa",
+      privatePilot: "Jaribio la faragha",
+      startTitle: "Anza hapa",
+      startStep1: "Pokea: tengeneza ankara ya Lightning kwa watumaji wa Wavelength au Lightning, au shiriki anwani ya on-chain kwa wallet za kawaida za bitcoin.",
+      startStep2: "Tuma: changa msimbo wa QR, tumia picha ya QR, bandika, au chagua anwani ya karibuni. Kagua ada kabla ya kuthibitisha.",
+      startStep3: "Funguo zako hubaki kwenye kifaa hiki. Gusa salio kubadilisha kati ya sats na BTC.",
+      gotIt: "Sawa",
+      wallet1: "Wallet 1",
+      wallet2: "Wallet 2",
+      unlockWallet: "Fungua wallet",
+      connectTitle: "Unganisha wallet yako",
+      connectText: "Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa.",
+      connectStep1: "Anzisha bridge kwenye folda ya mradi.",
+      connectStep2: "Fungua anwani ya localhost inayochapishwa.",
+      connectStep3: "Chagua Unganisha tena hapa chini.",
+      connectAgain: "Unganisha tena",
+      amount: "Kiasi",
+      memo: "Maelezo",
+      optional: "(hiari)",
+      recvNote: "Ankara ya Lightning inafaa kwa mtumaji mwenye wallet ya Wavelength au Lightning. Inaelekea moja kwa moja kwenye salio lako. Anwani ya on-chain inafaa kwa mtumaji mwenye wallet ya kawaida ya bitcoin. Inafika on-chain kwanza, kisha inaingia kwenye salio lako.",
+      createInvoice: "Tengeneza ankara",
+      onchainAddress: "Anwani ya on-chain",
+      copy: "Nakili",
+      recvBoardNote: "Upokeaji wa on-chain huingia kupitia raundi. Ada ya opereta hupunguzwa raundi inapotimia, na Shughuli huonyesha ada kamili.",
+      scanInvoiceQr: "Changa QR ya ankara",
+      stopScanning: "Simamisha kuchanga",
+      qrPhoto: "Picha ya QR",
+      paste: "Bandika",
+      light: "Taa",
+      zoom: "Kuza",
+      onchainInstead: "Anwani ya on-chain badala ya ankara (kutoka kwa ushirikiano)",
+      lightningInvoice: "Ankara ya Lightning",
+      max: "Upeo",
+      recentDestinations: "Anwani za karibuni",
+      savedAddresses: "Anwani zilizohifadhiwa",
+      saveAddressAbove: "Hifadhi anwani iliyo hapo juu",
+      savedOnDevice: "Imehifadhiwa kwenye kifaa hiki tu.",
+      reviewPayment: "Kagua malipo",
+      reviewOnchain: "Kagua utumaji wa on-chain",
+      networkFee: "Ada ya mtandao",
+      miningFee: "Ada ya uchimbaji",
+      serviceFeeYe: "Ada ya huduma ya Ye₿ente",
+      total: "Jumla",
+      confirmAndPay: "Thibitisha na ulipe",
+      confirmAndExit: "Thibitisha na ondoka on-chain",
+      cancel: "Ghairi",
+      filterAll: "Yote",
+      received: "Imepokelewa",
+      sentChip: "Imetumwa",
+      exits: "Kutoka",
+      refresh: "Fanya upya",
+      exportCsv: "Hamisha CSV",
+      nothingYet: "Hakuna bado",
+      nothingYetText: "Mapokezi yako ya kwanza ya testnet yataonekana hapa katika awamu v0.2.",
+      noMatches: "Hakuna inayofanana",
+      noMatchesText: "Hakuna kinachofanana na utafutaji huu bado.",
+      nothingHere: "Hakuna hapa",
+      nothingHereText: "Hakuna miamala inayofanana na kichujio hiki bado.",
+      showMore: "Onyesha zaidi",
+      q1: "Gharama ya kutuma ni ipi?",
+      q2: "Nani hushikilia funguo zangu?",
+      q3: "Sarafu hubadilishwaje kuwa shilingi?",
+      q4: "Kutoa sarafu nje kunagharimu kiasi gani?",
+      q5: "Hii ni pesa halisi?",
+      q6: "Nitapata msaada wapi?",
+      feesNote1: "Gharama ya jumla inaonyeshwa kwa sats kabla ya kutuma. Inatumia",
+      feesNote2: "Wavelength. Ada za uchimbaji wa on-chain ni tofauti. Zinawekwa kwa kila muamala, zinatajwa kabla ya kutuma, na hazina kikomo.",
+      feesTotalClientCost: "Gharama ya jumla ya mteja",
+      cappedAt1: "imewekewa kikomo cha 1%",
+      wavelengthRailFee: "Ada ya Wavelength",
+      railFeeValue: "0.25% kama ilivyotajwa leo",
+      serviceFeeValue: "0.25% kwa kila utumaji",
+      serviceBalance: "Salio la huduma",
+      onchainMiningFee: "Ada ya uchimbaji ya on-chain",
+      miningFeeValue: "Inatajwa kabla ya kutuma, haina kikomo"
+    },
+    am: {
+      receive: "ተቀበል",
+      send: "ላክ",
+      activity: "እንቅስቃሴ",
+      questions: "ጥያቄዎች",
+      fees: "ክፍያ",
+      currentBalance: "የአሁኑ ሂሳብ ቀሪ",
+      privatePilot: "የግል ሙከራ",
+      startTitle: "እዚህ ጀምር",
+      startStep1: "ተቀበል፦ ለ Wavelength ወይም Lightning ላኪዎች የ Lightning ደረሰኝ ያዘጋጁ፤ ለመደበኛ የቢትኮይን ዌሌቶች ደግሞ የኦን-ቼይን አድራሻ ያጋሩ።",
+      startStep2: "ላክ፦ የ QR ኮድን ቃኝ፤ ወይም የ QR ፎቶ፤ ወይም ለጥፍ፤ ወይም የቅርብ ጊዜ አድራሻን ምረጥ። ከማረጋገጥዎ በፊት ክፍያውን ተመልከት።",
+      startStep3: "ቁልፎችዎ በመሳሪያዎ ላይ ይቆያሉ። በ sats እና በ BTC መካከል ለመቀየር ሂሳብ ቀሪውን መታ ያድርጉ።",
+      gotIt: "ተረድተናል",
+      wallet1: "ዌሌት 1",
+      wallet2: "ዌሌት 2",
+      unlockWallet: "ዌሌቱን ክፈት",
+      connectTitle: "ዌሌትዎን ያገናኙ",
+      connectText: "ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም።",
+      connectStep1: "ድልድዩን በፕሮጀክቱ ማህደር ውስጥ ጀምር።",
+      connectStep2: "የሚያሳየውን የ localhost አድራሻ ክፈት።",
+      connectStep3: "ከዚህ በታች እንደገና ያገናኙን ምረጥ።",
+      connectAgain: "እንደገና ያገናኙ",
+      amount: "መጠን",
+      memo: "ማስታወሻ",
+      optional: "(አማራጭ)",
+      recvNote: "የ Lightning ደረሰኝ ለ Wavelength ወይም Lightning ዌሌት ላኪ ይስማማል። በቀጥታ ወደ ሂሳብ ቀሪዎ ይገባል። የኦን-ቼይን አድራሻ ለመደበኛ የቢትኮይን ዌሌት ላኪ ይስማማል። በመጀመሪያ በኦን-ቼይን ላይ ይገባል፤ ከዚያ ወደ ሂሳብ ቀሪዎ ይታተማል።",
+      createInvoice: "ደረሰኝ ያዘጋጁ",
+      onchainAddress: "የኦን-ቼይን አድራሻ",
+      copy: "ቅዳ",
+      recvBoardNote: "በኦን-ቼይን የሚቀበለው በዙር አማካኝነት ይመጣል። ዙሩ ሲጠናቀቅ የኦፕሬተር ክፍያ ይቀንሳል፤ ትክክለኛው ክፍያ በእንቅስቃሴ ክፍል ይታያል።",
+      scanInvoiceQr: "የደረሰኝ QRን ቃኝ",
+      stopScanning: "ቃኙን አቁም",
+      qrPhoto: "የ QR ፎቶ",
+      paste: "ለጥፍ",
+      light: "መብራት",
+      zoom: "አጉላ",
+      onchainInstead: "ከደረሰኙ ይልቅ የኦን-ቼይን አድራሻ (በጋራ መውጣት)",
+      lightningInvoice: "የ Lightning ደረሰኝ",
+      max: "ከፍተኛ",
+      recentDestinations: "የቅርብ ጊዜ መዳረሻዎች",
+      savedAddresses: "የተቀመጡ አድራሻዎች",
+      saveAddressAbove: "ከላይ ያለውን አድራሻ አስቀምጥ",
+      savedOnDevice: "በመሳሪያዎ ላይ ብቻ ተቀምጧል።",
+      reviewPayment: "ክፍያውን ተመልከት",
+      reviewOnchain: "የኦን-ቼይን ላክን ተመልከት",
+      networkFee: "የአውታረ መረብ ክፍያ",
+      miningFee: "የማዕድን ክፍያ",
+      serviceFeeYe: "የ Ye₿ente የአገልግሎት ክፍያ",
+      total: "ጠቅላላ",
+      confirmAndPay: "አረጋግጥና ክፈል",
+      confirmAndExit: "አረጋግጥና በኦን-ቼይን ውጣ",
+      cancel: "ሰርዝ",
+      filterAll: "ሁሉም",
+      received: "ተቀብሏል",
+      sentChip: "ተልኳል",
+      exits: "መውጫዎች",
+      refresh: "እንደገና አድስ",
+      exportCsv: "CSV ወደ ውጭ ላክ",
+      nothingYet: "እስካሁን ምንም የለም",
+      nothingYetText: "የመጀመሪያዎ የ testnet መቀበያ እዚህ ላይ በደረጃ v0.2 ይታያል።",
+      noMatches: "የሚዛመድ የለም",
+      noMatchesText: "ከዚህ ፍለጋ ጋር የሚዛመድ ነገር ገና የለም።",
+      nothingHere: "እዚህ ምንም የለም",
+      nothingHereText: "ከዚህ ማጣሪያ ጋር የሚዛመድ ግብይት ገና የለም።",
+      showMore: "ተጨማሪ አሳይ",
+      q1: "መላክ ስንት ይጠይቃል?",
+      q2: "ቁልፎቼን ማን ይዟል?",
+      q3: "ሳንቲሞች እንዴት ወደ ሽሊንግ ይለወጣሉ?",
+      q4: "ሳንቲሞችን ማውጣት ስንት ይጠይቃል?",
+      q5: "ይህ እውነተኛ ገንዘብ ነው?",
+      q6: "እርዳታ ከየት አገኛለሁ?",
+      feesNote1: "ጠቅላላ ወጪ ከመላኩ በፊት በ sats ይታያል። የሚጠቀመው",
+      feesNote2: "Wavelength። የኦን-ቼይን የማዕድን ክፍያዎች ለየብቻ ናቸው። ለእያንዳንዱ ግብይት ይቀመጣሉ፤ ከመላኩ በፊት ይገለጻሉ፤ ወሰን የላቸውም።",
+      feesTotalClientCost: "ጠቅላላ የደንበኛ ወጪ",
+      cappedAt1: "በ1% የተገደበ",
+      wavelengthRailFee: "የ Wavelength ክፍያ",
+      railFeeValue: "ዛሬ እንደተገለጸው 0.25%",
+      serviceFeeValue: "0.25% በእያንዳንዱ ላክ",
+      serviceBalance: "የአገልግሎት ቀሪ ሂሳብ",
+      onchainMiningFee: "የኦን-ቼይን የማዕድን ክፍያ",
+      miningFeeValue: "ከመላኩ በፊት ይገለጻል፤ ወሰን የለውም"
+    }
+  };
+  var LANGS = ["en", "sw", "am"];
+  var yeLang = "en";
+  try {
+    var savedLang = localStorage.getItem("yebente-lang");
+    if (LANGS.indexOf(savedLang) !== -1) yeLang = savedLang;
+  } catch (e) { /* Storage unavailable: English stays the default. */ }
+  function t(key) {
+    var dict = STRINGS[yeLang] || STRINGS.en;
+    if (dict[key] !== undefined) return dict[key];
+    return STRINGS.en[key] !== undefined ? STRINGS.en[key] : key;
+  }
+  function applyLang() {
+    document.documentElement.lang = yeLang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll("#langSwitcher button").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === yeLang;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (typeof renderActivity === "function" && typeof S !== "undefined" && S) renderActivity();
+  }
+  function setLang(next) {
+    yeLang = LANGS.indexOf(next) !== -1 ? next : "en";
+    try { localStorage.setItem("yebente-lang", yeLang); } catch (e) { /* The choice lasts this visit. */ }
+    applyLang();
+    document.dispatchEvent(new Event("ye-lang"));
+  }
+  document.querySelectorAll("#langSwitcher button").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+  });
+  applyLang();
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
@@ -620,13 +917,13 @@
     ul.innerHTML = "";
     var list = S.txEntries.filter(txMatches);
     if (!S.txEntries.length) {
-      document.getElementById("activityEmptyTitle").textContent = "Nothing yet";
-      document.getElementById("activityEmptyText").textContent = "Your first testnet receipt will appear here in stage v0.2.";
+      document.getElementById("activityEmptyTitle").textContent = t("nothingYet");
+      document.getElementById("activityEmptyText").textContent = t("nothingYetText");
       empty.hidden = false; ul.hidden = true; return;
     }
     if (!list.length) {
-      document.getElementById("activityEmptyTitle").textContent = S.txQuery ? "No matches" : "Nothing here";
-      document.getElementById("activityEmptyText").textContent = S.txQuery ? "Nothing matches this search yet." : "No transactions match this filter yet.";
+      document.getElementById("activityEmptyTitle").textContent = S.txQuery ? t("noMatches") : t("nothingHere");
+      document.getElementById("activityEmptyText").textContent = S.txQuery ? t("noMatchesText") : t("nothingHereText");
       empty.hidden = false; ul.hidden = true; return;
     }
     empty.hidden = true; ul.hidden = false;
@@ -793,7 +1090,7 @@
     busy(btn, true, "Refreshing…");
     try { await loadActivity(); }
     catch (e) { showErr(errEl, e.message); }
-    finally { busy(btn, false, "Refresh"); }
+    finally { busy(btn, false, t("refresh")); }
   });
   document.getElementById("activityExport").addEventListener("click", function () {
     var esc = function (v) {
@@ -1049,7 +1346,7 @@
         setRecvExpiry(inv);
         await refreshWallet();
       } catch (e) { showErr(recvErr, e.message); }
-      finally { busy(btn, false, "Create invoice"); }
+      finally { busy(btn, false, t("createInvoice")); }
     });
 
     document.getElementById("recvBoard").addEventListener("click", async function () {
@@ -1065,7 +1362,7 @@
         setRecvEcho(null, "");
         setRecvExpiry(null);
       } catch (e) { showErr(recvErr, e.message); }
-      finally { busy(btn, false, "On-chain address"); }
+      finally { busy(btn, false, t("onchainAddress")); }
     });
 
     var recvAmtEl = document.getElementById("recvAmt");
@@ -1092,7 +1389,7 @@
       }
       if (!copied) return showErr(recvErr, "Copy failed here. Select the text and copy it manually.");
       btn.textContent = "Copied";
-      setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      setTimeout(function () { btn.textContent = t("copy"); }, 1500);
     });
 
     // Pasted-invoice readout: amount from the invoice prefix, memo
@@ -1212,7 +1509,7 @@
     var sendConfirmEl = document.getElementById("sendConfirm");
     var pendingSend = null;
     var lastConfirm = null;
-    function payLabel() { return sendMode.checked ? "Review on-chain send" : "Review payment"; }
+    function payLabel() { return sendMode.checked ? t("reviewOnchain") : t("reviewPayment"); }
     // One destination parser for camera, photo, clipboard and typing.
     // Handles plain invoices and addresses, lightning:/bitcoin: URIs
     // (address, amount in BTC, and a lightning= invoice leg on unified
@@ -1394,7 +1691,7 @@
       var feeKnown = !!(p && p.fee_known === true);
       var fee = feeKnown ? Number(p.expected_fee_sat || 0) : 0;
       document.getElementById("cfAmount").textContent = fmtAmt(Math.abs(amount));
-      document.getElementById("cfFeeLabel").textContent = sendMode.checked ? "Mining fee" : "Network fee";
+      document.getElementById("cfFeeLabel").textContent = sendMode.checked ? t("miningFee") : t("networkFee");
       document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : "Not quoted yet";
       var svcRailSat = feeKnown && !sendMode.checked ? fee : 0;
       var svc = serviceFeeSat(amount, svcRailSat);
@@ -1430,11 +1727,11 @@
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;
-      document.getElementById("sendConfirmBtn").textContent = sendMode.checked ? "Confirm and exit on-chain" : "Confirm and pay";
+      document.getElementById("sendConfirmBtn").textContent = sendMode.checked ? t("confirmAndExit") : t("confirmAndPay");
     }
     sendMode.addEventListener("change", function () {
       var on = sendMode.checked;
-      document.getElementById("sendLabel").textContent = on ? "On-chain address" : "Lightning invoice";
+      document.getElementById("sendLabel").textContent = on ? t("onchainAddress") : t("lightningInvoice");
       document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
       document.getElementById("sendAmtRow").hidden = !on;
       document.getElementById("sendPay").textContent = payLabel();
@@ -1442,6 +1739,12 @@
       hideConfirm();
       updateSendInvInfo();
       renderRecent();
+    });
+    document.addEventListener("ye-lang", function () {
+      document.getElementById("sendLabel").textContent = sendMode.checked ? t("onchainAddress") : t("lightningInvoice");
+      document.getElementById("sendPay").textContent = payLabel();
+      if (typeof scanBtn !== "undefined" && scanBtn) scanBtn.textContent = (typeof scanStream !== "undefined" && scanStream) ? t("stopScanning") : t("scanInvoiceQr");
+      if (lastConfirm && !sendConfirmEl.hidden) renderConfirm(lastConfirm.p, lastConfirm.amtVal);
     });
     ["sendInv", "sendAmt"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", hideConfirm);
@@ -1598,7 +1901,7 @@
         hideConfirm();
         await refreshWallet();
       } catch (e) { showErr(sendErr, plainDaemonError(e.message)); }
-      finally { busy(btn, false, onchain ? "Confirm and exit on-chain" : "Confirm and pay"); }
+      finally { busy(btn, false, onchain ? t("confirmAndExit") : t("confirmAndPay")); }
     });
     document.getElementById("sendCancelBtn").addEventListener("click", function () {
       hideConfirm();
@@ -1631,7 +1934,7 @@
       scanStatus.hidden = true;
       scanTorchBtn.hidden = true;
       scanZoomWrap.hidden = true;
-      scanBtn.textContent = "Scan invoice QR";
+      scanBtn.textContent = t("scanInvoiceQr");
     }
     function setScanStatus(msg) {
       scanStatus.textContent = msg;
@@ -1726,7 +2029,7 @@
             try { await scanTrack.applyConstraints({ advanced: [adv0] }); } catch (e) {}
           }
         }
-        scanBtn.textContent = "Stop scanning";
+        scanBtn.textContent = t("stopScanning");
         setScanStatus("Scanning… centre the QR code. Tap the preview to refocus.");
         var detector = new BarcodeDetector({ formats: ["qr_code"] });
         var lastTime = -1;

@@ -659,3 +659,69 @@ test("bridge refuses a bad BRIDGE_WALLETS list at startup", async () => {
     assert.match(output, c.pattern, `startup error names the problem: ${c.list}`);
   }
 });
+
+test("localization: language switcher and EN/SW/AM dictionaries cover the static chrome", async () => {
+  const r = await fetch(`http://127.0.0.1:${PORT}/`);
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /id="langSwitcher"/, "language switcher ships");
+  for (const code of ["en", "sw", "am"]) {
+    assert.match(html, new RegExp(`data-lang="${code}"`), `${code} option ships`);
+  }
+  assert.match(html, /localStorage\.getItem\("yebente-lang"\)/, "saved language is read on load");
+  assert.match(html, /localStorage\.setItem\("yebente-lang"/, "language choice persists in yebente-lang");
+  assert.match(html, /document\.documentElement\.lang = yeLang/, "page language follows the choice");
+  // The inline page script must parse after the i18n wiring.
+  const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1] || "";
+  assert.ok(script.length > 1000, "inline script ships");
+  assert.doesNotThrow(() => new Function(script), "inline script parses");
+  // Dictionaries: EN, SW and AM carry the same core key set.
+  const block = html.slice(html.indexOf("var STRINGS = {"), html.indexOf("var LANGS"));
+  assert.ok(block.length > 1000, "STRINGS dictionary ships");
+  const sliceFor = (lang, next) => block.slice(block.indexOf(`    ${lang}: {`), next ? block.indexOf(`    ${next}: {`) : undefined);
+  const keysOf = (slice) => [...slice.matchAll(/^\s+(\w+): "/gm)].map((m) => m[1]);
+  const valueOf = (slice, key) => slice.match(new RegExp(`${key}: "([^"]*)"`))?.[1] || "";
+  const enSlice = sliceFor("en", "sw");
+  const swSlice = sliceFor("sw", "am");
+  const amSlice = sliceFor("am", null);
+  const enKeys = keysOf(enSlice);
+  assert.ok(enKeys.length >= 40, `core set is broad (${enKeys.length} keys)`);
+  assert.deepEqual(keysOf(swSlice), enKeys, "Swahili covers the full core set");
+  assert.deepEqual(keysOf(amSlice), enKeys, "Amharic covers the full core set");
+  for (const key of enKeys) {
+    assert.ok(valueOf(enSlice, key), `EN ${key} is filled`);
+    assert.ok(valueOf(swSlice, key), `SW ${key} is filled`);
+    assert.ok(valueOf(amSlice, key), `AM ${key} is filled`);
+  }
+  // EN defaults stay identical to the pre-localization chrome.
+  const enExpect = {
+    receive: "Receive", send: "Send", activity: "Activity", questions: "Questions", fees: "Fees",
+    connectTitle: "Connect your wallet", connectAgain: "Connect again",
+    createInvoice: "Create invoice", onchainAddress: "On-chain address", reviewPayment: "Review payment",
+    wallet1: "Wallet 1", wallet2: "Wallet 2",
+  };
+  for (const [key, text] of Object.entries(enExpect)) assert.equal(valueOf(enSlice, key), text, `EN ${key} is unchanged`);
+  assert.match(html, /data-i18n="receive">Receive</, "static EN chrome still ships as the default");
+  assert.match(html, /data-i18n="createInvoice">Create invoice</, "create invoice button ships in EN by default");
+  // Core labels are actually translated in SW and AM.
+  for (const key of ["receive", "send", "activity", "questions", "fees", "connectTitle", "connectAgain", "createInvoice", "onchainAddress", "reviewPayment"]) {
+    assert.notEqual(valueOf(swSlice, key), valueOf(enSlice, key), `SW ${key} differs from EN`);
+    assert.notEqual(valueOf(amSlice, key), valueOf(enSlice, key), `AM ${key} differs from EN`);
+  }
+  assert.notEqual(valueOf(amSlice, "wallet1"), valueOf(enSlice, "wallet1"), "AM wallet labels are translated");
+  // Brand and sats stay untranslated; prices stay in sats only.
+  for (const [name, slice] of [["EN", enSlice], ["SW", swSlice], ["AM", amSlice]]) {
+    assert.ok(valueOf(slice, "serviceFeeYe").includes("Ye₿ente"), `${name} keeps the Ye₿ente brand`);
+    assert.ok(valueOf(slice, "feesNote1").includes("sats"), `${name} keeps the word sats`);
+  }
+  assert.doesNotMatch(block, /[$£€]/, "no fiat symbols in the dictionaries");
+  assert.doesNotMatch(block, /—/, "no em-dashes in translated chrome");
+  // Every dictionary key reaches the page, via data-i18n or a t() lookup.
+  const used = new Set([
+    ...[...html.matchAll(/data-i18n="(\w+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/\bt\("(\w+)"\)/g)].map((m) => m[1]),
+  ]);
+  // wallet1/wallet2 labels are built dynamically from configured ids by
+  // the multi-wallet switcher, so their dictionary entries stay unused.
+  for (const key of enKeys.filter((k) => k !== "wallet1" && k !== "wallet2")) assert.ok(used.has(key), `${key} is applied on the page`);
+});
