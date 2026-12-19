@@ -140,6 +140,64 @@ the `getinfo` wallet state and the read back balance, not the
 exit code alone. The Signet run recorded the same quirk for
 plain creation.
 
+## Restore trial: 2026-12-19 (path B on signet)
+
+One restore trial was run on this machine with `wavecli` 0.2.1
+(commit `76fabd0`), signet, `lwwallet`:
+
+1. A scratch wallet was created in a scratch data dir under
+   `/tmp/ye-recovery-trial` (RPC port 10069). The wallet password
+   sat in a mode 0600 file. Its value was never shown.
+2. `getinfo` showed `WALLET_STATE_READY` on signet. The identity
+   pubkey was
+   `03781fea9cce96b418a43932123c2901fef6f757e860923add5e6d048dd67a440c`.
+   The wallet was not funded. No faucet call was made.
+3. The 24 words were taken from the numbered stderr list at
+   creation, in order, into a mode 0600 file. In the trial
+   harness only, the same words were checked against the
+   machine-readable form of the words that the CLI can include
+   in its JSON reply on request. The two matched exactly.
+   That check is not a beginner step and is not needed again.
+4. The original data dir was then deleted. Only the words file
+   remained, standing in for the paper copy. This was the same
+   machine, so read it as a new data dir, not as new machine
+   proof.
+5. A fresh daemon was started on a fresh data dir (RPC port
+   10079) with a new password file. Recovery ran in the
+   documented flag order:
+   `wavecli create --recover --mnemonic-file <words file> --wallet-password-file <password file>`
+   with `--network=signet` and the new `--datadir` and
+   `--rpcserver`. Keep `create` before its flags. Putting the
+   recovery flags before `create` made the daemon reject the
+   words file in an early attempt.
+6. The create call reported `DEADLINE_EXCEEDED`. That is the
+   known v0.2.1 quirk from the quickstart. Creation finished
+   anyway. After unlock, `getinfo` showed `WALLET_STATE_READY`
+   on signet at block height 335892. The identity pubkey was
+   the same pubkey as step 2, digit for digit.
+7. `recv --onchain` on the restored wallet issued boarding
+   address
+   `tb1peddmd649dgflsynxryfpj4ukhek3snff5lmwcsvweqmp0xd946yq0l6f99`.
+   The original wallet boarding output was empty in this run,
+   so boarding address equality was not proven here.
+
+Trial outcome: same identity_pubkey recovered from the words alone.
+
+For a beginner, this path is still terminal work. The words
+arrive as a numbered list on stderr, not on the page. The page
+never takes the seed, by design. The beginner must copy 24
+words in order, stay calm through exit code noise, and trust
+the `getinfo` readback. That is a research finding, not a
+finished beginner flow. No passkey step exists in the verified
+`wavecli` 0.2.1 help.
+
+Not proven by this trial: restoring a funded wallet and its
+balance, boarding address equality, a seed passphrase restore,
+restore path A from a data dir copy, and anything on mainnet.
+Both scratch daemons were stopped after the trial and the
+scratch dir was removed, secrets first. The shared operator
+wallets were not touched.
+
 ## What is not recoverable
 
 Plain words, because these cases have no fix:
@@ -164,8 +222,9 @@ Plain words, because these cases have no fix:
   locked, the folder at mode 0700, and the files at mode 0600.
   Do not run these wallets for others on a shared profile.
 
-A backup you have never restored is a hope, not a backup. On
-Signet, run restore path B once with a test wallet before
+A backup you have never restored is a hope, not a backup. Path
+B now has one signet trial behind it (see the 2026-12-19 trial
+above). Still run it once with a test wallet of your own before
 relying on it with larger amounts.
 
 ## If the operator is gone: self-help exit
