@@ -370,6 +370,11 @@
     if (!isFinite(x)) return "0";
     return x.toFixed(8).replace(/\.?0+$/, "") || "0";
   }
+  function fmtAmt(sats) {
+    if (S.unit === "btc") return fmtBtc(sats) + " BTC";
+    var x = Number(sats);
+    return (Number.isInteger(x) ? fmt(x) : String(x)) + (x === 1 ? " sat" : " sats");
+  }
   function applyBalance() {
     var text;
     if (S.hidden) text = "••••••";
@@ -383,6 +388,9 @@
     S.unit = S.unit === "sats" ? "btc" : "sats";
     try { localStorage.setItem("yebente-unit", S.unit); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
     applyBalance();
+    renderActivity();
+    if (lastEchoAmt) setRecvEcho(lastEchoAmt, lastEchoMemo);
+    document.dispatchEvent(new Event("ye-unit"));
   });
   eye.addEventListener("click", function () {
     S.hidden = !S.hidden;
@@ -498,14 +506,14 @@
       kind.textContent = txKindLabel(e.kind || e.type || "");
       var amt = document.createElement("span");
       amt.className = "tx-amt";
-      amt.textContent = amtVal === 0 ? "" : (amtVal > 0 ? "+" : "") + fmt(amtVal) + " sats";
+      amt.textContent = amtVal === 0 ? "" : (amtVal > 0 ? "+ " : amtVal < 0 ? "- " : "") + fmtAmt(Math.abs(amtVal));
       top.appendChild(kind); top.appendChild(amt);
       btn.appendChild(top);
       var bits = [];
       var st = e.status ? txStatusLabel(e.status) : "";
       if (st) bits.push(st);
       if (e.note) bits.push(String(e.note));
-      bits.push("Fee " + fmt(fee) + (fee === 1 ? " sat" : " sats"));
+      bits.push("Fee " + fmtAmt(fee));
       if (tsMs) bits.push(new Date(tsMs).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
       var sub = document.createElement("span");
       sub.className = "tx-sub";
@@ -714,10 +722,13 @@
     document.getElementById("recvCopyRow").hidden = false;
     loadQr(text);
   }
+  var lastEchoAmt = 0, lastEchoMemo = "";
   function setRecvEcho(amtVal, memo) {
     var el = document.getElementById("recvEcho");
+    lastEchoAmt = amtVal || 0;
+    lastEchoMemo = memo || "";
     if (!amtVal) { el.hidden = true; el.textContent = ""; return; }
-    el.textContent = "Created invoice for " + fmt(amtVal) + " sats." + (memo ? " Memo: " + memo : "");
+    el.textContent = "Created invoice for " + fmtAmt(amtVal) + "." + (memo ? " Memo: " + memo : "");
     el.hidden = false;
   }
   // Expiry is read from the invoice itself: bech32 words after the
@@ -774,7 +785,9 @@
   }
   function renderRecvExpiry() {
     var el = document.getElementById("recvExpiry");
-    if (!recvExpiryUnix) { el.hidden = true; el.textContent = ""; return; }
+    var qr = document.getElementById("recvQrBox");
+    if (!recvExpiryUnix) { el.hidden = true; el.textContent = ""; if (qr) qr.style.opacity = ""; return; }
+    if (qr) qr.style.opacity = recvExpiryUnix < Math.floor(Date.now() / 1000) ? "0.35" : "";
     el.textContent = "Expires " + new Date(recvExpiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · " + expiryRel(recvExpiryUnix) + ".";
     el.hidden = false;
   }
@@ -909,7 +922,7 @@
     // same walk Receive uses). Display only: the daemon quote at send
     // time stays the authority, and a malformed walk shows nothing.
     function decodeInvoiceInfo(inv) {
-      var out = { amountText: "", description: "", expiryUnix: 0 };
+      var out = { amountText: "", amountSat: 0, description: "", expiryUnix: 0 };
       var s = String(inv || "").trim().toLowerCase().replace(/^(lightning|bitcoin):/, "");
       if (s.indexOf("ln") !== 0) return out;
       var sep = s.lastIndexOf("1");
@@ -920,6 +933,7 @@
         var tenths = { "": 1000000000, m: 1000000, u: 1000, n: 1, p: 0.1 }[m[3]];
         var satTenths = Math.round(digits * tenths);
         if (isFinite(satTenths) && Number.isSafeInteger(satTenths)) {
+          out.amountSat = satTenths / 10;
           out.amountText = (satTenths % 10 === 0 ? fmt(satTenths / 10) : String(satTenths / 10)) + " sats";
         }
       }
@@ -969,13 +983,17 @@
       if (sendMode.checked) { el.hidden = true; el.textContent = ""; return; }
       var info = decodeInvoiceInfo(document.getElementById("sendInv").value);
       var bits = [];
-      if (info.amountText) bits.push(info.amountText);
+      if (info.amountSat) bits.push(fmtAmt(info.amountSat));
       if (info.description) bits.push(info.description.slice(0, 80));
       if (info.expiryUnix) bits.push(info.expiryUnix < Math.floor(Date.now() / 1000) ? "expired" : "Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       el.textContent = bits.join(" · ");
       el.hidden = !bits.length;
     }
     document.getElementById("sendInv").addEventListener("input", updateSendInvInfo);
+    document.addEventListener("ye-unit", function () {
+      updateSendInvInfo();
+      if (lastConfirm && !sendConfirmEl.hidden) renderConfirm(lastConfirm.p, lastConfirm.amtVal);
+    });
     document.getElementById("sendPaste").addEventListener("click", async function () {
       try {
         var text = await navigator.clipboard.readText();
@@ -1009,6 +1027,7 @@
     var sendMode = document.getElementById("sendModeOnchain");
     var sendConfirmEl = document.getElementById("sendConfirm");
     var pendingSend = null;
+    var lastConfirm = null;
     function payLabel() { return sendMode.checked ? "Review on-chain send" : "Review payment"; }
     function normalizeDest(v) { return String(v || "").trim().replace(/^(lightning|bitcoin):/i, ""); }
     function railLabel(r) {
@@ -1020,20 +1039,22 @@
     }
     function hideConfirm() { pendingSend = null; sendConfirmEl.hidden = true; }
     function renderConfirm(p, amtVal) {
+      lastConfirm = { p: p, amtVal: amtVal };
       var amount = p && p.amount_sat !== undefined ? Number(p.amount_sat) : amtVal;
       var feeKnown = !!(p && p.fee_known === true);
       var fee = feeKnown ? Number(p.expected_fee_sat || 0) : 0;
-      document.getElementById("cfAmount").textContent = fmt(Math.abs(amount)) + " sats";
-      document.getElementById("cfFee").textContent = feeKnown ? fmt(fee) + (fee === 1 ? " sat" : " sats") : "Not quoted yet";
+      document.getElementById("cfAmount").textContent = fmtAmt(Math.abs(amount));
+      document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : "Not quoted yet";
       var totalKnown = !!(p && p.total_outflow_known === true && p.expected_total_outflow_sat !== undefined);
       document.getElementById("cfTotal").textContent = totalKnown
-        ? fmt(Number(p.expected_total_outflow_sat)) + " sats"
-        : (feeKnown ? fmt(Math.abs(amount) + fee) + " sats" : "—");
+        ? fmtAmt(Number(p.expected_total_outflow_sat))
+        : (feeKnown ? fmtAmt(Math.abs(amount) + fee) : "—");
       var bits = [];
       var rail = railLabel(p && p.rail);
       if (rail) bits.push(rail);
       if (p && p.invoice_description) bits.push(String(p.invoice_description));
       if (p && p.warning) bits.push(String(p.warning));
+      if (feeKnown && amount > 0 && fee * 100 > Math.abs(amount)) bits.push("Fee above the 1% cap shown in Fees.");
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;

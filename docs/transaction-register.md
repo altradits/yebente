@@ -438,3 +438,23 @@ PENDING, none paid. Recent chips showed the three most recent
 distinct on-chain destinations from wallet 1 history. The
 expired flag was verified under a shifted page clock (the
 readout read expired at +2 h and Expires 19 Dec, 09:29 live).
+
+Loop 3 checks (2026-12-19, local EAT): the sats/BTC unit
+choice now applies to every amount on screen. Activity rows
+and their fee sublines, the Receive amount echo, the
+pasted-invoice readout, and the send confirmation all follow
+the tapped unit, and toggling while the confirmation is open
+re-renders it live. An expired Receive invoice now dims its
+QR code so it cannot be scanned by mistake. The confirmation
+also flags a quoted fee above the 1% cap: an on-chain preview
+of 1,000 sats from wallet 2 quoted a 313 sat fee, and the
+panel read "Fee above the 1% cap shown in Fees." Two unpaid
+invoices were created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 09:29:07 | Wallet 1 | loop3-check | `3aac0de18f77ef84eaf6a8adc902ac1719d56d6043e48be04c77a34678a190a9` |
+| 09:29:09 | Wallet 1 | loop3-decode | `bf6164ff5f16d15f55935209fbfbec9b5c1e866d4fff4b350d3b546a915fedba` |
+
+PENDING, none paid. The on-chain preview was a dry run only.
+No funds moved.
