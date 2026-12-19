@@ -775,3 +775,44 @@ wallet3, and balances verify at zero. Wallet3 funds stay
 untouched until the full target amount is received. Repeat
 faucet claims to all three boarding addresses daily until
 the target is met, then forward and delete in that order.
+
+Later on 2026-12-19 both sweep transactions confirmed.
+Wallet1's pending deposits then sealed (50,000 drip plus the
+older 1,000 and 375 deposits, 51,375 in, confirmed 50,787
+after boarding fees). Wallet2's deposits sealed as well.
+Forwarding continued in the same order, in Ark at 0 sats fee
+on both legs:
+
+| Amount | Direction | Result |
+|---|---|---|
+| 50,787 sats | W1 → W2 | COMPLETE, fee 0 |
+| 100,591 sats | W2 → W3 | COMPLETE, fee 0 |
+
+Wallet2's confirmed 100,591 was its newly sealed deposits
+plus the 50,787 received from wallet1. Wallet3 activity
+shows the matching receives COMPLETE. Wallet3 balances then
+read confirmed 151,395 sats (the 1,000 and 100,591 receives
+plus its own sealed 50,000 drip at 49,804 net) and pending
+in 143,115 sats (wallet2 sweep net 123,115, Stanley's
+10,000 browser claim, and a further 10,000 deposit observed
+beyond the reported claim, consistent with a second claim
+from the same faucet). Wallet3 total held or incoming:
+294,510 sats, untouched.
+
+Wallet1 verified at confirmed 0 and pending in 0 after the
+forwards, with its UTXO pool already swept to wallet2.
+Its daemon was stopped and the datadir and password file
+were deleted on 2026-12-19, per Stanley's sequence. Wallet1
+history remains recorded in this register and the earlier
+entries; its words were never exported, which is why
+deletion waited for the zero verification.
+
+Wallet2 is not deleted yet. After forwarding it holds
+confirmed 0, pending in 170,539 sats (wallet1's swept pool
+netting 90,539 as a boarding deposit into wallet2, plus
+further unsealed deposits) and pending out 71,886 sats from
+the old pending exits. When those seal, wallet2 forwards
+the sealed amount to wallet3, verifies at zero, and is
+then deleted the same way. Daily faucet claims continue
+to wallet2 and wallet3 boarding addresses until both old
+wallets are gone and wallet3 holds the full target.
