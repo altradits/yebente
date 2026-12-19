@@ -103,8 +103,12 @@
   .steps { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--lilac); font-size: 0.92rem; line-height: 1.6; }
   .err { color: var(--danger); font-size: 0.88rem; margin: 0.8rem 0 0; line-height: 1.5; }
   .ok-line { color: var(--blush); font-size: 0.92rem; font-weight: 600; margin: 0.8rem 0 0; line-height: 1.55; }
-  #recvQrBox { margin-top: 1rem; text-align: center; }
-  #recvQrBox svg { width: 220px; height: 220px; max-width: 100%; background: #fff; border-radius: 16px; padding: 12px; }
+  #recvQrBox { margin-top: 0.25rem; text-align: center; }
+  #recvQrBox svg { width: min(74vw, 320px); height: auto; max-width: 100%; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
+  .screen-bar { display: flex; align-items: center; gap: 0.85rem; min-height: 44px; padding-top: 0.35rem; }
+  .screen-bar .back-btn { padding: 0; display: flex; align-items: center; }
+  .screen-bar .panel-title { margin: 0; }
+  #recvPanel, #sendPanel { margin-top: 0.6rem; padding-top: 0.5rem; }
   .scan-frame { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; margin-top: 0.8rem; background: #000; cursor: pointer; display: block; }
   .zoom-wrap { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--lilac); font-size: 0.88rem; min-height: 44px; }
   #scanZoom { width: 110px; accent-color: var(--purple); }
@@ -202,7 +206,7 @@
   .menu-item { display: flex; align-items: center; width: 100%; min-height: 52px; padding: 1.05rem 0.25rem; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ivory); font: inherit; font-size: 1.12rem; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
   .menu-foot { margin-top: auto; font-size: 0.85rem; color: var(--lilac); }
   .menu-note { line-height: 1.5; }
-  .recv-mode-top { display: flex; gap: 0.6rem; justify-content: center; margin: 0.2rem 0 1rem; }
+  .recv-mode-top { display: flex; gap: 0.6rem; justify-content: center; margin: 0.1rem 0 0.6rem; }
   .mode-symbol { width: 56px; height: 56px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--lilac); font-size: 1.45rem; cursor: pointer; }
   .mode-symbol.active { background: var(--purple); color: var(--ivory); border-color: transparent; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
@@ -266,9 +270,11 @@
     </section>
   </section>
   <section class="screen" id="screen-receive" hidden>
-    <button type="button" class="back-btn" data-go="home" data-from="receive" data-i18n="back">Back</button>
-    <section class="panel" id="recvPanel" aria-labelledby="recvTitle" hidden>
+    <div class="screen-bar">
+      <button type="button" class="back-btn" data-go="home" data-from="receive" data-i18n="back">Back</button>
       <h2 class="panel-title" id="recvTitle" data-i18n="receive">Receive</h2>
+    </div>
+    <section class="panel" id="recvPanel" aria-labelledby="recvTitle" hidden>
       <div class="recv-mode-top" role="group" aria-label="Receive type">
         <button type="button" class="mode-symbol active" id="recvModeBtc" aria-label="On-chain" data-i18n-aria="onchainAddress">₿</button>
         <button type="button" class="mode-symbol" id="recvModeBolt" aria-label="Lightning" data-i18n-aria="railLightning">⚡</button>
@@ -332,9 +338,11 @@
     </section>
   </section>
   <section class="screen" id="screen-send" hidden>
-    <button type="button" class="back-btn" data-go="home" data-from="send" data-i18n="back">Back</button>
-    <section class="panel" id="sendPanel" aria-labelledby="sendTitle" hidden>
+    <div class="screen-bar">
+      <button type="button" class="back-btn" data-go="home" data-from="send" data-i18n="back">Back</button>
       <h2 class="panel-title" id="sendTitle" data-i18n="send">Send</h2>
+    </div>
+    <section class="panel" id="sendPanel" aria-labelledby="sendTitle" hidden>
       <div class="row-btns flush">
         <button type="button" class="mini-btn ghost mode-btn" id="scanBtn" data-i18n="scanInvoiceQr">Scan</button>
         <button type="button" class="mini-btn ghost mode-btn" id="scanFileBtn" data-i18n="qrPhoto">Photo</button>
