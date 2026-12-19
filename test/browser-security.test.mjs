@@ -6,6 +6,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +16,7 @@ const PORT = 18951;
 let child;
 
 before(async () => {
-  child = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", YEBENTE_BRIDGE: "0" }, stdio: "ignore" });
+  child = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1", YEBENTE_BRIDGE: "0", YEBENTE_SPIKE_CSP: "0" }, stdio: "ignore" });
   for (let i = 0; i < 50; i++) {
     try { const r = await fetch(`http://127.0.0.1:${PORT}/healthz`); if (r.ok) return; } catch { /* booting */ }
     await new Promise((r) => setTimeout(r, 100));
@@ -38,6 +39,8 @@ test("static and JSON responses deny framing and narrow permissions", async () =
     assert.equal(r.headers.get("referrer-policy"), "no-referrer", `${p} keeps referrer policy`);
     assert.equal(r.headers.get("cross-origin-opener-policy"), null, `${p} carries no COOP while the spike flag is off`);
     assert.equal(r.headers.get("cross-origin-embedder-policy"), null, `${p} carries no COEP while the spike flag is off`);
+    assert.equal(r.headers.get("content-security-policy-report-only"), null, `${p} carries no report-only CSP while the spike flag is off`);
+    assert.equal(r.headers.get("content-security-policy"), null, `${p} carries no enforced CSP while the spike flag is off`);
   }
 });
 
@@ -108,9 +111,75 @@ test("spike flag adds COOP and COEP to static and JSON responses", async () => {
   } finally { spike.kill("SIGTERM"); }
 });
 
+// Recompute the expected inline-block hashes from the page file itself,
+// the same way a browser derives them: SHA-256 over the exact bytes
+// between the opening and closing tags, base64 encoded.
+function expectedInlineHashes(html, tag) {
+  const hashes = [];
+  const re = new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)</${tag}>`, "gi");
+  for (const m of html.matchAll(re)) {
+    if (tag === "script" && /\bsrc\s*=/i.test(m[1] || "")) continue;
+    if (!m[2]) continue;
+    hashes.push(`'sha256-${crypto.createHash("sha256").update(m[2], "utf8").digest("base64")}'`);
+  }
+  return [...new Set(hashes)];
+}
+
+test("CSP spike flag serves a report-only policy pinning the inline blocks by hash", async () => {
+  const cspPort = 18953;
+  const spike = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(cspPort), HOST: "127.0.0.1", YEBENTE_BRIDGE: "0", YEBENTE_SPIKE_CSP: "1" }, stdio: "ignore" });
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`http://127.0.0.1:${cspPort}/healthz`); if (r.ok) break; } catch { /* booting */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+    const scriptHashes = expectedInlineHashes(html, "script");
+    const styleHashes = expectedInlineHashes(html, "style");
+    assert.ok(scriptHashes.length > 0, "page carries an inline script block to pin");
+    assert.ok(styleHashes.length > 0, "page carries an inline style block to pin");
+
+    const r = await fetch(`http://127.0.0.1:${cspPort}/`);
+    assert.equal(r.headers.get("content-security-policy"), null, "spike policy is report-only, never enforced");
+    const csp = r.headers.get("content-security-policy-report-only");
+    assert.ok(csp, "document response carries the report-only policy under the flag");
+    const directives = Object.fromEntries(csp.split(";").map((s) => s.trim()).filter(Boolean).map((s) => {
+      const [name, ...rest] = s.split(/\s+/);
+      return [name, rest.join(" ")];
+    }));
+    assert.equal(directives["default-src"], "'self'", "default-src is self only");
+    for (const h of scriptHashes) assert.ok(directives["script-src"].includes(h), `script-src pins ${h.slice(0, 20)}... computed from the current page`);
+    assert.doesNotMatch(directives["script-src"], /unsafe-inline/, "script-src has no unsafe-inline escape hatch");
+    assert.doesNotMatch(directives["script-src"], /unsafe-eval/, "script-src has no unsafe-eval escape hatch");
+    assert.ok(directives["style-src"].includes("'self'"), "style-src keeps self");
+    for (const h of styleHashes) assert.ok(directives["style-src"].includes(h), `style-src pins ${h.slice(0, 20)}... computed from the current page`);
+    assert.doesNotMatch(directives["style-src"], /unsafe-inline/, "style-src has no unsafe-inline escape hatch");
+    assert.equal(directives["img-src"], "'self' data:", "img-src is self pictures plus inline data");
+    assert.match(directives["font-src"], /'self'/, "font-src keeps self");
+    assert.match(directives["font-src"], /https:\/\/fonts\.googleapis\.com/, "font-src lists the fonts stylesheet host");
+    assert.match(directives["font-src"], /https:\/\/fonts\.gstatic\.com/, "font-src lists the font file host");
+    assert.equal(directives["connect-src"], "'self'", "connect-src is self only (the bridge origin)");
+
+    const asset = await fetch(`http://127.0.0.1:${cspPort}/favicon.png`);
+    assert.equal(asset.headers.get("content-security-policy-report-only"), null, "non-document assets carry no CSP header");
+    const health = await fetch(`http://127.0.0.1:${cspPort}/healthz`);
+    assert.equal(health.headers.get("content-security-policy-report-only"), null, "health responses carry no CSP header");
+  } finally { spike.kill("SIGTERM"); }
+});
+
 test("browser spike doc records the isolation findings", () => {
   const doc = fs.readFileSync(path.join(root, "docs/browser-spike.md"), "utf8");
   assert.match(doc, /YEBENTE_SPIKE_HEADERS/, "spike switch is documented");
   assert.match(doc, /crossOriginIsolated/, "isolation probe is recorded");
   assert.doesNotMatch(doc, /\u2014/, "spike doc carries no em-dash");
+});
+
+test("browser CSP spike doc records the report-only findings", () => {
+  const doc = fs.readFileSync(path.join(root, "docs/browser-csp-spike.md"), "utf8");
+  assert.match(doc, /YEBENTE_SPIKE_CSP/, "CSP spike switch is documented");
+  assert.match(doc, /Content-Security-Policy-Report-Only/, "report-only header is stated");
+  assert.match(doc, /script-src.*violations: 0/s, "zero script-src violations are recorded");
+  assert.match(doc, /Path to enforcement/, "the enforcement path is recorded");
+  assert.doesNotMatch(doc, /\u2014/, "CSP spike doc carries no em-dash");
+  assert.doesNotMatch(doc, /[$\u20ac\u00a3\u00a5]/, "CSP spike doc carries no fiat symbols");
 });

@@ -31,6 +31,36 @@ const SPIKE_HEADERS = process.env.YEBENTE_SPIKE_HEADERS === "1"
 const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 8651);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".ttf": "font/ttf" };
+// Browser CSP spike (issue #42 next gate in docs/security-review-browser.md):
+// a report-only policy that pins the page's inline script and style blocks
+// by SHA-256 hash, so enforcement needs no unsafe-inline. Off by default;
+// the shipped page and headers are unchanged while it is off. Hashes are
+// computed once at startup from public/index.html, so a page edit never
+// leaves a stale hash behind. Only static document responses carry the
+// header. See docs/browser-csp-spike.md.
+function inlineBlockHashes(html, tag) {
+  const hashes = [];
+  const re = new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)</${tag}>`, "gi");
+  for (const m of html.matchAll(re)) {
+    if (tag === "script" && /\bsrc\s*=/i.test(m[1] || "")) continue;
+    if (!m[2]) continue;
+    hashes.push(`'sha256-${crypto.createHash("sha256").update(m[2], "utf8").digest("base64")}'`);
+  }
+  return [...new Set(hashes)];
+}
+const SPIKE_CSP = process.env.YEBENTE_SPIKE_CSP === "1" ? (() => {
+  const html = fs.readFileSync(path.join(PUBLIC, "index.html"), "utf8");
+  const scriptHashes = inlineBlockHashes(html, "script");
+  const styleHashes = inlineBlockHashes(html, "style");
+  return [
+    "default-src 'self'",
+    `script-src ${scriptHashes.length ? scriptHashes.join(" ") : "'none'"}`,
+    `style-src ${["'self'", ...styleHashes].join(" ")}`,
+    "img-src 'self' data:",
+    "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+    "connect-src 'self'",
+  ].join("; ");
+})() : null;
 const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
 
 function serveStatic(req, res, pathname) {
@@ -40,7 +70,9 @@ function serveStatic(req, res, pathname) {
   try {
     const st = fs.statSync(file);
     if (!st.isFile()) return false;
-    res.writeHead(200, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    const headers = { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };
+    if (SPIKE_CSP && path.extname(file) === ".html") headers["Content-Security-Policy-Report-Only"] = SPIKE_CSP;
+    res.writeHead(200, headers);
     return res.end(req.method === "HEAD" ? undefined : fs.readFileSync(file));
   } catch { return false; }
 }

@@ -48,3 +48,4 @@ approve issue #42. Still open before any browser-held key work:
 
 Recommendation: keep the flag off in production until the #42 spike
 decides enforcement, and treat this note as the recorded header proof.
+The CSP report-only step is recorded in docs/browser-csp-spike.md.
