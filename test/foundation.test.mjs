@@ -78,6 +78,14 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /"Fee "/, "activity subline shows the fee");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
+  // YeBente brand font: the wordmark stack names Banana Yeti, so the
+  // file itself must ship and be declared, not silently fall back.
+  assert.match(html, /@font-face/, "brand font is declared");
+  assert.match(html, /font-family:\s*"Banana Yeti"/, "brand font family is Banana Yeti");
+  assert.match(html, /banana-yeti\.ttf/, "brand font file is referenced");
+  assert.match(html, /rel="preload"[^>]*banana-yeti\.ttf/, "brand font preloads with the page");
+  assert.ok(fs.existsSync(path.join(root, "public/banana-yeti.ttf")), "brand font file ships");
+  assert.ok(fs.statSync(path.join(root, "public/banana-yeti.ttf")).size > 100000, "brand font file is the real font, not a stub");
 });
 
 test("custodial model, partner APIs, and node off-ramps stay removed", () => {

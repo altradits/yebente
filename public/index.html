@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "Banana Yeti"; src: url("/banana-yeti.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
   /* YeBente wallet UI. Minimal flat structure after Phoenix/Muun/Breez:
      one balance focal point, two actions, hairline-separated sections.
      No nested cards. One accent (brand purple) on plum-black. */
@@ -30,7 +31,7 @@
   .site-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0 0.9rem; border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 0.55rem; }
   .brand img { width: 30px; height: 30px; }
-  .wordmark { font-family: "Banana Yeti", "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: 0.01em; }
+  .wordmark { font-family: "Banana Yeti", "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: 0.02em; }
   .wordmark .btc { color: var(--blush); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 800; font-size: 24px; padding: 0 1px; }
   .pill { font-size: 0.72rem; font-weight: 600; color: var(--blush); border: 1px solid rgba(118, 54, 152, 0.5); border-radius: 999px; padding: 0.28rem 0.65rem; white-space: nowrap; }
 
@@ -135,6 +136,7 @@
   footer p { margin: 0.4rem 0; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="preload" href="/banana-yeti.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body>
 <div class="shell">
