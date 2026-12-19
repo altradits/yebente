@@ -138,6 +138,7 @@
   .fees .k { color: var(--lilac); }
   .fees .v { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--blush); font-weight: 700; text-align: right; }
   .fees .v.plain { color: var(--ivory); font-weight: 600; }
+  .fees select { background: var(--field); border: 0; border-radius: 8px; color: var(--ivory); font: inherit; font-size: 0.92rem; font-weight: 600; padding: 0.3rem 0.5rem; }
 
   footer { text-align: center; font-size: 0.85rem; color: var(--lilac); line-height: 1.6; margin-top: 2rem; padding: 1.4rem 0 2.2rem; border-top: 1px solid var(--line); }
   footer p { margin: 0.4rem 0; }
@@ -397,7 +398,9 @@
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
         <div class="row"><span class="k">Ye₿ente service fee</span><span class="v plain" id="feesServiceVal">0.25% on every send</span></div>
-        <div class="row"><span class="k">Service balance</span><span class="v plain" id="feesAccrued">0 sats</span></div>
+        <div class="row"><span class="k">Service balance</span><span class="v plain" id="feesAccrued">0 sats of 1,000 sats</span></div>
+        <div class="row"><span class="k">Bulk collection</span><span class="v plain" id="feesCollectAt">Service fees collect in bulk at 1,000 sats</span></div>
+        <div class="row"><span class="k"><label for="collectAtSelect">Collect at</label></span><span class="v plain"><select id="collectAtSelect" aria-label="Service fee collection threshold in sats"><option value="500">500 sats</option><option value="1000" selected>1,000 sats</option><option value="5000">5,000 sats</option></select></span></div>
         <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
       </div>
     </section>
@@ -1285,11 +1288,27 @@
     // on this device; the accrued balance is collected to the
     // service address in bulk once it reaches the collection
     // threshold, because one mining fee per tiny fee would cost
-    // far more than the fee. The default service address is
+    // far more than the fee. The threshold is a device choice
+    // (500, 1,000, or 5,000 sats in Fees; default 1,000 sats).
+    // The default service address is
     // Stanley's public receiving address; a device override
     // (used by Signet tests) takes precedence.
     var SERVICE_BPS = 25;
-    var SERVICE_COLLECT_AT = 1000;
+    var SERVICE_COLLECT_AT_PRESETS = [500, 1000, 5000];
+    var SERVICE_COLLECT_AT_DEFAULT = 1000;
+    function serviceCollectAt() {
+      try {
+        var v = Number(localStorage.getItem("yebente-collect-at"));
+        if (SERVICE_COLLECT_AT_PRESETS.indexOf(v) !== -1) return v;
+      } catch (e) { /* the default applies */ }
+      return SERVICE_COLLECT_AT_DEFAULT;
+    }
+    function setServiceCollectAt(v) {
+      var n = Number(v);
+      if (SERVICE_COLLECT_AT_PRESETS.indexOf(n) === -1) n = SERVICE_COLLECT_AT_DEFAULT;
+      try { localStorage.setItem("yebente-collect-at", String(n)); } catch (e) { /* the default applies */ }
+      updateAccruedEl();
+    }
     var DEFAULT_SERVICE_ADDR = "bc1qqlhxnwea0p4uvja4kqup8xtn87th5cemrk6496";
     function serviceAddress() {
       var override = "";
@@ -1304,10 +1323,17 @@
       updateAccruedEl();
     }
     function updateAccruedEl() {
+      var thr = serviceCollectAt();
       var el = document.getElementById("feesAccrued");
-      if (el) el.textContent = fmtAmt(serviceAccrued());
+      if (el) el.textContent = fmtAmt(serviceAccrued()) + " of " + fmtAmt(thr);
+      var atEl = document.getElementById("feesCollectAt");
+      if (atEl) atEl.textContent = "Service fees collect in bulk at " + fmtAmt(thr);
+      var sel = document.getElementById("collectAtSelect");
+      if (sel) sel.value = String(thr);
     }
     updateAccruedEl();
+    var collectAtSel = document.getElementById("collectAtSelect");
+    if (collectAtSel) collectAtSel.addEventListener("change", function () { setServiceCollectAt(collectAtSel.value); });
     function serviceFeeSat(amount, railSat) {
       var amt = Math.abs(Math.floor(Number(amount) || 0));
       var byRate = Math.floor(amt * SERVICE_BPS / 10000);
@@ -1342,8 +1368,8 @@
       var svc = serviceFeeSat(amount, svcRailSat);
       var svcAddr = serviceAddress();
       var svcAfter = serviceAccrued() + svc;
-      var svcBulk = svcAfter >= SERVICE_COLLECT_AT && networkMatches(svcAddr);
-      var svcHeld = svcAfter >= SERVICE_COLLECT_AT && !svcBulk;
+      var svcBulk = svcAfter >= serviceCollectAt() && networkMatches(svcAddr);
+      var svcHeld = svcAfter >= serviceCollectAt() && !svcBulk;
       lastConfirm.svcSat = svc;
       lastConfirm.svcAfter = svcAfter;
       lastConfirm.svcBulk = svcBulk;
@@ -1498,7 +1524,7 @@
         var svcPredAmt = p && p.amount_sat !== undefined ? Number(p.amount_sat) : amtVal;
         var svcPred = serviceFeeSat(svcPredAmt, onchain ? 0 : (p.fee_known === true ? Number(p.expected_fee_sat || 0) : 0));
         var svcPredAfter = serviceAccrued() + svcPred;
-        if (svcPredAfter >= SERVICE_COLLECT_AT && networkMatches(serviceAddress())) {
+        if (svcPredAfter >= serviceCollectAt() && networkMatches(serviceAddress())) {
           try {
             var bp = await api("/bridge/" + S.wallet + "/send", { onchain: true, address: serviceAddress(), amt: svcPredAfter, preview: true });
             var bprev = (bp && bp.preview) || bp || {};

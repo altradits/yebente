@@ -177,6 +177,21 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /0\.25% on every send/, "fees panel shows the benchmarked pilot rate");
   assert.match(html, /id="cfService"/, "confirmation itemizes the service fee");
   assert.match(html, /Service fees were not collected yet/, "failed collection is reported, not hidden");
+  // Collect-at guards: the bulk threshold is a device choice
+  // (500 / 1,000 / 5,000 sats, default 1,000 sats) with plain
+  // Fees wording and accrued progress toward it.
+  assert.match(html, /yebente-collect-at/, "collect threshold persists on this device");
+  assert.match(html, /function serviceCollectAt/, "collection reads the configured threshold");
+  assert.match(html, /SERVICE_COLLECT_AT_PRESETS/, "collect threshold offers fixed presets");
+  assert.match(html, /SERVICE_COLLECT_AT_DEFAULT/, "invalid stored threshold falls back to the default");
+  assert.match(html, /value="500"/, "500 sat preset ships");
+  assert.match(html, /value="5000"/, "5,000 sat preset ships");
+  assert.match(html, /id="collectAtSelect"/, "fees panel preset picker ships");
+  assert.match(html, /id="feesCollectAt"/, "fees panel threshold line ships");
+  assert.match(html, /Service fees collect in bulk at/, "fees panel states the threshold plainly");
+  assert.match(html, /" of "/, "service balance shows progress toward the threshold");
+  assert.doesNotMatch(html, />=\s*SERVICE_COLLECT_AT\b/, "no hardcoded threshold comparison remains");
+  assert.match(fs.readFileSync(path.join(root, "docs/revenue.md"), "utf8"), /yebente-collect-at/, "revenue note records the device threshold");
   assert.ok(fs.existsSync(path.join(root, "docs/revenue.md")), "revenue design note ships");
   assert.ok(fs.existsSync(path.join(root, "docs/revenue-ledger.md")), "break-even ledger ships");
   assert.ok(fs.existsSync(path.join(root, "scripts/local-signet.sh")), "one-command local start ships");
