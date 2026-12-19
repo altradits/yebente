@@ -55,9 +55,6 @@
   .eye-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--lilac); cursor: pointer; }
   .eye-btn:hover { color: var(--ivory); background: rgba(248, 240, 231, 0.06); }
   .eye-btn svg { width: 20px; height: 20px; }
-  .wallet-status { position: relative; z-index: 1; margin: 0.55rem 0 0; font-size: 0.85rem; color: var(--lilac); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
-  .wallet-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lilac); flex: 0 0 auto; }
-  .wallet-status.ready::before { background: #7fc97f; }
 
   /* Wallet switcher and unlock */
   .switcher { display: flex; justify-content: center; gap: 0.25rem; margin: 0 auto 0.9rem; }
@@ -230,7 +227,6 @@
         </button>
         <button type="button" class="eye-btn" id="textToggle" aria-label="Text size 100 percent. Change text size" title="Text size" data-i18n-title="textSizeTitle">A</button>
       </div>
-      <p class="wallet-status" id="balanceTag" aria-live="polite" data-i18n="noWalletConnected">No local wallet connected</p>
     </section>
     <div class="actions" role="group" aria-label="Wallet actions">
       <button type="button" class="btn primary" id="recvBtn" disabled title="Connect the local wallet first">
@@ -568,7 +564,6 @@
       serviceBalance: "Service balance",
       onchainMiningFee: "On-chain mining fee",
       miningFeeValue: "Quoted before sending, not capped",
-      noWalletConnected: "No local wallet connected",
       chooseWallet: "Choose wallet",
       switchUnitsTitle: "Switch units",
       hideDigits: "Hide digits",
@@ -593,12 +588,8 @@
       bulkCollection: "Bulk collection",
       collectAt: "Collect at",
       svcThresholdAria: "Service fee collection threshold",
-      walletLocked: "Wallet locked · unlock to continue",
-      walletUnreachable: "Wallet unreachable",
       connectFirstTitle: "Connect the local wallet first",
       unlockFirstTitle: "Unlock the wallet first",
-      pendingIn: "pending in",
-      pendingOut: "pending out",
       today: "Today",
       yesterday: "Yesterday",
       tomorrow: "Tomorrow",
@@ -750,7 +741,6 @@
       serviceBalance: "Salio la huduma",
       onchainMiningFee: "Ada ya uchimbaji ya on-chain",
       miningFeeValue: "Inatajwa kabla ya kutuma, haina kikomo",
-      noWalletConnected: "Hakuna wallet ya karibu iliyounganishwa",
       chooseWallet: "Chagua wallet",
       switchUnitsTitle: "Badilisha vipimo",
       hideDigits: "Ficha tarakimu",
@@ -775,12 +765,8 @@
       bulkCollection: "Mkusanyiko kwa wingi",
       collectAt: "Kusanya kwa",
       svcThresholdAria: "Kiwango cha ukusanyaji wa ada ya huduma",
-      walletLocked: "Wallet imefungwa · fungua ili kuendelea",
-      walletUnreachable: "Wallet haifikiki",
       connectFirstTitle: "Unganisha wallet ya karibu kwanza",
       unlockFirstTitle: "Fungua wallet kwanza",
-      pendingIn: "inasubiri kupokelewa",
-      pendingOut: "inasubiri kutumwa",
       today: "Leo",
       yesterday: "Jana",
       tomorrow: "Kesho",
@@ -932,7 +918,6 @@
       serviceBalance: "የአገልግሎት ቀሪ ሂሳብ",
       onchainMiningFee: "የኦን-ቼይን የማዕድን ክፍያ",
       miningFeeValue: "ከመላኩ በፊት ይገለጻል፤ ወሰን የለውም",
-      noWalletConnected: "ምንም የአካባቢ ዌሌት አልተገናኘም",
       chooseWallet: "ዌሌት ምረጥ",
       switchUnitsTitle: "አሃዶችን ቀይር",
       hideDigits: "አሃዞችን ደብቅ",
@@ -957,12 +942,8 @@
       bulkCollection: "በጅምላ መሰብሰብ",
       collectAt: "የመሰብሰቢያ መጠን",
       svcThresholdAria: "የአገልግሎት ክፍያ የመሰብሰቢያ ደረጃ",
-      walletLocked: "ዌሌቱ ተቆልፏል · ለመቀጠል ክፈት",
-      walletUnreachable: "ዌሌቱን መድረስ አልተቻለም",
       connectFirstTitle: "በመጀመሪያ የአካባቢ ዌሌቱን ያገናኙ",
       unlockFirstTitle: "በመጀመሪያ ዌሌቱን ክፈት",
-      pendingIn: "ገቡ በመጠባበቅ ላይ",
-      pendingOut: "ወጪ በመጠባበቅ ላይ",
       today: "ዛሬ",
       yesterday: "ትናንት",
       tomorrow: "ነገ",
@@ -1078,7 +1059,6 @@
       if (typeof renderRecent === "function") renderRecent();
       if (typeof applyBalance === "function") applyBalance();
       if (typeof eye !== "undefined" && eye) { eye.setAttribute("aria-label", S.hidden ? t("showDigits") : t("hideDigits")); eye.title = S.hidden ? t("showDigits") : t("hideDigits"); }
-      if (typeof tagEl !== "undefined" && tagEl && S.walletUiMode && S.walletUiMode !== "ready") tagEl.textContent = S.walletUiMode === "locked" ? t("walletLocked") : t("walletUnreachable");
     }
   }
   function setLang(next) {
@@ -1093,7 +1073,6 @@
   applyLang();
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
-  var tagEl = document.getElementById("balanceTag");
   var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "" };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
@@ -1499,8 +1478,6 @@
     });
     if (!ready) {
       S.confirmed = null;
-      tagEl.textContent = mode === "locked" ? t("walletLocked") : t("walletUnreachable");
-      tagEl.classList.remove("ready");
       applyBalance();
     }
   }
@@ -1515,13 +1492,6 @@
     setWalletUi("ready");
     var bal = await api("/bridge/" + S.wallet + "/balance", {});
     S.confirmed = Number(bal.confirmed_sat || 0);
-    var pin = Number(bal.pending_in_sat || 0);
-    var pout = Number(bal.pending_out_sat || 0);
-    var bits = [];
-    if (pin > 0) bits.push(fmt(pin) + " " + t("pendingIn"));
-    if (pout > 0) bits.push(fmt(pout) + " " + t("pendingOut"));
-    tagEl.textContent = bits.join(" · ");
-    tagEl.classList.add("ready");
     applyBalance();
     try { await loadActivity(); } catch (e) { /* Balance stays current; activity retries on the next refresh. */ }
   }
