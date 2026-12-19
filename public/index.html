@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YeBente Wavelength: self-custodial Bitcoin wallet</title>
-<meta name="description" content="YeBente Wavelength wallet, stage v0.2 on Signet. Self-custodial: your keys stay on your device and no funds are held here. Private pilot for Ethiopia and Kenya.">
+<title>Yebente Wavelength: self-custodial Bitcoin wallet</title>
+<meta name="description" content="Yebente Wavelength wallet, stage v0.2 on Signet. Self-custodial: your keys stay on your device and no funds are held here. Private pilot for Ethiopia and Kenya.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   @font-face { font-family: "Banana Yeti"; src: url("/banana-yeti.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
-  /* YeBente wallet UI. Minimal flat structure after Phoenix/Muun/Breez:
+  /* Yebente wallet UI. Minimal flat structure after Phoenix/Muun/Breez:
      one balance focal point, two actions, hairline-separated sections.
      No nested cards. One accent (brand purple) on plum-black. */
   * { box-sizing: border-box; }
@@ -175,7 +175,7 @@
 <div class="shell">
   <header class="site-header">
     <div class="brand">
-      <img class="brand-logo" src="/logo.png" alt="YeBente logo">
+      <img class="brand-logo" src="/logo.png" alt="Yebente logo">
       <span class="wordmark">yebente<span class="btc">₿</span></span>
     </div>
     <span class="pill">Private pilot</span>
@@ -322,7 +322,7 @@
         <dl class="confirm-rows">
           <div><dt>Amount</dt><dd id="cfAmount">—</dd></div>
           <div><dt id="cfFeeLabel">Network fee</dt><dd id="cfFee">—</dd></div>
-          <div><dt>YeBente service fee</dt><dd id="cfService">—</dd></div>
+          <div><dt>Yebente service fee</dt><dd id="cfService">—</dd></div>
           <div><dt>Total</dt><dd id="cfTotal">—</dd></div>
         </dl>
         <p class="mini-status" id="cfRail" hidden></p>
@@ -365,7 +365,7 @@
       <h2 id="questionsHeading">Questions</h2>
       <details>
         <summary>What does sending cost?</summary>
-        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The YeBente service fee is 0.25% and is collected on every send, in batches as the balance grows. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
+        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Yebente service fee is 0.25% and is collected on every send, in batches as the balance grows. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
       </details>
       <details>
         <summary>Who holds my keys?</summary>
@@ -391,7 +391,7 @@
       <div class="fees">
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
-        <div class="row"><span class="k">YeBente service fee</span><span class="v plain" id="feesServiceVal">0.25% on every send</span></div>
+        <div class="row"><span class="k">Yebente service fee</span><span class="v plain" id="feesServiceVal">0.25% on every send</span></div>
         <div class="row"><span class="k">Service balance</span><span class="v plain" id="feesAccrued">0 sats</span></div>
         <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
       </div>

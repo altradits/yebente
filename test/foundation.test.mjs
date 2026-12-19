@@ -76,10 +76,10 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-details/, "activity rows carry expandable transaction details");
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /"Fee "/, "activity subline shows the fee");
-  // Batch guards: real YeBente logo, send fee preview + confirmation,
+  // Batch guards: real Yebente logo, send fee preview + confirmation,
   // balance unit toggle, activity filter/refresh/export tools.
-  assert.match(html, /src="\/logo\.png"/, "header carries the real YeBente logo");
-  assert.match(html, /rel="icon"[^>]*favicon\.png/, "page ships the YeBente favicon");
+  assert.match(html, /src="\/logo\.png"/, "header carries the real Yebente logo");
+  assert.match(html, /rel="icon"[^>]*favicon\.png/, "page ships the Yebente favicon");
   assert.match(html, /id="sendConfirm"/, "send confirmation step ships");
   assert.match(html, /id="sendConfirmBtn"/, "send confirmation button ships");
   assert.match(html, /Switch between sats and bitcoin/, "balance offers a sats/BTC unit toggle");
@@ -169,7 +169,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /prefers-reduced-motion/, "reduced motion is respected");
   assert.match(html, /id="questionsHeading"/, "questions section ships");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
-  // YeBente brand font: the wordmark stack names Banana Yeti, so the
+  // Yebente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.
   assert.match(html, /@font-face/, "brand font is declared");
   assert.match(html, /font-family:\s*"Banana Yeti"/, "brand font family is Banana Yeti");

@@ -1,4 +1,4 @@
-// YeBente Wavelength server: static landing, plus an opt-in localhost bridge
+// Yebente Wavelength server: static landing, plus an opt-in localhost bridge
 // to the operator's own local Wavelength wallets (stage v0.2 inside-the-wallet
 // proof). The bridge is OFF unless YEBENTE_BRIDGE=1. It holds no keys and no
 // funds: it passes requests to the local wavecli binary, which talks to the
@@ -244,4 +244,4 @@ const server = http.createServer(async (req, res) => {
   if (!serveStatic(req, res, url.pathname)) json(res, 404, { error: "Not found" });
 });
 
-server.listen(PORT, process.env.HOST || "127.0.0.1", () => console.log("YeBente Wavelength on %s:%s (bridge %s)", process.env.HOST || "127.0.0.1", PORT, BRIDGE_ON ? "on, localhost only" : "off"));
+server.listen(PORT, process.env.HOST || "127.0.0.1", () => console.log("Yebente Wavelength on %s:%s (bridge %s)", process.env.HOST || "127.0.0.1", PORT, BRIDGE_ON ? "on, localhost only" : "off"));
