@@ -206,10 +206,7 @@
       </div>
     </section>
 
-    <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" hidden>
-      <button type="button" data-wallet="wallet1" class="active" aria-pressed="true">Wallet 1</button>
-      <button type="button" data-wallet="wallet2" aria-pressed="false">Wallet 2</button>
-    </div>
+    <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" hidden></div>
     <div class="unlock-row" id="unlockRow" hidden>
       <button type="button" class="mini-btn ghost" id="unlockBtn">Unlock wallet</button>
       <p class="mini-status" id="unlockStatus" aria-live="polite" hidden></p>
@@ -420,6 +417,12 @@
     eye.setAttribute("aria-label", "Show digits");
     eye.setAttribute("aria-expanded", "false");
     eye.title = "Show digits";
+  }
+  // Device-local switcher labels: walletN reads as Wallet N, any other
+  // configured id labels itself. Labels never leave this device.
+  function walletLabel(id) {
+    var m = /^wallet(\d+)$/.exec(String(id || ""));
+    return m ? "Wallet " + m[1] : String(id || "");
   }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function fmtBtc(sats) {
@@ -835,7 +838,7 @@
     S.confirmed = Number(bal.confirmed_sat || 0);
     var pin = Number(bal.pending_in_sat || 0);
     var pout = Number(bal.pending_out_sat || 0);
-    var bits = ["Signet · Wallet " + S.wallet.slice(-1)];
+    var bits = ["Signet · " + walletLabel(S.wallet)];
     if (pin > 0) bits.push(fmt(pin) + " pending in");
     if (pout > 0) bits.push(fmt(pout) + " pending out");
     tagEl.textContent = bits.join(" · ");
@@ -957,6 +960,20 @@
     var rb = document.getElementById("recvBtn");
     var sb = document.getElementById("sendBtn");
     document.getElementById("walletSwitcher").hidden = false;
+    // The switcher is built from the bridge status list, so every wallet
+    // the operator configured gets a button. No bridge, no switcher.
+    var switcher = document.getElementById("walletSwitcher");
+    switcher.innerHTML = "";
+    (st.wallets || []).forEach(function (w) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-wallet", w.id);
+      b.textContent = walletLabel(w.id);
+      var on = w.id === S.wallet;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      switcher.appendChild(b);
+    });
     // Receive/Send enablement follows wallet state via refreshWallet().
 
     document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
@@ -979,10 +996,13 @@
       });
     });
     try {
-      if (localStorage.getItem("yebente-wallet") === "wallet2") {
-        document.querySelector('[data-wallet="wallet2"]').click();
+      var rememberedWallet = localStorage.getItem("yebente-wallet");
+      if (rememberedWallet && rememberedWallet !== S.wallet) {
+        document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
+          if (b.getAttribute("data-wallet") === rememberedWallet) b.click();
+        });
       }
-    } catch (e) { /* Storage unavailable: wallet 1 stays the default. */ }
+    } catch (e) { /* Storage unavailable: the first wallet stays the default. */ }
     rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) { sendPanel.hidden = true; stopScan(); document.getElementById("recvAmt").focus(); } });
     sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) { recvPanel.hidden = true; document.getElementById("sendInv").focus(); } else stopScan(); });
 

@@ -41,38 +41,84 @@ function serveStatic(req, res, pathname) {
 // --- Localhost bridge (opt-in) -------------------------------------------------
 // Two local wallets by default: wallet 1 is the wavecli default wallet,
 // wallet 2 is a second daemon data dir. Every value is env-overridable.
+//
+// Additional wallets: set BRIDGE_WALLETS to a comma-separated list of extra
+// wallet ids, for example BRIDGE_WALLETS=wallet3,archive. Each extra id must
+// match [a-z0-9_-]+ and must not repeat wallet1, wallet2, or another extra
+// id. The server exits at startup on a bad list, so a typo cannot silently
+// drop a wallet. For an extra id (uppercased, "-" becomes "_"), set:
+//   BRIDGE_<ID>_DATADIR         optional --datadir for its wavecli calls
+//   BRIDGE_<ID>_RPC             optional --rpcserver for its wavecli calls
+//   BRIDGE_<ID>_PASSWORD_FILE   server-side password file for page sign-in
+// Example: BRIDGE_WALLETS=wallet3 BRIDGE_WALLET3_DATADIR=/tmp/.waved3
+// BRIDGE_WALLET3_RPC=127.0.0.1:10069
+// BRIDGE_WALLET3_PASSWORD_FILE=/path/to/wallet3.pass
+// An extra wallet with no datadir or RPC set uses the wavecli defaults, the
+// same way wallet1 does. The legacy names stay exactly as before for the
+// default wallets: BRIDGE_W1_DATADIR, BRIDGE_W1_RPC,
+// BRIDGE_W1_PASSWORD_FILE and the BRIDGE_W2_* forms.
 const BRIDGE_ON = process.env.YEBENTE_BRIDGE === "1";
 const WAVE_CLI = process.env.WAVE_CLI || "wavecli";
 const TOKEN = crypto.randomBytes(24).toString("hex");
-const WALLETS = {
-  wallet1: [
+const WALLET_ID_RE = /^[a-z0-9_-]+$/;
+function envSuffix(id) { return id.toUpperCase().replace(/-/g, "_"); }
+function extraWalletIds() {
+  const ids = [];
+  for (const part of (process.env.BRIDGE_WALLETS || "").split(",")) {
+    const id = part.trim();
+    if (!id) continue;
+    if (!WALLET_ID_RE.test(id)) throw new Error(`Invalid wallet id "${id}" in BRIDGE_WALLETS: use lowercase letters, digits, _ or -`);
+    if (id === "wallet1" || id === "wallet2" || ids.includes(id)) throw new Error(`Duplicate wallet id "${id}" in BRIDGE_WALLETS: wallet1 and wallet2 always exist`);
+    ids.push(id);
+  }
+  return ids;
+}
+function buildWallets() {
+  const wallets = new Map();
+  wallets.set("wallet1", [
     "--network=signet",
     ...(process.env.BRIDGE_W1_DATADIR ? [`--datadir=${process.env.BRIDGE_W1_DATADIR}`] : []),
     ...(process.env.BRIDGE_W1_RPC ? [`--rpcserver=${process.env.BRIDGE_W1_RPC}`] : []),
-  ],
-  wallet2: [
+  ]);
+  wallets.set("wallet2", [
     "--network=signet",
     `--datadir=${process.env.BRIDGE_W2_DATADIR || path.join(fs.realpathSync("/tmp"), ".waved2")}`,
     `--rpcserver=${process.env.BRIDGE_W2_RPC || "127.0.0.1:10039"}`,
-  ],
-};
-const bridgePasswords = {};
+  ]);
+  for (const id of extraWalletIds()) {
+    const suffix = envSuffix(id);
+    const datadir = process.env[`BRIDGE_${suffix}_DATADIR`];
+    const rpc = process.env[`BRIDGE_${suffix}_RPC`];
+    wallets.set(id, [
+      "--network=signet",
+      ...(datadir ? [`--datadir=${datadir}`] : []),
+      ...(rpc ? [`--rpcserver=${rpc}`] : []),
+    ]);
+  }
+  return wallets;
+}
+const WALLETS = buildWallets();
+const bridgePasswords = new Map();
 function password(walletId) {
   // Cache only a found password: a missing file at startup must not block
   // sign-in forever when the operator creates the file later.
-  if (bridgePasswords[walletId]) return bridgePasswords[walletId];
-  // Per-wallet files first (BRIDGE_W1_PASSWORD_FILE, BRIDGE_W2_PASSWORD_FILE),
-  // then the shared BRIDGE_PASSWORD_FILE fallback.
-  const perWallet = walletId === "wallet1" ? process.env.BRIDGE_W1_PASSWORD_FILE : process.env.BRIDGE_W2_PASSWORD_FILE;
+  if (bridgePasswords.has(walletId)) return bridgePasswords.get(walletId);
+  // Per-wallet files first (BRIDGE_W1_PASSWORD_FILE for wallet1,
+  // BRIDGE_W2_PASSWORD_FILE for wallet2, BRIDGE_<ID>_PASSWORD_FILE for an
+  // extra wallet), then the shared BRIDGE_PASSWORD_FILE fallback.
+  let perWallet = "";
+  if (walletId === "wallet1") perWallet = process.env.BRIDGE_W1_PASSWORD_FILE || "";
+  else if (walletId === "wallet2") perWallet = process.env.BRIDGE_W2_PASSWORD_FILE || "";
+  else perWallet = process.env[`BRIDGE_${envSuffix(walletId)}_PASSWORD_FILE`] || "";
   const file = perWallet || process.env.BRIDGE_PASSWORD_FILE || "";
   let pw = "";
   try { pw = file ? fs.readFileSync(file, "utf8").trim() : ""; } catch { pw = ""; }
-  if (pw) bridgePasswords[walletId] = pw;
+  if (pw) bridgePasswords.set(walletId, pw);
   return pw;
 }
 function runWave(walletId, args, timeoutMs = 60000, extraEnv = {}) {
   return new Promise((resolve) => {
-    execFile(WAVE_CLI, [...WALLETS[walletId], ...args], {
+    execFile(WAVE_CLI, [...(WALLETS.get(walletId) || []), ...args], {
       timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024,
       env: { ...process.env, ...extraEnv },
     }, (err, stdout, stderr) => {
@@ -220,7 +266,7 @@ async function handleBridge(req, res, pathname) {
 
   if (pathname === "/bridge/status" && req.method === "GET") {
     const wallets = [];
-    for (const id of Object.keys(WALLETS)) {
+    for (const id of WALLETS.keys()) {
       const info = await getInfo(id);
       wallets.push({
         id,
@@ -274,9 +320,10 @@ async function handleBridge(req, res, pathname) {
     return json(res, 200, { invoice: pr, amountSat: amt });
   }
 
-  const m = pathname.match(/^\/bridge\/(wallet1|wallet2)\/(balance|recv|send|activity|unlock)$/);
+  const m = pathname.match(/^\/bridge\/([a-z0-9_-]+)\/(balance|recv|send|activity|unlock)$/);
   if (!m || req.method !== "POST") return json(res, 404, { error: "Not found" });
   const [, walletId, action] = m;
+  if (!WALLETS.has(walletId)) return json(res, 404, { error: "Not found" });
   const body = await readBody(req);
   if (body === null) return json(res, 400, { error: "Bad JSON" });
 

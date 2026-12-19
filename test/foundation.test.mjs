@@ -82,6 +82,8 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.doesNotMatch(html, /Demo balance/, "no mock balance label");
   assert.match(html, /No local wallet connected/, "preview states no wallet is connected");
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
+  assert.match(html, /function walletLabel/, "switcher labels derive from wallet ids, not a fixed pair");
+  assert.doesNotMatch(html, /data-wallet="wallet2"/, "switcher buttons are built from the bridge status list");
   assert.match(html, /recvQrBox/, "invoice QR container ships");
   assert.match(html, /BarcodeDetector/, "camera scan ships with paste fallback");
   assert.match(html, /requestVideoFrameCallback/, "scan runs per video frame");
@@ -464,5 +466,133 @@ console.log("{}");
     srv.kill("SIGTERM");
     mock.close();
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("bridge serves a third configured wallet and refuses unknown ids", async () => {
+  // Same fake-wavecli style as the two-wallet bridge test, plus one extra
+  // wallet configured by env. The fake answers a distinct balance when the
+  // wallet3 data dir reaches wavecli, so the assertion proves the third
+  // wallet's own args were used, not just that some balance came back.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ye-bridge-multi-test-"));
+  const fake = path.join(dir, "wavecli-fake.mjs");
+  fs.writeFileSync(fake, `#!/usr/bin/env node
+const a = process.argv.slice(2).join(" ");
+if (a.includes("getinfo")) console.log(JSON.stringify({ wallet_state: "WALLET_STATE_READY", network: "signet", block_height: 335711 }));
+else if (a.includes("balance") && a.includes("w3dir")) console.log(JSON.stringify({ confirmed_sat: "30303", pending_in_sat: "0", pending_out_sat: "0" }));
+else if (a.includes("balance")) console.log(JSON.stringify({ confirmed_sat: "56745", pending_in_sat: "0", pending_out_sat: "0" }));
+else console.log("{}");
+`);
+  fs.chmodSync(fake, 0o755);
+  const pw3File = path.join(dir, "w3.pass");
+  fs.writeFileSync(pw3File, "test-dummy-password\n"); // dummy value, proves the file path only
+
+  const BP = 18935;
+  const srv = spawn("node", ["server.mjs"], {
+    cwd: root,
+    env: {
+      ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake,
+      BRIDGE_WALLETS: "wallet3",
+      BRIDGE_WALLET3_DATADIR: path.join(dir, "w3dir"),
+      BRIDGE_WALLET3_RPC: "127.0.0.1:10069",
+      BRIDGE_WALLET3_PASSWORD_FILE: pw3File,
+      BRIDGE_W1_DATADIR: "", BRIDGE_W1_RPC: "", BRIDGE_W1_PASSWORD_FILE: "",
+      BRIDGE_W2_DATADIR: path.join(dir, "w2dir"), BRIDGE_W2_RPC: "", BRIDGE_W2_PASSWORD_FILE: "",
+      BRIDGE_PASSWORD_FILE: "",
+    },
+    stdio: "ignore",
+  });
+  const base = `http://127.0.0.1:${BP}`;
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`${base}/healthz`); if (r.ok) break; } catch { /* booting */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const { token } = await (await fetch(`${base}/bridge/session`)).json();
+    assert.ok(token, "session issues the per-start token");
+    const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
+
+    const status = await (await fetch(`${base}/bridge/status`, { headers: H })).json();
+    assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1", "wallet2", "wallet3"], "status lists every configured wallet");
+    assert.ok(status.wallets.every((w) => w.ready), "every configured wallet reports ready");
+
+    const bal3 = await (await fetch(`${base}/bridge/wallet3/balance`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(bal3.confirmed_sat, "30303", "third wallet balance comes through its own data dir");
+    const bal1 = await (await fetch(`${base}/bridge/wallet1/balance`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(bal1.confirmed_sat, "56745", "default wallets keep working beside the extra one");
+
+    for (const badId of ["wallet9", "constructor", "WALLET3"]) {
+      const r = await fetch(`${base}/bridge/${badId}/balance`, { method: "POST", headers: H, body: "{}" });
+      assert.equal(r.status, 404, `unknown wallet id ${badId} is refused`);
+    }
+    const getBal = await fetch(`${base}/bridge/wallet3/balance`, { headers: H });
+    assert.equal(getBal.status, 404, "wallet actions stay POST-only for extra wallets too");
+
+    const unlocked3 = await (await fetch(`${base}/bridge/wallet3/unlock`, { method: "POST", headers: H, body: "{}" })).json();
+    assert.equal(unlocked3.ok, true, "extra wallet signs in from its BRIDGE_<ID>_PASSWORD_FILE");
+    const noFile2 = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
+    assert.equal(noFile2.status, 400, "wallet 2 does not borrow the extra wallet password file");
+  } finally {
+    srv.kill("SIGTERM");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("bridge defaults stay at two wallets when BRIDGE_WALLETS is unset", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ye-bridge-defaults-test-"));
+  const fake = path.join(dir, "wavecli-fake.mjs");
+  fs.writeFileSync(fake, `#!/usr/bin/env node
+const a = process.argv.slice(2).join(" ");
+if (a.includes("getinfo")) console.log(JSON.stringify({ wallet_state: "WALLET_STATE_READY", network: "signet", block_height: 335711 }));
+else if (a.includes("balance")) console.log(JSON.stringify({ confirmed_sat: "56745", pending_in_sat: "0", pending_out_sat: "0" }));
+else console.log("{}");
+`);
+  fs.chmodSync(fake, 0o755);
+  const BP = 18936;
+  const srv = spawn("node", ["server.mjs"], {
+    cwd: root,
+    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_WALLETS: "" },
+    stdio: "ignore",
+  });
+  const base = `http://127.0.0.1:${BP}`;
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`${base}/healthz`); if (r.ok) break; } catch { /* booting */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const { token } = await (await fetch(`${base}/bridge/session`)).json();
+    const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
+    const status = await (await fetch(`${base}/bridge/status`, { headers: H })).json();
+    assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1", "wallet2"], "no new env means exactly the two default wallets");
+    const bal3 = await fetch(`${base}/bridge/wallet3/balance`, { method: "POST", headers: H, body: "{}" });
+    assert.equal(bal3.status, 404, "an unconfigured third wallet is refused by default");
+  } finally {
+    srv.kill("SIGTERM");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("bridge refuses a bad BRIDGE_WALLETS list at startup", async () => {
+  const cases = [
+    { list: "wallet1", port: 18937, pattern: /Duplicate wallet id "wallet1"/ },
+    { list: "wallet3,wallet3", port: 18938, pattern: /Duplicate wallet id "wallet3"/ },
+    { list: "Bad Id!", port: 18939, pattern: /Invalid wallet id "Bad Id!"/ },
+  ];
+  for (const c of cases) {
+    const srv = spawn("node", ["server.mjs"], {
+      cwd: root,
+      env: { ...process.env, PORT: String(c.port), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", BRIDGE_WALLETS: c.list },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    srv.stdout.on("data", (d) => { output += d; });
+    srv.stderr.on("data", (d) => { output += d; });
+    const exit = await Promise.race([
+      new Promise((resolve) => srv.once("exit", (code) => resolve(code))),
+      new Promise((resolve) => setTimeout(() => { srv.kill("SIGKILL"); resolve("timeout"); }, 5000)),
+    ]);
+    assert.notEqual(exit, "timeout", `server exits instead of serving a bad list: ${c.list}`);
+    assert.notEqual(exit, 0, `bad BRIDGE_WALLETS list fails startup: ${c.list}`);
+    assert.match(output, c.pattern, `startup error names the problem: ${c.list}`);
   }
 });
