@@ -533,3 +533,25 @@ PENDING, none paid. Post-earning features opened as issues:
 #41 localization, #42 browser SDK wallet, #43 multi-wallet
 bridge, #44 Lightning address and LNURL probe, #45
 accumulated service-fee collection, #46 support operations.
+
+Earn loop checks (2026-12-19, local EAT): every send accrues its
+service fee on the device (a 100 sat send accrued the 1 sat
+minimum; the balance reached 1,001 sats after the 1,000 sat send
+below, then 1,002). Bulk collection at 1,000 sats accrued was
+quoted live (1,002 sats with about 514 sats mining in the retry
+preview) but refused twice at execution: live VTXOs cover 1,000
+of 3,001 sat, then of 3,002 sat. The accrued balance was kept
+both times. A 45 minute poll found spendable cover stuck at
+1,000 sats on both wallets and wallet 2's 50,000 sat boarding
+(deposit-tb1ptzfh7s4052en72karzxkzh4w8md72f7558wmdaa4y8089yn6l0msnjscgg)
+still PENDING, so the collection proof waits on the Signet
+operator sealing boardings. A wallet 1 retry poll found the
+same 1,000 sat cover, timed out, and sent nothing. Quote
+display and the honest failure path are proven; no collection
+has succeeded yet.
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 10:55:18 | Wallet 1 | earn-invoice-preview | `ad1d2a7d61663272123283462e87681034accceef6934b3afd86811554ec3dc0` |
+| 10:57:08 | Wallet 2 | earn-main-send exit, 1,000 sat, fee 259, COMPLETE | `d88d24488b0032ceacf976644999871fbd08a9f4f2034f295c59a63aac53a52f` |
+| 11:46:44 | Wallet 2 | earn-retry-main-send exit, 100 sat, PENDING | `69007feccd9edb051fb9dc7997a4bc81a6847dd81b601b3cb1cdd3adba4166c4` |
