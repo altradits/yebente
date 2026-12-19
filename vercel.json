@@ -15,13 +15,13 @@
     {
       "source": "/",
       "headers": [
-        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'sha256-rLvINb4XVexMUHQ+GtS7pzUFnc8ypZk9xpsEaB6Iqxk='; style-src 'self' 'sha256-3eFkDn8Xwo2sjQ0ZSkf6lshm+pRJcICXSp7VNPezK74=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'" }
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'sha256-876Clnv3lHsAfO6qfY6PEbhzF7u9SH2Mlk91R1u2v4U='; style-src 'self' 'sha256-3eFkDn8Xwo2sjQ0ZSkf6lshm+pRJcICXSp7VNPezK74=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'" }
       ]
     },
     {
       "source": "/index.html",
       "headers": [
-        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'sha256-rLvINb4XVexMUHQ+GtS7pzUFnc8ypZk9xpsEaB6Iqxk='; style-src 'self' 'sha256-3eFkDn8Xwo2sjQ0ZSkf6lshm+pRJcICXSp7VNPezK74=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'" }
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'sha256-876Clnv3lHsAfO6qfY6PEbhzF7u9SH2Mlk91R1u2v4U='; style-src 'self' 'sha256-3eFkDn8Xwo2sjQ0ZSkf6lshm+pRJcICXSp7VNPezK74=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'" }
       ]
     }
   ]
