@@ -838,3 +838,32 @@ from its balance. Remaining today: the Cinexa 50,000
 browser claim to the wallet3 address and further
 10,000 sat browser claims, both Stanley's browser actions.
 RGBMap repeats tomorrow per address.
+
+Seals and the wallet2 forward (2026-12-19 evening): both
+sweep transactions confirmed on Signet. Wallet3's pending
+deposits then sealed in full: confirmed 293,922 sats,
+pending 0 (294,510 held or incoming less 588 sats of
+boarding fees). Wallet2's deposits partially sealed:
+confirmed 119,755 sats with one 50,000 sat deposit still
+pending. The confirmed amount was forwarded wallet2 to
+wallet3 in Ark at 0 sats fee, COMPLETE. Wallet3 then read
+confirmed 413,677 sats, pending 0, untouched: above the
+300,000 sat target before the bridge wallet forwards land.
+
+A Bitcoin Core signet wallet (`cinexa-bridge`, dedicated
+datadir, SegWit addresses) was created as a bridge because
+the Cinexa faucet validator rejects taproot boarding
+addresses while accepting SegWit. RGBMap paid 50,000 sats
+to each of two bridge addresses (the fifth network payout
+of the day, reaching its per-network daily limit of five),
+and Stanley claimed Cinexa 50,000 sats to each bridge
+address in his browser. Those four UTXOs forward to
+wallet3's boarding address once the Core node finishes
+syncing and each UTXO holds a confirmation.
+
+Wallet2 deletion gate updated: confirmed 0 after the
+forward, pending in 50,000 sats (one unsealed deposit),
+pending out 71,886 sats (the old pending exits). Forward
+the sealed remainder, wait for the exits to settle, verify
+all three balances at zero, then delete wallet2 the same
+way wallet1 was deleted.
