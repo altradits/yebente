@@ -331,14 +331,14 @@ YEBENTE_BRIDGE=1 WAVE_CLI=$BIN/wavecli PORT=8765 BRIDGE_W1_DATADIR=$HOME/.yebent
 
 Open http://localhost:8765.
 Journey through the screens: on Wallet 1, Receive, enter amount
-and memo, Create invoice. The invoice shows as text and as a QR
+and memo, Create. The invoice shows as text and as a QR
 code rendered by the bridge. Switch to Wallet 2, Send, scan the QR
-with the Scan invoice QR button (Chrome or Edge camera, per-frame
+with the Scan button (Chrome or Edge camera, per-frame
 detection at your camera's best resolution with tap-to-refocus,
 torch and zoom controls where the device offers them, and an
 enhanced-image fallback pass for dim or blurry frames; paste the
-invoice text anywhere else), then Pay invoice. Ticking On-chain
-address instead turns Send into a cooperative exit to a
+invoice text anywhere else), then Review, then Confirm. Ticking On-chain
+turns Send into a cooperative exit to a
 base-chain address with an amount field (used at 10,000 sats in
 the v0.3 proof). The result line
 shows amount, fee, settlement, and status. Balances and Activity
@@ -384,7 +384,7 @@ operator does not cooperate.
 
 ### Cooperative exit (page or CLI)
 
-On the page: Send, tick On-chain address instead of invoice,
+On the page: Send, tick On-chain,
 enter a base-chain address and amount, Send on-chain. The whole
 selected VTXO queues for the next cooperative-leave round
 (`pending_out` shows the full VTXO amount, not only the exit

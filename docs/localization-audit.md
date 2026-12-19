@@ -32,7 +32,7 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | privatePilot | data-i18n | Private pilot | Jaribio la faragha | የግል ሙከራ | Covered before this slice |
 | wallet1 | wallet label builder | Wallet 1 | Wallet 1 | ዌሌት 1 | Covered before this slice |
 | wallet2 | wallet label builder | Wallet 2 | Wallet 2 | ዌሌት 2 | Covered before this slice |
-| unlockWallet | data-i18n | Unlock wallet | Fungua wallet | ዌሌቱን ክፈት | Covered before this slice |
+| unlockWallet | data-i18n | Unlock | Fungua | ክፈት | Covered before this slice |
 | connectTitle | data-i18n | Connect your wallet | Unganisha wallet yako | ዌሌትዎን ያገናኙ | Covered before this slice |
 | connectText | data-i18n | Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here. | Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa. | ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም። | Covered before this slice |
 | connectStep1 | data-i18n | Start the bridge in the project folder. | Anzisha bridge kwenye folda ya mradi. | ድልድዩን በፕሮጀክቱ ማህደር ውስጥ ጀምር። | Covered before this slice |
@@ -43,11 +43,11 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | memo | data-i18n, t() | Memo | Maelezo | ማስታወሻ | Covered before this slice |
 | optional | data-i18n | (optional) | (hiari) | (አማራጭ) | Covered before this slice |
 | recvNote | data-i18n | Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance. | Ankara ya Lightning inafaa kwa mtumaji mwenye wallet ya Wavelength au Lightning. Inaelekea moja kwa moja kwenye salio lako. Anwani ya on-chain inafaa kwa mtumaji mwenye wallet ya kawaida ya bitcoin. Inafika on-chain kwanza, kisha inaingia kwenye salio lako. | የ Lightning ደረሰኝ ለ Wavelength ወይም Lightning ዌሌት ላኪ ይስማማል። በቀጥታ ወደ ሂሳብ ቀሪዎ ይገባል። የኦን-ቼይን አድራሻ ለመደበኛ የቢትኮይን ዌሌት ላኪ ይስማማል። በመጀመሪያ በኦን-ቼይን ላይ ይገባል፤ ከዚያ ወደ ሂሳብ ቀሪዎ ይታተማል። | Covered before this slice |
-| createInvoice | data-i18n, t() | Create invoice | Tengeneza ankara | ደረሰኝ ያዘጋጁ | Covered before this slice |
+| createInvoice | data-i18n, t() | Create | Tengeneza | ፍጠር | Covered before this slice |
 | onchainAddress | data-i18n, t() | On-chain address | Anwani ya on-chain | የኦን-ቼይን አድራሻ | Covered before this slice |
 | copy | data-i18n, t() | Copy | Nakili | ቅዳ | Covered before this slice |
 | recvBoardNote | data-i18n | On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee. | Upokeaji wa on-chain huingia kupitia raundi. Ada ya opereta hupunguzwa raundi inapotimia, na Shughuli huonyesha ada kamili. | በኦን-ቼይን የሚቀበለው በዙር አማካኝነት ይመጣል። ዙሩ ሲጠናቀቅ የኦፕሬተር ክፍያ ይቀንሳል፤ ትክክለኛው ክፍያ በእንቅስቃሴ ክፍል ይታያል። | Covered before this slice |
-| scanInvoiceQr | data-i18n, t() | Scan invoice QR | Changa QR ya ankara | የደረሰኝ QRን ቃኝ | Covered before this slice |
+| scanInvoiceQr | data-i18n, t() | Scan | Changanua | ቃኝ | Covered before this slice |
 | stopScanning | t() | Stop scanning | Simamisha kuchanga | ቃኙን አቁም | Covered before this slice |
 | qrPhoto | data-i18n | QR photo | Picha ya QR | የ QR ፎቶ | Covered before this slice |
 | paste | data-i18n | Paste | Bandika | ለጥፍ | Covered before this slice |
@@ -66,7 +66,7 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | miningFee | t() | Mining fee | Ada ya uchimbaji | የማዕድን ክፍያ | Covered before this slice |
 | serviceFeeYe | data-i18n | Ye₿ente service fee | Ada ya huduma ya Ye₿ente | የ Ye₿ente የአገልግሎት ክፍያ | Covered before this slice |
 | total | data-i18n | Total | Jumla | ጠቅላላ | Covered before this slice |
-| confirmAndPay | data-i18n, t() | Confirm and pay | Thibitisha na ulipe | አረጋግጥና ክፈል | Covered before this slice |
+| confirmAndPay | data-i18n, t() | Confirm | Thibitisha | አረጋግጥ | Covered before this slice |
 | confirmAndExit | t() | Confirm and exit on-chain | Thibitisha na ondoka on-chain | አረጋግጥና በኦን-ቼይን ውጣ | Covered before this slice |
 | cancel | data-i18n | Cancel | Ghairi | ሰርዝ | Covered before this slice |
 | filterAll | data-i18n | All | Yote | ሁሉም | Covered before this slice |
