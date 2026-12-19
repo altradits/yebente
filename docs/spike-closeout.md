@@ -129,8 +129,10 @@ not treat architecture and issue comments as a traffic check.
 
 ### 4. Recovery path tried once: unmet
 
-The recovery path is documented. It has not been tried, by the
-guide's own words.
+The recovery path is documented. An unfunded paper-words
+restore has now been tried once on signet. It has not been tried
+with a funded wallet, and that funded gap keeps this objective
+unmet as written.
 
 `docs/recovery.md` gives two help-verified restore paths: from
 a data dir copy, and from the paper words with
@@ -138,8 +140,15 @@ a data dir copy, and from the paper words with
 is a hope, not a backup, and tells the reader to run the paper
 words path once on signet before relying on it. Commit
 `242d078` (PR #56, issue #5) shipped that guide and the page
-seed rule. No register row and no issue comment records a
-restore run.
+seed rule.
+
+The 2026-12-19 trial in `docs/recovery.md` ran restore path B
+end to end on an unfunded scratch wallet: the original data dir
+was deleted, the 24 words alone recovered the wallet in a fresh
+data dir, and `getinfo` showed the same identity pubkey. The
+wallet was never funded, boarding address equality was not
+proven, and restoring a funded wallet and its balance remains
+unproven there. No register row records a funded restore run.
 
 The lock and unlock cycle was proven many times through the
 bridge, including daemon restarts back to a locked state and
@@ -148,9 +157,9 @@ the recovery path in objective 4, which means restoring wallet
 state from a backup or from the words. Do not count unlock
 proofs as a recovery trial.
 
-So objective 4 is unmet as a tried-once test. Its work now sits
-in issue #5 and in the outstanding trial the guide itself
-calls for.
+So objective 4 is unmet as a tried-once test with funds. Its
+work now sits in issue #5 and in the outstanding funded trial
+the guide itself calls for.
 
 ### 5. Results recorded, failures included: met
 
