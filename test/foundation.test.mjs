@@ -153,6 +153,15 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(fs.readFileSync(path.join(root, "scripts/local-signet.sh"), "utf8"), /BRIDGE_W1_RPC/, "startup script wires the bridge to wallet 1");
   assert.match(html, /id="activityMore"/, "activity shows more than the first 20 rows on request");
   assert.match(html, /S\.txShown/, "activity window grows with Show more");
+  // Inclusion loop guards: amount inputs follow the unit, QR
+  // photos decode, first-run card and text size persist,
+  // questions are answered on the page itself.
+  assert.match(html, /function parseAmtInput/, "amount inputs parse in the chosen unit");
+  assert.match(html, /id="scanFile"/, "QR photo import ships");
+  assert.match(html, /yebente-started/, "first-run card dismisses for good");
+  assert.match(html, /yebente-text/, "text size choice is remembered");
+  assert.match(html, /prefers-reduced-motion/, "reduced motion is respected");
+  assert.match(html, /id="questionsHeading"/, "questions section ships");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // YeBente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.

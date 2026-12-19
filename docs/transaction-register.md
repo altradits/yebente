@@ -513,3 +513,23 @@ Activity now pages past 20 rows with a Show more button
 (verified live: 38 rows, reaching the 2026-12-18 deposit with
 its 221 sat boarding fee). Revenue and break-even tracking
 starts in docs/revenue-ledger.md.
+
+Inclusion loop checks (2026-12-19, local EAT): amount inputs
+now follow the sats/BTC unit (a BTC entry of 0.00007 created
+a 7,000 sat invoice), a screenshot of that invoice decoded
+through the new QR photo import into Send with the correct
+readout, the first-run Start here card shows once and stays
+dismissed, the text size toggle (100, 115, 130 percent)
+persists across reload, reduced motion is respected, and a
+Questions section answers cost, keys, shilling conversion,
+testnet status, and help on the page. One unpaid invoice was
+created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 10:24:54 | Wallet 1 | inclusion-qr-check | `1b469fe511990c8a1742a92ffc4b2a3640324d593af47e154410b8ba3251a8a4` |
+
+PENDING, none paid. Post-earning features opened as issues:
+#41 localization, #42 browser SDK wallet, #43 multi-wallet
+bridge, #44 Lightning address and LNURL probe, #45
+accumulated service-fee collection, #46 support operations.
