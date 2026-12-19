@@ -104,9 +104,9 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-details/, "activity rows carry expandable transaction details");
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /t\("feeLabel"\) \+ " " \+ fmtAmt\(fee\)/, "activity subline shows the fee");
-  // Batch guards: real Ye₿ente logo, send fee preview + confirmation,
+  assert.doesNotMatch(html, /class="brand-logo"/, "header shows the wordmark only, no icon before it");
   // balance unit toggle, activity filter/refresh/export tools.
-  assert.match(html, /src="\/logo\.png"/, "header carries the real Ye₿ente logo");
+  assert.doesNotMatch(html, /class="brand-logo"/, "header shows the wordmark only, no icon before it");
   assert.match(html, /rel="icon"[^>]*favicon\.png/, "page ships the Ye₿ente favicon");
   assert.match(html, /id="sendConfirm"/, "send confirmation step ships");
   assert.match(html, /id="sendConfirmBtn"/, "send confirmation button ships");
