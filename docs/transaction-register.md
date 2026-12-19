@@ -334,3 +334,93 @@ Unpaid invoices created during the same checks. No funds moved:
 | 05:44:35 | Wallet 1 | uri-check | `43ffbedeb1e0887ad371eb6ad3cb88a20146edf3b0c48900dce5c20b038dba9e` |
 
 All PENDING, none paid.
+
+Batch 2 checks (2026-12-19, local EAT): Receive gained quick
+amount chips and an invoice expiry line decoded from the invoice
+words, and Send gained an address book stored on the device only.
+No payment ran in this batch. Three unpaid invoices were created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:13:29 | Wallet 1 | expiry-probe | `e7a7996c03bbb12fa7606b65a22319a3aadff19a4dfbeac28cb6436c20598a26` |
+| 06:14:05 | Wallet 2 | (none) | `e90cc03e684746bcc50790de78a416afeb06c5fe5e4c6196a2bf09e70c32407e` |
+| 06:15:38 | Wallet 1 | (none) | `485bd047675fe311dc73148b1e435806a828c5fba0cc4af3953a6dd63681294d` |
+
+All PENDING, none paid. Expiry decode evidence: on the first two
+invoices the payment-hash field bytes equal the daemon payment
+hash, the walk ends exactly where the 104 signature words begin,
+the timestamp word equals the entry creation time, and the
+lifetime field reads 3600 on both. The page shows timestamp plus
+3600. Note the sender-side dry-run quote reports a shorter
+expiry (about 300 seconds from the quote): that is quote
+validity, not the invoice expiry a payer sees.
+
+Batch 3 checks (2026-12-19, local EAT): Send gained a pasted
+invoice readout (amount, memo, expiry decoded in the page),
+quick amounts for on-chain sends, a Paste button, and a
+remembered wallet choice. No payment ran. Two unpaid invoices
+were created for the readout checks:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:18:12 | Wallet 1 | decode-check | `12cd8eb93c73f8f483a2c1d03ed7930ba4947752ebefc4f323e1740ccb0181ec` |
+| 06:18:15 | Wallet 2 | paste-check | `8d7b6e7de9e13dc932d1c1810d775c241da67ae94bc0efa4388c7793cdfefa9c` |
+
+All PENDING, none paid. The readout matched an independent
+decode of the same invoice strings (amount 7,000 and 5,000 sats,
+memos, expiry 07:18).
+
+Batch 4 checks (2026-12-19, local EAT): activity details gained
+copy buttons for the full address, transaction, VTXO, and entry
+references, and Receive gained an amount echo. No payment ran.
+One unpaid invoice was created for the echo check:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:20:27 | Wallet 1 | echo-check | `a1147c568e5520263f56831bd42ceab3b71966eea969bd5edfe23ae823675347` |
+
+PENDING, none paid. Copy buttons returned the full daemon
+values for the entry and transaction references.
+
+Restoration checks (2026-12-19, local EAT): at Stanley's request
+the pre-font feature branch (PR #32: logo, sats/BTC tap toggle,
+send preview and confirmation, activity chips with export, URI
+normalization and balance guard) was merged into the batch 4
+branch and re-verified live. Tap toggle read 1,000 sats and
+0.00001 BTC on wallet 1, 74,779 sats and 0.00074779 BTC on
+wallet 2. One unpaid invoice was created for the preview check:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:22:14 | Wallet 1 | restore-check | `3fb04b608ad44f623bb0593489e619bd463c9e3ddbd1921995edeffc47507340` |
+
+PENDING, quoted only, none paid.
+
+Consolidation checks (2026-12-19, local EAT): the font branch
+(#33), batch 2 (#34), and batch 3 (#35) were merged into this
+branch in turn and re-verified live on the combined page. Font
+loaded from the server (200), unit choice survived reload in
+both units, readout matched an independent decode, preview
+confirmation still quoted, Max filled the confirmed balance,
+address book saved, wallet choice survived reload. Two unpaid
+invoices were created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:29:43 | Wallet 1 | consol-check | `28d343bf7e10459f193b22346566e696fd817e4db59bb87f8dd5e116e3ae5f37` |
+| 06:29:49 | Wallet 1 | consol-decode | `92a164de84fc66cb45247e0438564a81eb804c72d68d76891558b4a77e5f7e7e` |
+
+All PENDING, none paid.
+
+Batch 6 checks (2026-12-19, local EAT): activity gained text
+search over memo, amount, status, and references, Receive
+expiry gained a live countdown, and keyboard focus gained a
+visible outline. One unpaid invoice was created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:33:10 | Wallet 1 | countdown-check | `041c235fce9c0a38b7d0d97b8cfd15c3e146e702a6804c243fd15e48b48bf37a` |
+
+PENDING, none paid. Search narrowed 20 rows to the single
+memo match and to amount matches, with its own empty state.
+Countdown read Expires 19 Dec, 07:33, in 1 h on creation.

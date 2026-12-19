@@ -89,7 +89,47 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.ok(fs.existsSync(path.join(root, "public/logo.png")), "logo file ships");
   assert.ok(fs.existsSync(path.join(root, "public/favicon.png")), "favicon file ships");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
+  // Batch 2 guards: invoice expiry decoded from the invoice, receive
+  // quick amounts, and the on-device address book.
+  assert.match(html, /id="recvExpiry"/, "invoice expiry line ships");
+  assert.match(html, /invoiceExpiryUnix/, "expiry is decoded from the invoice words");
+  assert.match(html, /id="recvQuick"/, "receive quick amounts ship");
+  assert.match(html, /data-amt="10000"/, "quick amount presets ship");
+  assert.match(html, /id="addrSave"/, "address book save ships");
+  assert.match(html, /id="addrBookList"/, "address book list ships");
+  assert.match(html, /localStorage/, "address book persists on this device");
+  assert.match(html, /Saved on this device only/, "address book storage is stated plainly");
+  // Batch 3 guards: pasted-invoice info decoded in the page, send
+  // quick amounts and paste button, remembered wallet choice.
+  assert.match(html, /id="sendInvInfo"/, "pasted invoice info line ships");
+  assert.match(html, /decodeInvoiceInfo/, "pasted invoice is decoded in the page");
+  assert.match(html, /id="sendQuick"/, "send quick amounts ship");
+  assert.match(html, /id="sendPaste"/, "paste button ships");
+  assert.match(html, /yebente-wallet/, "wallet choice is remembered on this device");
+  // Batch 4 guards: full references copyable from activity details,
+  // and the receive amount echo.
+  assert.match(html, /ref-copy/, "activity details carry copy buttons for full references");
+  assert.match(html, /Copy full/, "copy buttons are labelled by what they copy");
+  assert.match(html, /id="recvEcho"/, "receive amount echo ships");
+  assert.match(html, /Created invoice for/, "receive echo states the created amount");
+  // Batch 5 guards: remembered balance unit, send Max button.
+  assert.match(html, /yebente-unit/, "balance unit choice is remembered on this device");
+  assert.match(html, /id="sendMax"/, "send Max button ships");
+  // Batch 6 guards: activity text search, expiry countdown,
+  // visible keyboard focus.
+  assert.match(html, /id="activitySearch"/, "activity search ships");
+  assert.match(html, /txQuery/, "activity search filters entries");
+  assert.match(html, /recvExpiryUnix/, "receive expiry carries a live countdown");
+  assert.match(html, /:focus-visible/, "keyboard focus is visible");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
+  // YeBente brand font: the wordmark stack names Banana Yeti, so the
+  // file itself must ship and be declared, not silently fall back.
+  assert.match(html, /@font-face/, "brand font is declared");
+  assert.match(html, /font-family:\s*"Banana Yeti"/, "brand font family is Banana Yeti");
+  assert.match(html, /banana-yeti\.ttf/, "brand font file is referenced");
+  assert.match(html, /rel="preload"[^>]*banana-yeti\.ttf/, "brand font preloads with the page");
+  assert.ok(fs.existsSync(path.join(root, "public/banana-yeti.ttf")), "brand font file ships");
+  assert.ok(fs.statSync(path.join(root, "public/banana-yeti.ttf")).size > 100000, "brand font file is the real font, not a stub");
 });
 
 test("custodial model, partner APIs, and node off-ramps stay removed", () => {

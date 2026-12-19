@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "Banana Yeti"; src: url("/banana-yeti.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
   /* YeBente wallet UI. Minimal flat structure after Phoenix/Muun/Breez:
      one balance focal point, two actions, hairline-separated sections.
      No nested cards. One accent (brand purple) on plum-black. */
@@ -31,7 +32,7 @@
   .brand { display: flex; align-items: center; gap: 0.55rem; }
   .brand img { width: 30px; height: 30px; }
   .brand .brand-logo { width: 40px; height: 40px; border-radius: 24%; }
-  .wordmark { font-family: "Banana Yeti", "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: 0.01em; }
+  .wordmark { font-family: "Banana Yeti", "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: 0.02em; }
   .wordmark .btc { color: var(--blush); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 800; font-size: 24px; padding: 0 1px; }
   .pill { font-size: 0.72rem; font-weight: 600; color: var(--blush); border: 1px solid rgba(118, 54, 152, 0.5); border-radius: 999px; padding: 0.28rem 0.65rem; white-space: nowrap; }
 
@@ -147,9 +148,22 @@
   .tx-spacer { flex: 1; }
   .tx-tools .tx-tool { min-height: 40px; }
   .rail-symbol { height: .95em; width: auto; vertical-align: -.15em; }
+  .ref-copy { margin-left: .5rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--lilac); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+  .ref-copy:hover { color: var(--ivory); }
+  .quick-row { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .55rem; }
+  .quick-chip { min-height: 40px; padding: 0 .95rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .quick-chip.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, .55); }
+  .addr-entry { display: inline-flex; align-items: center; gap: .15rem; }
+  .addr-del { min-height: 40px; min-width: 40px; padding: 0 .4rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+  .addr-del:hover { color: var(--ivory); }
+  .mini-status { margin-top: .6rem; color: var(--lilac); font-size: .9rem; }
+  .tx-search { margin: 0 0 1rem; }
+  .tx-search input { width: 100%; box-sizing: border-box; min-height: 48px; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font: inherit; font-size: 16px; padding: 0.7rem 0.9rem; }
+  :focus-visible { outline: 2px solid var(--blush); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" href="/banana-yeti.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body>
 <div class="shell">
@@ -213,6 +227,12 @@
       <div class="field">
         <label for="recvAmt">Amount</label>
         <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix">sats</span></div>
+        <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts">
+          <button type="button" class="quick-chip" data-amt="1000">1,000</button>
+          <button type="button" class="quick-chip" data-amt="5000">5,000</button>
+          <button type="button" class="quick-chip" data-amt="10000">10,000</button>
+          <button type="button" class="quick-chip" data-amt="50000">50,000</button>
+        </div>
       </div>
       <div class="field">
         <label for="recvMemo">Memo <span class="opt">(optional)</span></label>
@@ -228,6 +248,8 @@
         <button type="button" class="mini-btn ghost" id="recvCopy">Copy</button>
       </div>
       <div id="recvQrBox" role="img" aria-label="Invoice QR code" hidden></div>
+      <p class="mini-status" id="recvEcho" hidden></p>
+      <p class="mini-status" id="recvExpiry" hidden></p>
       <p class="err" id="recvErr" role="alert" hidden></p>
     </section>
 
@@ -235,6 +257,7 @@
       <h2 class="panel-title" id="sendTitle">Send</h2>
       <div class="row-btns" style="margin-top: 0;">
         <button type="button" class="mini-btn ghost" id="scanBtn">Scan invoice QR</button>
+        <button type="button" class="mini-btn ghost" id="sendPaste">Paste</button>
         <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden>Light</button>
         <label class="zoom-wrap" id="scanZoomWrap" hidden>Zoom <input id="scanZoom" type="range"></label>
       </div>
@@ -245,9 +268,26 @@
         <label for="sendInv" id="sendLabel">Lightning invoice</label>
         <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
       </div>
+      <p class="mini-status" id="sendInvInfo" hidden></p>
       <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt">Amount</label>
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix">sats</span></div>
+        <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts">
+          <button type="button" class="quick-chip" data-amt="1000">1,000</button>
+          <button type="button" class="quick-chip" data-amt="5000">5,000</button>
+          <button type="button" class="quick-chip" data-amt="10000">10,000</button>
+          <button type="button" class="quick-chip" data-amt="50000">50,000</button>
+          <button type="button" class="quick-chip" id="sendMax">Max</button>
+        </div>
+      </div>
+      <div id="addrBookRow" class="field" hidden>
+        <label for="addrName">Saved addresses</label>
+        <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above">
+        <div class="row-btns">
+          <button type="button" class="mini-btn ghost" id="addrSave">Save address above</button>
+        </div>
+        <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses"></div>
+        <p class="mini-status">Saved on this device only.</p>
       </div>
       <div class="row-btns">
         <button type="button" class="mini-btn wide" id="sendPay">Review payment</button>
@@ -279,6 +319,9 @@
         <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh">Refresh</button>
         <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter">Export CSV</button>
       </div>
+      <div class="tx-search">
+        <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity">
+      </div>
       <p class="err" id="activityErr" role="alert" hidden></p>
       <div class="empty" id="activityEmpty">
         <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>
@@ -309,7 +352,8 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txEntries: [] };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [] };
+  try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function fmtBtc(sats) {
     var x = Number(sats) / 100000000;
@@ -327,6 +371,7 @@
   }
   balanceEl.addEventListener("click", function () {
     S.unit = S.unit === "sats" ? "btc" : "sats";
+    try { localStorage.setItem("yebente-unit", S.unit); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
     applyBalance();
   });
   eye.addEventListener("click", function () {
@@ -390,6 +435,10 @@
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
   function txMatches(e) {
+    if (S.txQuery) {
+      var hay = [e.kind || e.type || "", e.status || "", e.note || "", e.id || "", e.counterparty || "", e.amount_sat !== undefined ? e.amount_sat : "", e.progress && e.progress.txid ? e.progress.txid : ""].join(" ").toLowerCase();
+      if (hay.indexOf(S.txQuery) === -1) return false;
+    }
     var k = String(e.kind || e.type || "").toUpperCase();
     if (S.txFilter === "in") return k.indexOf("RECV") !== -1 || k.indexOf("DEPOSIT") !== -1;
     if (S.txFilter === "out") return k.indexOf("SEND") !== -1;
@@ -407,8 +456,8 @@
       empty.hidden = false; ul.hidden = true; return;
     }
     if (!list.length) {
-      document.getElementById("activityEmptyTitle").textContent = "Nothing here";
-      document.getElementById("activityEmptyText").textContent = "No transactions match this filter yet.";
+      document.getElementById("activityEmptyTitle").textContent = S.txQuery ? "No matches" : "Nothing here";
+      document.getElementById("activityEmptyText").textContent = S.txQuery ? "Nothing matches this search yet." : "No transactions match this filter yet.";
       empty.hidden = false; ul.hidden = true; return;
     }
     empty.hidden = true; ul.hidden = false;
@@ -456,10 +505,35 @@
       det.className = "tx-details";
       det.hidden = true;
       var dl = document.createElement("dl");
-      var addRow = function (k, v) {
+      var addRow = function (k, v, full) {
         if (v === "" || v === undefined || v === null) return;
         var dt = document.createElement("dt"); dt.textContent = k;
         var dd = document.createElement("dd"); dd.textContent = v;
+        if (full) {
+          var cp = document.createElement("button");
+          cp.type = "button";
+          cp.className = "ref-copy";
+          cp.textContent = "Copy";
+          cp.setAttribute("aria-label", "Copy full " + k.toLowerCase());
+          cp.addEventListener("click", async function () {
+            var ok = false;
+            try { await navigator.clipboard.writeText(full); ok = true; }
+            catch (e) {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = full;
+                document.body.appendChild(ta);
+                ta.select();
+                ok = document.execCommand("copy");
+                ta.remove();
+              } catch (e2) { ok = false; }
+            }
+            cp.textContent = ok ? "Copied" : "Copy failed";
+            setTimeout(function () { cp.textContent = "Copy"; }, 1500);
+          });
+          dd.appendChild(document.createTextNode(" "));
+          dd.appendChild(cp);
+        }
         dl.appendChild(dt); dl.appendChild(dd);
       };
       addRow("Status", st);
@@ -467,14 +541,14 @@
       if (e.note) addRow("Note", String(e.note));
       if (e.failure_reason) addRow("Reason", String(e.failure_reason));
       var addr = (e.request && e.request.onchain_address && e.request.onchain_address.address) || e.counterparty || "";
-      if (addr) addRow("Address", shortText(addr, 14, 6));
+      if (addr) addRow("Address", shortText(addr, 14, 6), addr);
       var prog = e.progress || {};
-      if (prog.txid) addRow("Transaction", shortText(prog.txid, 12, 6));
+      if (prog.txid) addRow("Transaction", shortText(prog.txid, 12, 6), prog.txid);
       if (prog.confirmation_height) addRow("Confirmed at block", String(prog.confirmation_height));
       if (prog.phase_label) addRow("Phase", String(prog.phase_label).replace(/^WALLET_ENTRY_PHASE_/, "").toLowerCase());
-      if (prog.vtxo_outpoint) addRow("VTXO", shortText(prog.vtxo_outpoint, 12, 6));
+      if (prog.vtxo_outpoint) addRow("VTXO", shortText(prog.vtxo_outpoint, 12, 6), prog.vtxo_outpoint);
       if (tsMs) addRow("Time", new Date(tsMs).toLocaleString("en-GB"));
-      if (e.id) addRow("Entry", shortText(e.id, 12, 6));
+      if (e.id) addRow("Entry", shortText(e.id, 12, 6), e.id);
       det.appendChild(dl);
       li.appendChild(det);
       btn.addEventListener("click", function () {
@@ -500,6 +574,10 @@
       });
       renderActivity();
     });
+  });
+  document.getElementById("activitySearch").addEventListener("input", function () {
+    S.txQuery = this.value.trim().toLowerCase();
+    renderActivity();
   });
   document.getElementById("activityRefresh").addEventListener("click", async function () {
     var btn = this;
@@ -595,6 +673,77 @@
     document.getElementById("recvCopyRow").hidden = false;
     loadQr(text);
   }
+  function setRecvEcho(amtVal, memo) {
+    var el = document.getElementById("recvEcho");
+    if (!amtVal) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = "Created invoice for " + fmt(amtVal) + " sats." + (memo ? " Memo: " + memo : "");
+    el.hidden = false;
+  }
+  // Expiry is read from the invoice itself: bech32 words after the
+  // separator hold a 7-word timestamp, then tagged fields. Field 6
+  // carries the lifetime in seconds (3600 on the invoices this wallet
+  // issues, verified against daemon dry-run quotes). The last 104
+  // words are the signature and are never walked. Any malformed word
+  // or misaligned walk shows no expiry rather than a wrong one.
+  function invoiceExpiryUnix(inv) {
+    var s = String(inv || "").trim().toLowerCase();
+    if (s.indexOf("ln") !== 0) return 0;
+    var sep = s.lastIndexOf("1");
+    if (sep < 1) return 0;
+    var CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+    var data = s.slice(sep + 1);
+    if (data.length < 140) return 0;
+    var words = new Array(data.length);
+    for (var i = 0; i < data.length; i++) {
+      var v = CS.indexOf(data[i]);
+      if (v < 0) return 0;
+      words[i] = v;
+    }
+    var body = words.slice(0, words.length - 110); // drop checksum (6) and signature (104)
+    if (body.length < 10) return 0;
+    var ts = 0;
+    for (var t = 0; t < 7; t++) ts = ts * 32 + body[t];
+    var j = 7, exp = 0, sawHash = false;
+    while (j < body.length) {
+      if (j + 2 >= body.length) return 0;
+      var tag = body[j], len = body[j + 1] * 32 + body[j + 2];
+      if (j + 3 + len > body.length) return 0;
+      if (tag === 1 && len === 52) sawHash = true;
+      if (tag === 6 && len >= 1 && len <= 8) {
+        var n = 0;
+        for (var k = 0; k < len; k++) n = n * 32 + body[j + 3 + k];
+        exp = n;
+      }
+      j += 3 + len;
+    }
+    if (!sawHash || !exp || exp > 30 * 86400) return 0;
+    return ts + exp;
+  }
+  var recvExpiryUnix = 0;
+  var recvExpiryTimer = null;
+  function expiryRel(exp) {
+    var d = exp - Math.floor(Date.now() / 1000);
+    if (d <= 0) return "expired";
+    if (d < 60) return "in under a minute";
+    var m = Math.floor(d / 60);
+    if (m < 60) return "in " + m + " min";
+    var h = Math.floor(m / 60);
+    var rm = m % 60;
+    return rm ? "in " + h + " h " + rm + " min" : "in " + h + " h";
+  }
+  function renderRecvExpiry() {
+    var el = document.getElementById("recvExpiry");
+    if (!recvExpiryUnix) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = "Expires " + new Date(recvExpiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · " + expiryRel(recvExpiryUnix) + ".";
+    el.hidden = false;
+  }
+  function setRecvExpiry(inv) {
+    recvExpiryUnix = inv ? invoiceExpiryUnix(inv) : 0;
+    renderRecvExpiry();
+    if (recvExpiryUnix && !recvExpiryTimer) {
+      recvExpiryTimer = setInterval(renderRecvExpiry, 30000);
+    }
+  }
   async function initBridge() {
     var sessRes = await fetch("/bridge/session").catch(function () { return null; });
     if (!sessRes || !sessRes.ok) return false;
@@ -624,6 +773,7 @@
           x.setAttribute("aria-pressed", on ? "true" : "false");
         });
         S.wallet = b.getAttribute("data-wallet");
+        try { localStorage.setItem("yebente-wallet", S.wallet); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
         stopScan();
         sendResult.hidden = true;
         showErr(recvErr, ""); showErr(sendErr, "");
@@ -633,6 +783,11 @@
         });
       });
     });
+    try {
+      if (localStorage.getItem("yebente-wallet") === "wallet2") {
+        document.querySelector('[data-wallet="wallet2"]').click();
+      }
+    } catch (e) { /* Storage unavailable: wallet 1 stays the default. */ }
     rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) { sendPanel.hidden = true; stopScan(); document.getElementById("recvAmt").focus(); } });
     sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) { recvPanel.hidden = true; document.getElementById("sendInv").focus(); } else stopScan(); });
 
@@ -659,6 +814,8 @@
         var inv = findInvoice(d);
         if (!inv) throw new Error("No invoice came back from the wallet.");
         setRecvOut("Invoice", inv);
+        setRecvEcho(amt, memo);
+        setRecvExpiry(inv);
         await refreshWallet();
       } catch (e) { showErr(recvErr, e.message); }
       finally { busy(btn, false, "Create invoice"); }
@@ -673,9 +830,25 @@
         var addr = findAddress(d) || d.address || "";
         if (!addr) throw new Error("No boarding address came back from the wallet.");
         setRecvOut("Boarding address", addr);
+        setRecvEcho(null, "");
+        setRecvExpiry(null);
       } catch (e) { showErr(recvErr, e.message); }
       finally { busy(btn, false, "Boarding address"); }
     });
+
+    var recvAmtEl = document.getElementById("recvAmt");
+    function syncQuick() {
+      document.querySelectorAll(".quick-chip").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-amt") === recvAmtEl.value);
+      });
+    }
+    document.querySelectorAll(".quick-chip").forEach(function (c) {
+      c.addEventListener("click", function () {
+        recvAmtEl.value = c.getAttribute("data-amt");
+        syncQuick();
+      });
+    });
+    recvAmtEl.addEventListener("input", syncQuick);
 
     document.getElementById("recvCopy").addEventListener("click", async function () {
       var btn = this;
@@ -688,6 +861,108 @@
       if (!copied) return showErr(recvErr, "Copy failed here. Select the text and copy it manually.");
       btn.textContent = "Copied";
       setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+    });
+
+    // Pasted-invoice readout: amount from the invoice prefix, memo
+    // and expiry from its tagged fields (timestamp plus field 6, the
+    // same walk Receive uses). Display only: the daemon quote at send
+    // time stays the authority, and a malformed walk shows nothing.
+    function decodeInvoiceInfo(inv) {
+      var out = { amountText: "", description: "", expiryUnix: 0 };
+      var s = String(inv || "").trim().toLowerCase().replace(/^(lightning|bitcoin):/, "");
+      if (s.indexOf("ln") !== 0) return out;
+      var sep = s.lastIndexOf("1");
+      if (sep < 1) return out;
+      var m = s.slice(0, sep).match(/^ln([a-z]+)([0-9]*)([munp]?)$/);
+      if (m && m[2]) {
+        var digits = parseInt(m[2], 10);
+        var tenths = { "": 1000000000, m: 1000000, u: 1000, n: 1, p: 0.1 }[m[3]];
+        var satTenths = Math.round(digits * tenths);
+        if (isFinite(satTenths) && Number.isSafeInteger(satTenths)) {
+          out.amountText = (satTenths % 10 === 0 ? fmt(satTenths / 10) : String(satTenths / 10)) + " sats";
+        }
+      }
+      var CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      var data = s.slice(sep + 1);
+      if (data.length < 140) return out;
+      var words = new Array(data.length);
+      for (var i = 0; i < data.length; i++) {
+        var v = CS.indexOf(data[i]);
+        if (v < 0) return out;
+        words[i] = v;
+      }
+      var body = words.slice(0, words.length - 110); // drop checksum (6) and signature (104)
+      if (body.length < 10) return out;
+      var ts = 0;
+      for (var t = 0; t < 7; t++) ts = ts * 32 + body[t];
+      var j = 7, exp = 0, sawHash = false, desc = "";
+      while (j < body.length) {
+        if (j + 2 >= body.length) return out;
+        var tag = body[j], len = body[j + 1] * 32 + body[j + 2];
+        if (j + 3 + len > body.length) return out;
+        if (tag === 1 && len === 52) sawHash = true;
+        if (tag === 6 && len >= 1 && len <= 8) {
+          var n = 0;
+          for (var k = 0; k < len; k++) n = n * 32 + body[j + 3 + k];
+          exp = n;
+        }
+        if (tag === 13 && len > 0) {
+          var acc = 0, bits = 0, bytes = [];
+          for (var q = 0; q < len; q++) {
+            acc = (acc << 5) | body[j + 3 + q];
+            bits += 5;
+            if (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 255); }
+          }
+          try { desc = new TextDecoder().decode(new Uint8Array(bytes)); } catch (e) { desc = ""; }
+        }
+        j += 3 + len;
+      }
+      if (sawHash) {
+        out.description = desc;
+        if (exp && exp <= 30 * 86400) out.expiryUnix = ts + exp;
+      }
+      return out;
+    }
+    function updateSendInvInfo() {
+      var el = document.getElementById("sendInvInfo");
+      if (sendMode.checked) { el.hidden = true; el.textContent = ""; return; }
+      var info = decodeInvoiceInfo(document.getElementById("sendInv").value);
+      var bits = [];
+      if (info.amountText) bits.push(info.amountText);
+      if (info.description) bits.push(info.description.slice(0, 80));
+      if (info.expiryUnix) bits.push("Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+      el.textContent = bits.join(" · ");
+      el.hidden = !bits.length;
+    }
+    document.getElementById("sendInv").addEventListener("input", updateSendInvInfo);
+    document.getElementById("sendPaste").addEventListener("click", async function () {
+      try {
+        var text = await navigator.clipboard.readText();
+        var dest = String(text || "").trim();
+        if (!dest) return showErr(sendErr, "Clipboard is empty. Copy an invoice first.");
+        document.getElementById("sendInv").value = dest;
+        showErr(sendErr, "");
+        updateSendInvInfo();
+      } catch (e) { showErr(sendErr, "Clipboard read was refused. Paste manually instead."); }
+    });
+    var sendAmtEl = document.getElementById("sendAmt");
+    function syncSendQuick() {
+      document.querySelectorAll("#sendQuick .quick-chip").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-amt") === sendAmtEl.value);
+      });
+    }
+    document.querySelectorAll("#sendQuick .quick-chip").forEach(function (c) {
+      c.addEventListener("click", function () {
+        sendAmtEl.value = c.getAttribute("data-amt");
+        syncSendQuick();
+      });
+    });
+    sendAmtEl.addEventListener("input", syncSendQuick);
+    document.getElementById("sendMax").addEventListener("click", function () {
+      if (S.confirmed === null) return showErr(sendErr, "Balance is not known yet. Wait for the wallet to connect.");
+      sendAmtEl.value = S.confirmed;
+      syncSendQuick();
+      showErr(sendErr, "");
     });
 
     var sendMode = document.getElementById("sendModeOnchain");
@@ -729,11 +1004,73 @@
       document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
       document.getElementById("sendAmtRow").hidden = !on;
       document.getElementById("sendPay").textContent = payLabel();
+      document.getElementById("addrBookRow").hidden = !on;
       hideConfirm();
+      updateSendInvInfo();
     });
     ["sendInv", "sendAmt"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", hideConfirm);
     });
+
+    // Address book: saved on-chain destinations in this browser only.
+    // Nothing leaves the device, and removing an entry is permanent.
+    var ADDR_KEY = "yebente-address-book";
+    function loadAddrBook() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(ADDR_KEY) || "[]");
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(function (e) { return e && typeof e.name === "string" && typeof e.address === "string"; }).slice(0, 20);
+      } catch (e) { return []; }
+    }
+    function storeAddrBook(book) {
+      try { localStorage.setItem(ADDR_KEY, JSON.stringify(book)); } catch (e) { /* Storage unavailable: the book lasts this visit only. */ }
+    }
+    var addrBook = loadAddrBook();
+    function renderAddrBook() {
+      var listEl = document.getElementById("addrBookList");
+      listEl.innerHTML = "";
+      addrBook.forEach(function (entry, idx) {
+        var wrap = document.createElement("span");
+        wrap.className = "addr-entry";
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "quick-chip";
+        chip.textContent = entry.name;
+        chip.title = entry.address;
+        chip.addEventListener("click", function () {
+          document.getElementById("sendInv").value = entry.address;
+          document.getElementById("sendAmt").focus();
+        });
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "addr-del";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Remove " + entry.name);
+        del.addEventListener("click", function () {
+          addrBook.splice(idx, 1);
+          storeAddrBook(addrBook);
+          renderAddrBook();
+        });
+        wrap.appendChild(chip);
+        wrap.appendChild(del);
+        listEl.appendChild(wrap);
+      });
+    }
+    document.getElementById("addrSave").addEventListener("click", function () {
+      var addr = document.getElementById("sendInv").value.trim();
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr)) return showErr(sendErr, "Paste a valid on-chain address before saving.");
+      var nameEl = document.getElementById("addrName");
+      var name = nameEl.value.trim().slice(0, 40) || "Saved address";
+      addrBook = addrBook.filter(function (e) { return e.address !== addr; });
+      addrBook.unshift({ name: name, address: addr });
+      addrBook = addrBook.slice(0, 20);
+      storeAddrBook(addrBook);
+      renderAddrBook();
+      nameEl.value = "";
+      showErr(sendErr, "");
+    });
+    renderAddrBook();
+
     document.getElementById("sendPay").addEventListener("click", async function () {
       var btn = this;
       var onchain = sendMode.checked;
@@ -931,6 +1268,7 @@
               useEnhanced = !useEnhanced;
               if (codes && codes[0] && codes[0].rawValue) {
                 document.getElementById("sendInv").value = codes[0].rawValue;
+                updateSendInvInfo();
                 showErr(sendErr, "");
                 stopScan();
                 return;
