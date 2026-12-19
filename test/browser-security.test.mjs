@@ -209,3 +209,22 @@ test("browser CSP spike doc records the report-only findings", () => {
   assert.doesNotMatch(doc, /\u2014/, "CSP spike doc carries no em-dash");
   assert.doesNotMatch(doc, /[$\u20ac\u00a3\u00a5]/, "CSP spike doc carries no fiat symbols");
 });
+
+test("browser security closeout pins the ready-to-close verdict for issue #4", () => {
+  const docPath = path.join(root, "docs/browser-security-closeout.md");
+  assert.ok(fs.existsSync(docPath), "closeout doc ships");
+  const doc = fs.readFileSync(docPath, "utf8");
+  assert.match(doc, /^Date: 2026-12-19\./m, "closeout is dated");
+  assert.match(doc, /^Verdict: ready to close #4 as a design issue\.$/m, "closeout verdict line is ready to close");
+  assert.match(doc, /Flip to keep-open if/, "closeout states the flip conditions");
+  assert.match(doc, /Cross-Origin-Opener-Policy: same-origin/, "COOP design marker is recorded");
+  assert.match(doc, /Cross-Origin-Embedder-Policy: require-corp/, "COEP design marker is recorded");
+  assert.match(doc, /SPIKE_HEADERS/, "isolation spike marker is recorded");
+  assert.match(doc, /SPIKE_CSP/, "CSP spike marker is recorded");
+  assert.match(doc, /frame-ancestors 'none'/, "enforced framing rule marker is recorded");
+  assert.match(doc, /`img-src` `blob:` decision/, "QR photo blob decision is routed");
+  assert.match(doc, /successful paste read/, "paste soak remainder is routed");
+  assert.match(doc, /Pilot no-go criteria for #42/, "pilot gates are reconciled");
+  assert.doesNotMatch(doc, /\u2014/, "closeout doc carries no em-dash");
+  assert.doesNotMatch(doc, /[$\u20ac\u00a3\u00a5]/, "closeout doc carries no fiat symbols");
+});
