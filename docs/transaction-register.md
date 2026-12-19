@@ -424,3 +424,17 @@ visible outline. One unpaid invoice was created:
 PENDING, none paid. Search narrowed 20 rows to the single
 memo match and to amount matches, with its own empty state.
 Countdown read Expires 19 Dec, 07:33, in 1 h on creation.
+
+Loop 2 checks (2026-12-19, local EAT): Send gained recent
+destinations derived from activity history, the pasted-invoice
+readout flags expired invoices, and the hidden-balance choice
+is remembered. One unpaid invoice was created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 08:29:05 | Wallet 1 | loop2-check | `bda6bd35c95d46b2230cd2c3dfeb5442241bf102c713b7fcba52c42a9105b352` |
+
+PENDING, none paid. Recent chips showed the three most recent
+distinct on-chain destinations from wallet 1 history. The
+expired flag was verified under a shifted page clock (the
+readout read expired at +2 h and Expires 19 Dec, 09:29 live).

@@ -280,6 +280,10 @@
           <button type="button" class="quick-chip" id="sendMax">Max</button>
         </div>
       </div>
+      <div id="recentRow" class="field" hidden>
+        <label>Recent destinations</label>
+        <div class="quick-row" id="recentList" role="group" aria-label="Recent destinations"></div>
+      </div>
       <div id="addrBookRow" class="field" hidden>
         <label for="addrName">Saved addresses</label>
         <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above">
@@ -354,6 +358,12 @@
   var tagEl = document.getElementById("balanceTag");
   var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [] };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
+  try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
+  if (S.hidden) {
+    eye.setAttribute("aria-label", "Show digits");
+    eye.setAttribute("aria-expanded", "false");
+    eye.title = "Show digits";
+  }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function fmtBtc(sats) {
     var x = Number(sats) / 100000000;
@@ -376,6 +386,7 @@
   });
   eye.addEventListener("click", function () {
     S.hidden = !S.hidden;
+    try { localStorage.setItem("yebente-hidden", S.hidden ? "1" : "0"); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
     applyBalance();
     eye.setAttribute("aria-label", S.hidden ? "Show digits" : "Hide digits");
     eye.setAttribute("aria-expanded", S.hidden ? "false" : "true");
@@ -559,10 +570,40 @@
       ul.appendChild(li);
     });
   }
+  function renderRecent() {
+    var listEl = document.getElementById("recentList");
+    var row = document.getElementById("recentRow");
+    if (!listEl || !row) return;
+    listEl.innerHTML = "";
+    var seen = {}, found = [];
+    for (var i = 0; i < S.txEntries.length && found.length < 3; i++) {
+      var e = S.txEntries[i];
+      var addr = (e.request && e.request.onchain_address && e.request.onchain_address.address) || e.counterparty || "";
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr) || seen[addr]) continue;
+      seen[addr] = true;
+      found.push(addr);
+    }
+    found.forEach(function (addr) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "quick-chip";
+      chip.textContent = shortText(addr, 8, 4);
+      chip.title = addr;
+      chip.setAttribute("aria-label", "Use recent address " + addr);
+      chip.addEventListener("click", function () {
+        document.getElementById("sendInv").value = addr;
+        document.getElementById("sendAmt").focus();
+      });
+      listEl.appendChild(chip);
+    });
+    var mode = document.getElementById("sendModeOnchain");
+    row.hidden = !(found.length && mode && mode.checked);
+  }
   async function loadActivity() {
     var data = await api("/bridge/" + S.wallet + "/activity", {});
     S.txEntries = entries(data);
     renderActivity();
+    renderRecent();
   }
   document.querySelectorAll(".tx-chip").forEach(function (chip) {
     chip.addEventListener("click", function () {
@@ -930,7 +971,7 @@
       var bits = [];
       if (info.amountText) bits.push(info.amountText);
       if (info.description) bits.push(info.description.slice(0, 80));
-      if (info.expiryUnix) bits.push("Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+      if (info.expiryUnix) bits.push(info.expiryUnix < Math.floor(Date.now() / 1000) ? "expired" : "Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       el.textContent = bits.join(" · ");
       el.hidden = !bits.length;
     }
@@ -1007,6 +1048,7 @@
       document.getElementById("addrBookRow").hidden = !on;
       hideConfirm();
       updateSendInvInfo();
+      renderRecent();
     });
     ["sendInv", "sendAmt"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", hideConfirm);
