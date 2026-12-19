@@ -726,7 +726,7 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "" };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "", walletLabels: {} };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
@@ -737,6 +737,11 @@
   // Device-local switcher labels: walletN reads as Wallet N, any other
   // configured id labels itself. Labels never leave this device.
   function walletLabel(id) {
+    try {
+      var custom = localStorage.getItem("yebente-wlabel-" + id);
+      if (custom && custom.trim()) return custom.trim().slice(0, 32);
+    } catch (e) { /* Storage unavailable: bridge label or Wallet N below. */ }
+    if (S.walletLabels && S.walletLabels[id]) return S.walletLabels[id];
     var m = /^wallet(\d+)$/.exec(String(id || ""));
     return m ? "Wallet " + m[1] : String(id || "");
   }
@@ -1281,9 +1286,11 @@
     var switcher = document.getElementById("walletSwitcher");
     switcher.innerHTML = "";
     (st.wallets || []).forEach(function (w) {
+      S.walletLabels[w.id] = w.label || "";
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("data-wallet", w.id);
+      b.title = w.id;
       b.textContent = walletLabel(w.id);
       var on = w.id === S.wallet;
       b.classList.toggle("active", on);
@@ -1294,7 +1301,19 @@
 
     document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
       b.addEventListener("click", function () {
-        if (S.wallet === b.getAttribute("data-wallet")) return;
+        if (S.wallet === b.getAttribute("data-wallet")) {
+          var renameId = b.getAttribute("data-wallet");
+          var currentName = "";
+          try { currentName = localStorage.getItem("yebente-wlabel-" + renameId) || ""; } catch (e) { /* Storage unavailable. */ }
+          var asked = window.prompt("Name this wallet. Leave empty to use the bridge label.", currentName || walletLabel(renameId));
+          if (asked === null) return;
+          try {
+            if (asked.trim()) localStorage.setItem("yebente-wlabel-" + renameId, asked.trim().slice(0, 32));
+            else localStorage.removeItem("yebente-wlabel-" + renameId);
+          } catch (e) { /* Storage unavailable: the name lasts this visit only. */ }
+          b.textContent = walletLabel(renameId);
+          return;
+        }
         document.querySelectorAll("#walletSwitcher button").forEach(function (x) {
           var on = x === b;
           x.classList.toggle("active", on);

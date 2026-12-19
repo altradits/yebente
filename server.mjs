@@ -50,6 +50,7 @@ function serveStatic(req, res, pathname) {
 //   BRIDGE_<ID>_DATADIR         optional --datadir for its wavecli calls
 //   BRIDGE_<ID>_RPC             optional --rpcserver for its wavecli calls
 //   BRIDGE_<ID>_PASSWORD_FILE   server-side password file for page sign-in
+//   BRIDGE_<ID>_LABEL           optional display name for the switcher
 // Example: BRIDGE_WALLETS=wallet3 BRIDGE_WALLET3_DATADIR=/tmp/.waved3
 // BRIDGE_WALLET3_RPC=127.0.0.1:10069
 // BRIDGE_WALLET3_PASSWORD_FILE=/path/to/wallet3.pass
@@ -98,6 +99,23 @@ function buildWallets() {
   return wallets;
 }
 const WALLETS = buildWallets();
+// Display labels only: ids stay wallet1/wallet2/... for routes, env names
+// and stored choices. BRIDGE_W1_LABEL and BRIDGE_W2_LABEL name the default
+// wallets; BRIDGE_<ID>_LABEL names an extra one. Unset means the page
+// falls back to "Wallet N", and a per-device name on the page wins over
+// this label.
+function walletLabels() {
+  const labels = new Map();
+  const pick = (env) => {
+    const v = String(process.env[env] || "").trim().slice(0, 32);
+    return v || null;
+  };
+  labels.set("wallet1", pick("BRIDGE_W1_LABEL"));
+  labels.set("wallet2", pick("BRIDGE_W2_LABEL"));
+  for (const id of extraWalletIds()) labels.set(id, pick(`BRIDGE_${envSuffix(id)}_LABEL`));
+  return labels;
+}
+const WALLET_LABELS = walletLabels();
 const bridgePasswords = new Map();
 function password(walletId) {
   // Cache only a found password: a missing file at startup must not block
@@ -270,6 +288,7 @@ async function handleBridge(req, res, pathname) {
       const info = await getInfo(id);
       wallets.push({
         id,
+        label: WALLET_LABELS.get(id) || null,
         ready: !!info && info.wallet_state === "WALLET_STATE_READY",
         state: info?.wallet_state || "unknown",
         network: info?.network || "signet",

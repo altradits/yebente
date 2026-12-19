@@ -83,6 +83,8 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /No local wallet connected/, "preview states no wallet is connected");
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
   assert.match(html, /function walletLabel/, "switcher labels derive from wallet ids, not a fixed pair");
+  assert.match(html, /yebente-wlabel-/, "device wallet names override bridge labels");
+  assert.match(html, /Name this wallet\. Leave empty/, "tapping the active wallet renames it");
   assert.doesNotMatch(html, /data-wallet="wallet2"/, "switcher buttons are built from the bridge status list");
   assert.match(html, /recvQrBox/, "invoice QR container ships");
   assert.match(html, /BarcodeDetector/, "camera scan ships with paste fallback");
@@ -564,6 +566,8 @@ else console.log("{}");
     env: {
       ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake,
       BRIDGE_WALLETS: "wallet3",
+      BRIDGE_WALLET3_LABEL: "Savings",
+      BRIDGE_W1_LABEL: "Lightning invoice",
       BRIDGE_WALLET3_DATADIR: path.join(dir, "w3dir"),
       BRIDGE_WALLET3_RPC: "127.0.0.1:10069",
       BRIDGE_WALLET3_PASSWORD_FILE: pw3File,
@@ -586,6 +590,9 @@ else console.log("{}");
     const status = await (await fetch(`${base}/bridge/status`, { headers: H })).json();
     assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1", "wallet2", "wallet3"], "status lists every configured wallet");
     assert.ok(status.wallets.every((w) => w.ready), "every configured wallet reports ready");
+    assert.equal(status.wallets[0].label, "Lightning invoice", "status carries the BRIDGE_W1_LABEL display name");
+    assert.equal(status.wallets[1].label, null, "unset labels stay null");
+    assert.equal(status.wallets[2].label, "Savings", "extra wallet label comes from BRIDGE_<ID>_LABEL");
 
     const bal3 = await (await fetch(`${base}/bridge/wallet3/balance`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(bal3.confirmed_sat, "30303", "third wallet balance comes through its own data dir");
