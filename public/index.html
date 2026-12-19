@@ -367,7 +367,15 @@
       <h2 id="questionsHeading">Questions</h2>
       <details>
         <summary>What does sending cost?</summary>
-        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Ye₿ente service fee is 0.25% and is collected on every send, in batches as the balance grows. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
+        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Ye₿ente service fee is 0.25% on every send. It is collected in bulk once at least 1,000 sats has accrued by default. Smaller amounts stay in your service balance until that threshold is reached. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
+      </details>
+      <details>
+        <summary>Can I send to a Lightning address or LNURL?</summary>
+        <p>Yes. Paste or scan a Lightning address, an LNURL code, or an LNURL link in Send. Enter an amount in sats, then choose Review payment. The bridge asks the endpoint for an invoice, and the confirmation shows every cost before you pay. If the endpoint cannot be reached, the page says so and nothing is sent.</p>
+      </details>
+      <details>
+        <summary>What if camera scanning does not work?</summary>
+        <p>Use QR photo, Paste, or type the invoice yourself. QR photo needs a browser that supports it here. Paste needs clipboard permission, or type the destination by hand. Send works the same way once the invoice is in the box.</p>
       </details>
       <details>
         <summary>Who holds my keys?</summary>
