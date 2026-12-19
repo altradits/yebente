@@ -376,6 +376,10 @@
         <p>This wallet sends and receives Bitcoin only. Turning Bitcoin into shillings is a separate step that does not exist in this build yet. The setup guide shows the testnet exit drill.</p>
       </details>
       <details>
+        <summary>What does getting coins out cost?</summary>
+        <p>Cooperative exit to an on-chain address costs the network mining fee, quoted before you send, plus the service fee on the amount. A self-help exit with no operator costs more: a fee payment sized to close the whole tree, which can exceed a small balance itself. That path is a documented drill today, not a button in this page yet.</p>
+      </details>
+      <details>
         <summary>Is this real money?</summary>
         <p>No. This is a private pilot on test networks with test coins. Real coins arrive only when the pilot opens, and the page will say so.</p>
       </details>
@@ -857,7 +861,7 @@
     lastEchoAmt = amtVal || 0;
     lastEchoMemo = memo || "";
     if (!amtVal) { el.hidden = true; el.textContent = ""; return; }
-    el.textContent = "Created invoice for " + fmtAmt(amtVal) + "." + (memo ? " Memo: " + memo : "");
+    el.textContent = "Created invoice for " + fmtAmt(amtVal) + "." + (memo ? " Memo: " + memo : "") + " No fee to receive.";
     el.hidden = false;
   }
   // Expiry is read from the invoice itself: bech32 words after the
@@ -1261,6 +1265,7 @@
             ? fmtAmt(svcAfter) + " in accumulated service fees is collected after this send, with a mining fee of about " + fmtAmt(pendingBulkFeeSat) + "."
             : "Accumulated service fees are collected after this send.")
         : "Service fee is added to your service balance.");
+      if (p && p.expires_at_unix) bits.push("Quote valid until " + new Date(Number(p.expires_at_unix) * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + ".");
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;

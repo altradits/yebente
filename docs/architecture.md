@@ -94,7 +94,8 @@ before charging turns on are designed in docs/revenue.md. In
 short: quote rail plus service at or under 1% on every send
 (1 sat minimum inside the cap), accrue every fee on the
 device, and collect in bulk to the shipped default service
-address once the balance reaches the threshold.
+address once the balance reaches the threshold. Every path
+and its price are mapped in docs/transaction-paths.md.
 
 ## What was removed in the foundation, and why
 

@@ -168,6 +168,10 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /yebente-text/, "text size choice is remembered");
   assert.match(html, /prefers-reduced-motion/, "reduced motion is respected");
   assert.match(html, /id="questionsHeading"/, "questions section ships");
+  assert.match(html, /No fee to receive/, "receive echo states the receive cost");
+  assert.match(html, /Quote valid until/, "confirmations show quote validity");
+  assert.match(html, /What does getting coins out cost/, "exit cost is answered on the page");
+  assert.ok(fs.existsSync(path.join(root, "docs/transaction-paths.md")), "transaction paths map ships");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // Ye₿ente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.

@@ -136,6 +136,12 @@ Collection rules:
   accrued and retries on the next send. The main payment is
   never rolled back (Bitcoin payments cannot be), and
   Activity shows whatever actually happened.
+- Unilateral exit earns the same way once it has a page flow:
+  the service fee accrues on the recovered amount at
+  initiation and joins the bulk balance. The CLI exit drill
+  earns nothing because it bypasses the app. Path costs and
+  the technology still needed are mapped in
+  docs/transaction-paths.md.
 
 ## Rejected for now
 
