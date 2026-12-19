@@ -59,7 +59,7 @@ test("localization audit: inventory doc records coverage and review gaps", () =>
   assert.ok(fs.existsSync(docPath), "audit doc ships");
   const doc = fs.readFileSync(docPath, "utf8");
   assert.match(doc, /Localization audit for issue #41/, "audit doc titles the issue");
-  assert.match(doc, /182 of 214/, "audit doc states dictionary coverage");
+  assert.match(doc, /181 of 213/, "audit doc states dictionary coverage");
   assert.match(doc, /\(85%\)/, "audit doc states the coverage percent");
   assert.ok((doc.match(/needs-human-review:/g) || []).length >= 30, "audit doc keeps the review gaps");
   for (const key of FILLED) assert.ok(doc.includes(`| ${key} |`), `audit doc inventories ${key}`);

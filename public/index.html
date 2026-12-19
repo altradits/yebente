@@ -508,7 +508,6 @@
       questions: "Questions",
       fees: "Fees",
       wallet1: "Wallet 1",
-      wallet2: "Wallet 2",
       unlockWallet: "Unlock",
       connectTitle: "Connect your wallet",
       connectText: "Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here.",
@@ -693,7 +692,6 @@
       questions: "Maswali",
       fees: "Ada",
       wallet1: "Wallet 1",
-      wallet2: "Wallet 2",
       unlockWallet: "Fungua",
       connectTitle: "Unganisha wallet yako",
       connectText: "Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa.",
@@ -878,7 +876,6 @@
       questions: "ጥያቄዎች",
       fees: "ክፍያ",
       wallet1: "ዌሌት 1",
-      wallet2: "ዌሌት 2",
       unlockWallet: "ክፈት",
       connectTitle: "ዌሌትዎን ያገናኙ",
       connectText: "ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም።",
@@ -1221,7 +1218,7 @@
   });
   function showErr(el, msg) { el.textContent = msg || ""; el.hidden = !msg; }
   function busy(btn, on, label) { btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = label; }
-  async function api(path, body) {
+  async function api(path, body, retried) {
     var res;
     try {
       res = await fetch(path, {
@@ -1233,6 +1230,13 @@
       var netErr = new Error(t("bridgeUnreachable"));
       netErr.status = 0;
       throw netErr;
+    }
+    if (res.status === 401 && !retried) {
+      // The bridge restarted and issued a new session token. Refresh it
+      // once and repeat the request; a 401 means the server never ran it.
+      var sessRes = await fetch("/bridge/session").catch(function () { return null; });
+      var sess = sessRes && sessRes.ok ? await sessRes.json().catch(function () { return {}; }) : {};
+      if (sess.token) { S.token = sess.token; return api(path, body, true); }
     }
     var data = await res.json().catch(function () { return {}; });
     if (!res.ok) { var err = new Error(data.error || ("Request failed (" + res.status + ")")); err.status = res.status; throw err; }

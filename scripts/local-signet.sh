@@ -1,5 +1,5 @@
 #!/bin/sh
-# Local Signet wallet stack: two waved daemons plus the bridge.
+# Local Signet wallet stack: one waved daemon plus the bridge.
 #
 #   sh scripts/local-signet.sh          start everything (idempotent)
 #   sh scripts/local-signet.sh status   show what is listening
@@ -22,7 +22,6 @@ DATA="${YEBENTE_SIGNET_DIR:-$HOME/.yebente-signet}"
 RUN="$DATA/run"
 LOG="$DATA/logs"
 W1_RPC=127.0.0.1:10049
-W2_RPC=127.0.0.1:10059
 BRIDGE_PORT=8765
 
 find_bin() {
@@ -108,9 +107,7 @@ start_bridge() {
     export WAVE_CLI="$WAVECLI"
     export PORT="$BRIDGE_PORT" HOST=127.0.0.1
     export BRIDGE_W1_DATADIR="$DATA/w1" BRIDGE_W1_RPC="$W1_RPC"
-    export BRIDGE_W2_DATADIR="$DATA/w2" BRIDGE_W2_RPC="$W2_RPC"
     export BRIDGE_W1_PASSWORD_FILE="$DATA/wallet1.pass"
-    export BRIDGE_W2_PASSWORD_FILE="$DATA/wallet2.pass"
     nohup node server.mjs >>"$LOG/bridge.log" 2>&1 &
     echo $! >"$RUN/bridge.pid"
   )
@@ -130,18 +127,16 @@ do_start() {
   }
   WAVED="$BINDIR/waved"
   WAVECLI="$BINDIR/wavecli"
-  mkdir -p "$DATA/w1" "$DATA/w2" "$RUN" "$LOG"
+  mkdir -p "$DATA/w1" "$RUN" "$LOG"
   chmod 700 "$DATA"
   ensure_password "$DATA/wallet1.pass"
-  ensure_password "$DATA/wallet2.pass"
   start_daemon wallet1 "$DATA/w1" "$W1_RPC" "$DATA" 127.0.0.1:10051 "$DATA/wallet1.pass"
-  start_daemon wallet2 "$DATA/w2" "$W2_RPC" "$DATA" 127.0.0.1:10061 "$DATA/wallet2.pass"
   start_bridge
   echo "Open http://localhost:$BRIDGE_PORT/ in a browser."
 }
 
 do_stop() {
-  for name in bridge wallet2 wallet1; do
+  for name in bridge wallet1; do
     pidfile="$RUN/$name.pid"
     if [ -f "$pidfile" ]; then
       pid=$(cat "$pidfile")
@@ -155,7 +150,7 @@ do_stop() {
 }
 
 do_status() {
-  for pair in "bridge:$BRIDGE_PORT" "wallet1:$W1_RPC" "wallet2:$W2_RPC"; do
+  for pair in "bridge:$BRIDGE_PORT" "wallet1:$W1_RPC"; do
     name=${pair%%:*}
     rest=${pair#*:}
     port=${rest##*:}

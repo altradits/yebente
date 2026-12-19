@@ -12,11 +12,11 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 
 ## Coverage
 
-- Inventoried translatable strings: 214 (182 dictionary strings plus 32 needs-human-review strings).
-- English present: 214 of 214 (100%). English is the source text and the fallback.
-- Swahili present: 182 of 214 (85%).
-- Amharic present: 182 of 214 (85%).
-- Before this slice, on this inventory, 80 of 214 strings had Swahili and Amharic.
+- Inventoried translatable strings: 213 (181 dictionary strings plus 32 needs-human-review strings).
+- English present: 213 of 213 (100%). English is the source text and the fallback.
+- Swahili present: 181 of 213 (85%).
+- Amharic present: 181 of 213 (85%).
+- Before this slice, on this inventory, 79 of 213 strings had Swahili and Amharic.
 - Invariant strings (brand, switch labels, figures, code prefixes) are listed at the end and stay out of the count, by design.
 
 ## Dictionary strings
@@ -31,7 +31,6 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | currentBalance | data-i18n | Current Balance | Salio la Sasa | የአሁኑ ሂሳብ ቀሪ | Covered before this slice |
 | privatePilot | data-i18n | Private pilot | Jaribio la faragha | የግል ሙከራ | Covered before this slice |
 | wallet1 | wallet label builder | Wallet 1 | Wallet 1 | ዌሌት 1 | Covered before this slice |
-| wallet2 | wallet label builder | Wallet 2 | Wallet 2 | ዌሌት 2 | Covered before this slice |
 | unlockWallet | data-i18n | Unlock | Fungua | ክፈት | Covered before this slice |
 | connectTitle | data-i18n | Connect your wallet | Unganisha wallet yako | ዌሌትዎን ያገናኙ | Covered before this slice |
 | connectText | data-i18n | Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here. | Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa. | ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም። | Covered before this slice |
@@ -253,4 +252,4 @@ Each row below renders in English in every language. The gap action says what a 
 
 ## Verdict
 
-Short UI chrome now reads in English, Swahili, and Amharic: 182 of 214 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
+Short UI chrome now reads in English, Swahili, and Amharic: 181 of 213 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.

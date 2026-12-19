@@ -173,30 +173,27 @@ machine. They are never printed and never committed.
 mkdir -p ~/.yebente-signet && chmod 700 ~/.yebente-signet
 umask 077
 openssl rand -hex 32 > ~/.yebente-signet/wallet1.pass
-openssl rand -hex 32 > ~/.yebente-signet/wallet2.pass
-chmod 600 ~/.yebente-signet/wallet1.pass ~/.yebente-signet/wallet2.pass
+chmod 600 ~/.yebente-signet/wallet1.pass
 unset umask
 ```
 
-Check modes with `ls -l` on the paths. Both files
+Check mode with `ls -l` on the path. The file
 must read `rw-------`. Check existence and mode only.
 Never print file contents to prove a backup worked.
 See `docs/recovery.md` and `docs/signet-quickstart.md`.
 
-Start each daemon in its own terminal tab. Leave the
-tabs open for the whole session.
+Start the daemon in its own terminal tab. Leave
+the tab open for the whole session.
 
 ```sh
 waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w1 --rpc.listenaddr=127.0.0.1:10049 --rpc.gateway.listenaddr=127.0.0.1:10051
-waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w2 --rpc.listenaddr=127.0.0.1:10059 --rpc.gateway.listenaddr=127.0.0.1:10061
 ```
 
-Create each wallet with the shell reading its password
+Create the wallet with the shell reading its password
 file. Values are never typed into chat or git.
 
 ```sh
 WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet1.pass)" wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 create
-WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet2.pass)" wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 create
 ```
 
 At create, the daemon prints a 24 word mnemonic to

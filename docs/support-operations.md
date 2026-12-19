@@ -42,9 +42,8 @@ the page cannot answer.
 
 - Page: `id="unlockStatus"` shows the server error "Set a bridge
   password file on the server to enable wallet sign-in".
-- Settings, by name only: `BRIDGE_W1_PASSWORD_FILE` for wallet 1,
-  `BRIDGE_W2_PASSWORD_FILE` for wallet 2, and `BRIDGE_PASSWORD_FILE`
-  as the shared fallback.
+- Settings, by name only: `BRIDGE_W1_PASSWORD_FILE` for wallet 1 and
+  `BRIDGE_PASSWORD_FILE` as the shared fallback.
 - Support answer: the operator creates the file named by the
   setting for the chosen wallet. Sign-in reads the file when the
   user chooses "Unlock wallet" again. A restart is not needed
@@ -242,8 +241,6 @@ Setting names only, never values:
 - Bridge: `YEBENTE_BRIDGE`, `WAVE_CLI`, `PORT`, `HOST`
 - Wallet 1: `BRIDGE_W1_DATADIR`, `BRIDGE_W1_RPC`,
   `BRIDGE_W1_PASSWORD_FILE`
-- Wallet 2: `BRIDGE_W2_DATADIR`, `BRIDGE_W2_RPC`,
-  `BRIDGE_W2_PASSWORD_FILE`
 - Shared fallback: `BRIDGE_PASSWORD_FILE`
 - Local start script: `WAVELENGTH_BIN_DIR`, `YEBENTE_SIGNET_DIR`
 - Page storage keys, by name only: `yebente-svc-accrued`,
@@ -256,7 +253,7 @@ Check these facts, not secret values:
 - The bridge startup line says the bridge is on. It never prints
   the bridge token.
 - Log files written by the start script: `bridge.log`,
-  `wallet1.log`, and `wallet2.log` under the logs folder named by
+  `wallet1.log` under the logs folder named by
   `YEBENTE_SIGNET_DIR`. Look for "started", "already running", or
   "did not come up" lines.
 - Whether the password file setting for the chosen wallet names
