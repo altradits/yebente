@@ -199,13 +199,13 @@
     <section class="balance-block" aria-labelledby="balanceLabel">
       <p class="balance-label" id="balanceLabel" data-i18n="currentBalance">Current Balance</p>
       <div class="balance-row">
-        <button type="button" class="balance" id="balance" aria-label="Balance — sats. Switch between sats and bitcoin" title="Switch units">— sats</button>
-        <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits">
+        <button type="button" class="balance" id="balance" aria-label="Balance — sats. Switch between sats and bitcoin" title="Switch units" data-i18n-title="switchUnitsTitle">— sats</button>
+        <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits" data-i18n-aria="hideDigits" data-i18n-title="hideDigits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
-        <button type="button" class="eye-btn" id="textToggle" aria-label="Text size 100 percent. Change text size" title="Text size">A</button>
+        <button type="button" class="eye-btn" id="textToggle" aria-label="Text size 100 percent. Change text size" title="Text size" data-i18n-title="textSizeTitle">A</button>
       </div>
-      <p class="wallet-status" id="balanceTag" aria-live="polite">No local wallet connected</p>
+      <p class="wallet-status" id="balanceTag" aria-live="polite" data-i18n="noWalletConnected">No local wallet connected</p>
     </section>
 
     <section class="panel" id="startCard" aria-labelledby="startTitle" hidden>
@@ -220,7 +220,7 @@
       </div>
     </section>
 
-    <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" hidden></div>
+    <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" data-i18n-aria="chooseWallet" hidden></div>
     <div class="unlock-row" id="unlockRow" hidden>
       <button type="button" class="mini-btn ghost" id="unlockBtn" data-i18n="unlockWallet">Unlock wallet</button>
       <p class="mini-status" id="unlockStatus" aria-live="polite" hidden></p>
@@ -257,7 +257,7 @@
       <div class="field">
         <label for="recvAmt" data-i18n="amount">Amount</label>
         <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix" id="recvAmtSuffix">sats</span></div>
-        <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts">
+        <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
           <button type="button" class="quick-chip" data-amt="10000">10,000</button>
@@ -266,13 +266,13 @@
       </div>
       <div class="field">
         <label for="recvMemo"><span data-i18n="memo">Memo</span> <span class="opt" data-i18n="optional">(optional)</span></label>
-        <input id="recvMemo" type="text" placeholder="testnet receipt">
+        <input id="recvMemo" type="text" placeholder="testnet receipt" data-i18n-placeholder="recvMemoPlaceholder">
       </div>
       <p class="mini-status" data-i18n="recvNote">Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.</p>
       <div id="recvLnurlBox" hidden>
-        <p class="mini-status">Lightning address: <span id="recvLnurlAddr"></span></p>
+        <p class="mini-status"><span data-i18n="lnurlLabel">Lightning address:</span> <span id="recvLnurlAddr"></span></p>
         <div class="row-btns">
-          <button type="button" class="mini-btn ghost" id="recvLnurlCopy">Copy address</button>
+          <button type="button" class="mini-btn ghost" id="recvLnurlCopy" data-i18n="copyAddress">Copy address</button>
         </div>
         <p class="mini-status">Payments to this address land in the first wallet. This address only works where this bridge can be reached. A public address needs a public HTTPS host that stays online.</p>
       </div>
@@ -285,7 +285,7 @@
       <div class="row-btns" id="recvCopyRow" hidden>
         <button type="button" class="mini-btn ghost" id="recvCopy" data-i18n="copy">Copy</button>
       </div>
-      <div id="recvQrBox" role="img" aria-label="Invoice QR code" hidden></div>
+      <div id="recvQrBox" role="img" aria-label="Invoice QR code" data-i18n-aria="invoiceQr" hidden></div>
       <p class="mini-status" id="recvEcho" hidden></p>
       <p class="mini-status" id="recvBoardNote" hidden data-i18n="recvBoardNote">On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.</p>
       <p class="mini-status" id="recvExpiry" hidden></p>
@@ -313,7 +313,7 @@
       <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt" data-i18n="amount">Amount</label>
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix" id="sendAmtSuffix">sats</span></div>
-        <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts">
+        <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
           <button type="button" class="quick-chip" data-amt="10000">10,000</button>
@@ -323,21 +323,21 @@
       </div>
       <div id="recentRow" class="field" hidden>
         <label data-i18n="recentDestinations">Recent destinations</label>
-        <div class="quick-row" id="recentList" role="group" aria-label="Recent destinations"></div>
+        <div class="quick-row" id="recentList" role="group" aria-label="Recent destinations" data-i18n-aria="recentDestinations"></div>
       </div>
       <div id="addrBookRow" class="field" hidden>
         <label for="addrName" data-i18n="savedAddresses">Saved addresses</label>
-        <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above">
+        <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above" data-i18n-placeholder="addrNamePlaceholder">
         <div class="row-btns">
           <button type="button" class="mini-btn ghost" id="addrSave" data-i18n="saveAddressAbove">Save address above</button>
         </div>
-        <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses"></div>
+        <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses" data-i18n-aria="savedAddresses"></div>
         <p class="mini-status" data-i18n="savedOnDevice">Saved on this device only.</p>
       </div>
       <div class="row-btns">
         <button type="button" class="mini-btn wide" id="sendPay" data-i18n="reviewPayment">Review payment</button>
       </div>
-      <div class="confirm-box" id="sendConfirm" hidden role="group" aria-label="Confirm payment">
+      <div class="confirm-box" id="sendConfirm" hidden role="group" aria-label="Confirm payment" data-i18n-aria="confirmPaymentGroup">
         <dl class="confirm-rows">
           <div><dt data-i18n="amount">Amount</dt><dd id="cfAmount">—</dd></div>
           <div><dt id="cfFeeLabel">Network fee</dt><dd id="cfFee">—</dd></div>
@@ -356,17 +356,17 @@
 
     <section class="listing" aria-labelledby="activityHeading">
       <h2 id="activityHeading" data-i18n="activity">Activity</h2>
-      <div class="tx-tools" role="group" aria-label="Filter activity">
+      <div class="tx-tools" role="group" aria-label="Filter activity" data-i18n-aria="filterActivity">
         <button type="button" class="tx-chip active" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
         <button type="button" class="tx-chip" data-filter="in" aria-pressed="false" data-i18n="received">Received</button>
         <button type="button" class="tx-chip" data-filter="out" aria-pressed="false" data-i18n="sentChip">Sent</button>
         <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false" data-i18n="exits">Exits</button>
         <span class="tx-spacer"></span>
         <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh" data-i18n="refresh">Refresh</button>
-        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv">Export CSV</button>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv" data-i18n-title="exportTitle">Export CSV</button>
       </div>
       <div class="tx-search">
-        <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity">
+        <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria">
       </div>
       <p class="err" id="activityErr" role="alert" hidden></p>
       <div class="empty" id="activityEmpty">
@@ -387,11 +387,11 @@
         <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Ye₿ente service fee is 0.25% on every send. It is collected in bulk once at least 1,000 sats has accrued by default. Smaller amounts stay in your service balance until that threshold is reached. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
       </details>
       <details>
-        <summary>Can I send to a Lightning address or LNURL?</summary>
+        <summary data-i18n="qLnurl">Can I send to a Lightning address or LNURL?</summary>
         <p>Yes. Paste or scan a Lightning address, an LNURL code, or an LNURL link in Send. Enter an amount in sats, then choose Review payment. The bridge asks the endpoint for an invoice, and the confirmation shows every cost before you pay. If the endpoint cannot be reached, the page says so and nothing is sent.</p>
       </details>
       <details>
-        <summary>What if camera scanning does not work?</summary>
+        <summary data-i18n="qCamera">What if camera scanning does not work?</summary>
         <p>Use QR photo, Paste, or type the invoice yourself. QR photo needs a browser that supports it here. Paste needs clipboard permission, or type the destination by hand. Send works the same way once the invoice is in the box.</p>
       </details>
       <details>
@@ -399,11 +399,11 @@
         <p>You do. The wallet and its keys stay on this device. This page talks only to a local bridge on your machine and can never move coins by itself.</p>
       </details>
       <details>
-        <summary>Where is my seed phrase?</summary>
+        <summary data-i18n="qSeed">Where is my seed phrase?</summary>
         <p>Your seed phrase stays on your own device. This page never asks for it. Never type it here. Back up your wallet before you fund it. The <a href="https://github.com/altradits/yebente/blob/main/docs/recovery.md">recovery guide</a> in the project repository shows how.</p>
       </details>
       <details>
-        <summary>Can I receive on a Lightning address?</summary>
+        <summary data-i18n="qLnRecv">Can I receive on a Lightning address?</summary>
         <p>Yes, on your own machine. When the local bridge sets a Lightning name, Receive shows your address, like name@this-machine, and anyone who can reach this bridge can ask it for an invoice. Payments land in the first wallet. A public address needs a public HTTPS host that stays online. This bridge only serves this machine, so the address proves the flow here. It does not work across the internet.</p>
       </details>
       <details>
@@ -426,14 +426,14 @@
 
     <section class="listing" aria-labelledby="feesHeading">
       <h2 id="feesHeading" data-i18n="fees">Fees</h2>
-      <p class="section-note"><span data-i18n="feesNote1">Total cost shown in sats before sending. Uses</span> <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol"> <span data-i18n="feesNote2">Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</span></p>
+      <p class="section-note"><span data-i18n="feesNote1">Total cost shown in sats before sending. Uses</span> <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol" data-i18n-alt="wavelengthSymbol"> <span data-i18n="feesNote2">Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</span></p>
       <div class="fees">
         <div class="row"><span class="k" data-i18n="feesTotalClientCost">Total client cost</span><span class="v" data-i18n="cappedAt1">capped at 1%</span></div>
         <div class="row"><span class="k" data-i18n="wavelengthRailFee">Wavelength rail fee</span><span class="v plain" data-i18n="railFeeValue">0.25% as quoted today</span></div>
         <div class="row"><span class="k" data-i18n="serviceFeeYe">Ye₿ente service fee</span><span class="v plain" id="feesServiceVal" data-i18n="serviceFeeValue">0.25% on every send</span></div>
         <div class="row"><span class="k" data-i18n="serviceBalance">Service balance</span><span class="v plain" id="feesAccrued">0 sats of 1,000 sats</span></div>
-        <div class="row"><span class="k">Bulk collection</span><span class="v plain" id="feesCollectAt">Service fees collect in bulk at 1,000 sats</span></div>
-        <div class="row"><span class="k"><label for="collectAtSelect">Collect at</label></span><span class="v plain"><select id="collectAtSelect" aria-label="Service fee collection threshold in sats"><option value="500">500 sats</option><option value="1000" selected>1,000 sats</option><option value="5000">5,000 sats</option></select></span></div>
+        <div class="row"><span class="k" data-i18n="bulkCollection">Bulk collection</span><span class="v plain" id="feesCollectAt">Service fees collect in bulk at 1,000 sats</span></div>
+        <div class="row"><span class="k"><label for="collectAtSelect" data-i18n="collectAt">Collect at</label></span><span class="v plain"><select id="collectAtSelect" aria-label="Service fee collection threshold in sats" data-i18n-aria="svcThresholdAria"><option value="500">500 sats</option><option value="1000" selected>1,000 sats</option><option value="5000">5,000 sats</option></select></span></div>
         <div class="row"><span class="k" data-i18n="onchainMiningFee">On-chain mining fee</span><span class="v plain" data-i18n="miningFeeValue">Quoted before sending, not capped</span></div>
       </div>
     </section>
@@ -530,7 +530,109 @@
       serviceFeeValue: "0.25% on every send",
       serviceBalance: "Service balance",
       onchainMiningFee: "On-chain mining fee",
-      miningFeeValue: "Quoted before sending, not capped"
+      miningFeeValue: "Quoted before sending, not capped",
+      noWalletConnected: "No local wallet connected",
+      chooseWallet: "Choose wallet",
+      switchUnitsTitle: "Switch units",
+      hideDigits: "Hide digits",
+      showDigits: "Show digits",
+      textSizeTitle: "Text size",
+      quickAmounts: "Quick amounts",
+      recvMemoPlaceholder: "testnet receipt",
+      lnurlLabel: "Lightning address:",
+      copyAddress: "Copy address",
+      invoiceQr: "Invoice QR code",
+      addrNamePlaceholder: "Name for the address above",
+      searchPlaceholder: "Search memo, amount, reference",
+      searchAria: "Search activity",
+      exportTitle: "Export CSV for the current filter",
+      filterActivity: "Filter activity",
+      confirmPaymentGroup: "Confirm payment",
+      wavelengthSymbol: "Wavelength symbol",
+      qLnurl: "Can I send to a Lightning address or LNURL?",
+      qCamera: "What if camera scanning does not work?",
+      qSeed: "Where is my seed phrase?",
+      qLnRecv: "Can I receive on a Lightning address?",
+      bulkCollection: "Bulk collection",
+      collectAt: "Collect at",
+      svcThresholdAria: "Service fee collection threshold in sats",
+      walletLocked: "Wallet locked · unlock to continue",
+      walletUnreachable: "Wallet unreachable",
+      connectFirstTitle: "Connect the local wallet first",
+      unlockFirstTitle: "Unlock the wallet first",
+      pendingIn: "pending in",
+      pendingOut: "pending out",
+      today: "Today",
+      yesterday: "Yesterday",
+      tomorrow: "Tomorrow",
+      txExit: "On-chain exit",
+      txBoarding: "Boarding",
+      txCompleted: "Completed",
+      txPending: "Pending",
+      txFailed: "Failed",
+      feeLabel: "Fee",
+      copied: "Copied",
+      copyFailedShort: "Copy failed",
+      rowStatus: "Status",
+      rowNote: "Note",
+      rowReason: "Reason",
+      rowAddress: "Address",
+      rowTransaction: "Transaction",
+      rowConfirmedAt: "Confirmed at block",
+      rowPhase: "Phase",
+      rowTime: "Time",
+      rowEntry: "Entry",
+      removeWord: "Remove",
+      savedAddressDefault: "Saved address",
+      busyUnlocking: "Unlocking…",
+      busyCreating: "Creating…",
+      busyLoading: "Loading…",
+      busyCheckingFee: "Checking fee…",
+      busyRefreshing: "Refreshing…",
+      busyPaying: "Paying…",
+      busyExiting: "Exiting…",
+      walletUnlocked: "Wallet unlocked.",
+      renameWalletPrompt: "Name this wallet. Leave empty to use the bridge label.",
+      enterAmountSats: "Enter a whole amount in sats.",
+      enterAmountBtc: "Enter an amount in BTC above zero.",
+      noInvoiceBack: "No invoice came back from the wallet.",
+      noBoardingBack: "No boarding address came back from the wallet.",
+      copyFailedText: "Copy failed here. Select the text and copy it manually.",
+      copyFailedAddr: "Copy failed here. Select the address and copy it manually.",
+      recvOutLn: "Lightning invoice, for Wavelength or Lightning senders",
+      recvOutOn: "On-chain address, for regular bitcoin wallets",
+      createdInvoiceFor: "Created invoice for",
+      noFeeReceive: "No fee to receive.",
+      pasteOnchainFirst: "Paste an on-chain address first.",
+      pasteInvoiceFirst: "Paste a Lightning invoice first.",
+      unknownDest: "That does not look like an invoice, address or Lightning address.",
+      invalidAddrCheck: "That address does not look valid. Check it and try again.",
+      invoiceExpiredErr: "That invoice has expired. Ask the sender for a fresh one.",
+      wrongNetwork: "That invoice is for a different network than this wallet.",
+      amountExceeds: "Amount is more than the confirmed balance.",
+      balanceUnknown: "Balance is not known yet. Wait for the wallet to connect.",
+      invalidSaveAddr: "Paste a valid on-chain address before saving.",
+      clipboardEmpty: "Clipboard is empty. Copy an invoice first.",
+      clipboardRefused: "Clipboard read was refused. Paste manually instead.",
+      lnurlHintPre: "Lightning address or LNURL. Enter an amount, then",
+      notQuoted: "Not quoted yet",
+      miningFeeAbove1: "Mining fee above 1% of this amount. Mining fees are not capped.",
+      feeAboveCap: "Fee above the 1% cap shown in Fees.",
+      railInWallet: "In wallet network",
+      railOnchain: "On-chain",
+      railLightning: "Lightning",
+      scanningHint: "Scanning… centre the QR code. Tap the preview to refocus.",
+      cameraUnsupported: "Camera scan needs Chrome or Edge here. Paste the invoice instead.",
+      cameraUnavailable: "Camera unavailable. Paste the invoice instead.",
+      qrUnsupported: "QR photo reading is not supported on this browser. Paste the invoice instead.",
+      qrNotFound: "No QR code found in that photo. Try a clearer photo or paste the invoice.",
+      qrUnreadable: "Could not read that photo. Paste the invoice instead.",
+      bridgeUnreachable: "Could not reach the local bridge. Is it running on this machine?",
+      errBalanceCover: "The wallet's confirmed balance does not cover this yet",
+      errChecksum: "That invoice did not pass its checksum. Ask the sender for a fresh one",
+      errUnreadable: "That invoice could not be read. Ask the sender for a fresh one",
+      balanceWord: "Balance",
+      switchUnitsSentence: "Switch between sats and bitcoin"
     },
     sw: {
       receive: "Pokea",
@@ -612,7 +714,109 @@
       serviceFeeValue: "0.25% kwa kila utumaji",
       serviceBalance: "Salio la huduma",
       onchainMiningFee: "Ada ya uchimbaji ya on-chain",
-      miningFeeValue: "Inatajwa kabla ya kutuma, haina kikomo"
+      miningFeeValue: "Inatajwa kabla ya kutuma, haina kikomo",
+      noWalletConnected: "Hakuna wallet ya karibu iliyounganishwa",
+      chooseWallet: "Chagua wallet",
+      switchUnitsTitle: "Badilisha vipimo",
+      hideDigits: "Ficha tarakimu",
+      showDigits: "Onyesha tarakimu",
+      textSizeTitle: "Ukubwa wa maandishi",
+      quickAmounts: "Kiasi cha haraka",
+      recvMemoPlaceholder: "risiti ya testnet",
+      lnurlLabel: "Anwani ya Lightning:",
+      copyAddress: "Nakili anwani",
+      invoiceQr: "QR ya ankara",
+      addrNamePlaceholder: "Jina la anwani iliyo hapo juu",
+      searchPlaceholder: "Tafuta maelezo, kiasi, rejea",
+      searchAria: "Tafuta shughuli",
+      exportTitle: "Hamisha CSV kwa kichujio cha sasa",
+      filterActivity: "Chuja shughuli",
+      confirmPaymentGroup: "Thibitisha malipo",
+      wavelengthSymbol: "Alama ya Wavelength",
+      qLnurl: "Je, naweza kutuma kwa anwani ya Lightning au LNURL?",
+      qCamera: "Kama kuchanganua kwa kamera hakufanyi kazi?",
+      qSeed: "Msemo wangu wa kumbukumbu uko wapi?",
+      qLnRecv: "Je, naweza kupokea kwa anwani ya Lightning?",
+      bulkCollection: "Mkusanyiko kwa wingi",
+      collectAt: "Kusanya kwa",
+      svcThresholdAria: "Kiwango cha ukusanyaji wa ada ya huduma kwa sats",
+      walletLocked: "Wallet imefungwa · fungua ili kuendelea",
+      walletUnreachable: "Wallet haifikiki",
+      connectFirstTitle: "Unganisha wallet ya karibu kwanza",
+      unlockFirstTitle: "Fungua wallet kwanza",
+      pendingIn: "inasubiri kupokelewa",
+      pendingOut: "inasubiri kutumwa",
+      today: "Leo",
+      yesterday: "Jana",
+      tomorrow: "Kesho",
+      txExit: "Kutoka on-chain",
+      txBoarding: "Kuingia",
+      txCompleted: "Imekamilika",
+      txPending: "Inasubiri",
+      txFailed: "Imeshindwa",
+      feeLabel: "Ada",
+      copied: "Imenakiliwa",
+      copyFailedShort: "Imeshindwa kunakili",
+      rowStatus: "Hali",
+      rowNote: "Maelezo",
+      rowReason: "Sababu",
+      rowAddress: "Anwani",
+      rowTransaction: "Muamala",
+      rowConfirmedAt: "Imethibitishwa kwa block",
+      rowPhase: "Awamu",
+      rowTime: "Muda",
+      rowEntry: "Ingizo",
+      removeWord: "Ondoa",
+      savedAddressDefault: "Anwani iliyohifadhiwa",
+      busyUnlocking: "Inafungua…",
+      busyCreating: "Inatengeneza…",
+      busyLoading: "Inapakia…",
+      busyCheckingFee: "Inakagua ada…",
+      busyRefreshing: "Inafanya upya…",
+      busyPaying: "Inalipa…",
+      busyExiting: "Inatoka…",
+      walletUnlocked: "Wallet imefunguliwa.",
+      renameWalletPrompt: "Ipe wallet hii jina. Acha tupu kutumia lebo ya bridge.",
+      enterAmountSats: "Ingiza kiasi kizima kwa sats.",
+      enterAmountBtc: "Ingiza kiasi kwa BTC kilicho juu ya sifuri.",
+      noInvoiceBack: "Hakuna ankara iliyorejeshwa kutoka wallet.",
+      noBoardingBack: "Hakuna anwani ya kupanda iliyorejeshwa kutoka wallet.",
+      copyFailedText: "Imeshindwa kunakili hapa. Chagua maandishi na unakili mwenyewe.",
+      copyFailedAddr: "Imeshindwa kunakili hapa. Chagua anwani na unakili mwenyewe.",
+      recvOutLn: "Ankara ya Lightning, kwa watumaji wa Wavelength au Lightning",
+      recvOutOn: "Anwani ya on-chain, kwa wallet za kawaida za bitcoin",
+      createdInvoiceFor: "Ankara imetengenezwa kwa",
+      noFeeReceive: "Hakuna ada ya kupokea.",
+      pasteOnchainFirst: "Bandika anwani ya on-chain kwanza.",
+      pasteInvoiceFirst: "Bandika ankara ya Lightning kwanza.",
+      unknownDest: "Hiyo haionekani kama ankara, anwani au anwani ya Lightning.",
+      invalidAddrCheck: "Anwani hiyo haionekani kuwa sahihi. Ikague na ujaribu tena.",
+      invoiceExpiredErr: "Ankara hiyo imeisha muda. Omba mtumaji ankara mpya.",
+      wrongNetwork: "Ankara hiyo ni ya mtandao tofauti na wallet hii.",
+      amountExceeds: "Kiasi ni kikubwa kuliko salio lililothibitishwa.",
+      balanceUnknown: "Salio halijulikani bado. Subiri wallet iunganishwe.",
+      invalidSaveAddr: "Bandika anwani sahihi ya on-chain kabla ya kuhifadhi.",
+      clipboardEmpty: "Ubao wa kunakili uko tupu. Nakili ankara kwanza.",
+      clipboardRefused: "Usomaji wa ubao umekataliwa. Bandika mwenyewe badala yake.",
+      lnurlHintPre: "Anwani ya Lightning au LNURL. Ingiza kiasi, kisha",
+      notQuoted: "Haijatajwa bado",
+      miningFeeAbove1: "Ada ya uchimbaji ni zaidi ya 1% ya kiasi hiki. Ada za uchimbaji hazina kikomo.",
+      feeAboveCap: "Ada ni zaidi ya kikomo cha 1% kinachoonyeshwa kwenye Ada.",
+      railInWallet: "Katika mtandao wa wallet",
+      railOnchain: "On-chain",
+      railLightning: "Lightning",
+      scanningHint: "Inachanganua… weka msimbo wa QR katikati. Gusa onyesho ili kuzingatia tena.",
+      cameraUnsupported: "Kuchanganua kwa kamera kunahitaji Chrome au Edge hapa. Bandika ankara badala yake.",
+      cameraUnavailable: "Kamera haipatikani. Bandika ankara badala yake.",
+      qrUnsupported: "Kusoma picha ya QR hakutumiki kwenye kivinjari hiki. Bandika ankara badala yake.",
+      qrNotFound: "Hakuna msimbo wa QR uliopatikana kwenye picha hiyo. Jaribu picha iliyo wazi zaidi au bandika ankara.",
+      qrUnreadable: "Picha hiyo haikusomeka. Bandika ankara badala yake.",
+      bridgeUnreachable: "Imeshindikana kuwasiliana na bridge ya karibu. Je, inafanya kazi kwenye mashine hii?",
+      errBalanceCover: "Salio lililothibitishwa la wallet bado halitoshi kwa hili",
+      errChecksum: "Ankara hiyo haikupita ukaguzi wake wa checksum. Omba mtumaji ankara mpya",
+      errUnreadable: "Ankara hiyo haikusomeka. Omba mtumaji ankara mpya",
+      balanceWord: "Salio",
+      switchUnitsSentence: "Badilisha kati ya sats na bitcoin"
     },
     am: {
       receive: "ተቀበል",
@@ -694,7 +898,109 @@
       serviceFeeValue: "0.25% በእያንዳንዱ ላክ",
       serviceBalance: "የአገልግሎት ቀሪ ሂሳብ",
       onchainMiningFee: "የኦን-ቼይን የማዕድን ክፍያ",
-      miningFeeValue: "ከመላኩ በፊት ይገለጻል፤ ወሰን የለውም"
+      miningFeeValue: "ከመላኩ በፊት ይገለጻል፤ ወሰን የለውም",
+      noWalletConnected: "ምንም የአካባቢ ዌሌት አልተገናኘም",
+      chooseWallet: "ዌሌት ምረጥ",
+      switchUnitsTitle: "አሃዶችን ቀይር",
+      hideDigits: "አሃዞችን ደብቅ",
+      showDigits: "አሃዞችን አሳይ",
+      textSizeTitle: "የጽሑፍ መጠን",
+      quickAmounts: "ፈጣን መጠኖች",
+      recvMemoPlaceholder: "የ testnet ደረሰኝ",
+      lnurlLabel: "የ Lightning አድራሻ:",
+      copyAddress: "አድራሻውን ቅዳ",
+      invoiceQr: "የደረሰኝ QR ኮድ",
+      addrNamePlaceholder: "ከላይ ያለው የአድራሻ ስም",
+      searchPlaceholder: "ማስታወሻ፣ መጠን፣ ማጣቀሻ ፍለጋ",
+      searchAria: "እንቅስቃሴን ፍለጋ",
+      exportTitle: "ለአሁኑ ማጣሪያ CSV ወደ ውጭ ላክ",
+      filterActivity: "እንቅስቃሴን አጣራ",
+      confirmPaymentGroup: "ክፍያውን አረጋግጥ",
+      wavelengthSymbol: "የ Wavelength ምልክት",
+      qLnurl: "ወደ Lightning አድራሻ ወይም LNURL መላክ እችላለሁ?",
+      qCamera: "የካሜራ ቃኝ ካልሰራ ምን ይሆናል?",
+      qSeed: "የዘር ሃረግ የት አለ?",
+      qLnRecv: "በ Lightning አድራሻ መቀበል እችላለሁ?",
+      bulkCollection: "በጅምላ መሰብሰብ",
+      collectAt: "የመሰብሰቢያ መጠን",
+      svcThresholdAria: "የአገልግሎት ክፍያ የመሰብሰቢያ ደረጃ በ sats",
+      walletLocked: "ዌሌቱ ተቆልፏል · ለመቀጠል ክፈት",
+      walletUnreachable: "ዌሌቱን መድረስ አልተቻለም",
+      connectFirstTitle: "በመጀመሪያ የአካባቢ ዌሌቱን ያገናኙ",
+      unlockFirstTitle: "በመጀመሪያ ዌሌቱን ክፈት",
+      pendingIn: "ገቡ በመጠባበቅ ላይ",
+      pendingOut: "ወጪ በመጠባበቅ ላይ",
+      today: "ዛሬ",
+      yesterday: "ትናንት",
+      tomorrow: "ነገ",
+      txExit: "በኦን-ቼይን መውጫ",
+      txBoarding: "መግባት",
+      txCompleted: "ተጠናቋል",
+      txPending: "በመጠባበቅ ላይ",
+      txFailed: "አልተሳካም",
+      feeLabel: "ክፍያ",
+      copied: "ተቀድቷል",
+      copyFailedShort: "መቅዳት አልተሳካም",
+      rowStatus: "ሁኔታ",
+      rowNote: "ማስታወሻ",
+      rowReason: "ምክንያት",
+      rowAddress: "አድራሻ",
+      rowTransaction: "ግብይት",
+      rowConfirmedAt: "በብሎክ ተረጋግጧል",
+      rowPhase: "ደረጃ",
+      rowTime: "ሰዓት",
+      rowEntry: "መዝገብ",
+      removeWord: "አስወግድ",
+      savedAddressDefault: "የተቀመጠ አድራሻ",
+      busyUnlocking: "በመክፈት ላይ…",
+      busyCreating: "በማዘጋጀት ላይ…",
+      busyLoading: "በመጫን ላይ…",
+      busyCheckingFee: "ክፍያውን በመፈተሽ ላይ…",
+      busyRefreshing: "እንደገና በማድስ ላይ…",
+      busyPaying: "በመክፈል ላይ…",
+      busyExiting: "በመውጣት ላይ…",
+      walletUnlocked: "ዌሌቱ ተከፍቷል።",
+      renameWalletPrompt: "ለዚህ ዌሌት ስም ሰጥ። ባዶ ከሆነ የድልድይ መለያ ይጠቅማል።",
+      enterAmountSats: "ሙሉ መጠንን በ sats ያስገቡ።",
+      enterAmountBtc: "ከዜሮ በላይ በBTC መጠን ያስገቡ።",
+      noInvoiceBack: "ከዌሌቱ ምንም ደረሰኝ አልመጣም።",
+      noBoardingBack: "ከዌሌቱ የሚገባበት አድራሻ አልመጣም።",
+      copyFailedText: "እዚህ ላይ መቅዳት አልተሳካም። ጽሑፉን ምረጥና እራስዎ ቅዱ።",
+      copyFailedAddr: "እዚህ ላይ መቅዳት አልተሳካም። አድራሻውን ምረጥና እራስዎ ቅዱ።",
+      recvOutLn: "የ Lightning ደረሰኝ፤ ለ Wavelength ወይም Lightning ላኪዎች",
+      recvOutOn: "የኦን-ቼይን አድራሻ፤ ለመደበኛ የቢትኮይን ዌሌቶች",
+      createdInvoiceFor: "የተዘጋጀ ደረሰኝ ለ",
+      noFeeReceive: "ለመቀበል ክፍያ የለም።",
+      pasteOnchainFirst: "በመጀመሪያ የኦን-ቼይን አድራሻን ለጥፍ።",
+      pasteInvoiceFirst: "በመጀመሪያ የ Lightning ደረሰኝን ለጥፍ።",
+      unknownDest: "ይህ እንደ ደረሰኝ፣ አድራሻ ወይም የ Lightning አድራሻ አይመስልም።",
+      invalidAddrCheck: "ይህ አድራሻ ትክክል አይመስልም። እንደገና ፈትሽና ሞክር።",
+      invoiceExpiredErr: "ይህ ደረሰኝ ጊዜው አልፏል። ከላኪው አዲስ ደረሰኝ ጠይቅ።",
+      wrongNetwork: "ይህ ደረሰኝ ከዚህ ዌሌት የተለየ አውታረ መረብ ጋር ነው።",
+      amountExceeds: "መጠኑ ከተረጋገጠው ሂሳብ ቀሪ በላይ ነው።",
+      balanceUnknown: "ሂሳብ ቀሪው ገና አልታወቀም። ዌሌቱ እስኪገናኝ ጠብቅ።",
+      invalidSaveAddr: "ከመቀመጥዎ በፊት ትክክለኛ የኦን-ቼይን አድራሻን ለጥፍ።",
+      clipboardEmpty: "የቅጂ ሰሌዳው ባዶ ነው። በመጀመሪያ ደረሰኝ ቅዳ።",
+      clipboardRefused: "የቅጂ ሰሌዳውን ማንበብ ተከልክሏል። ይልቅ በእራስዎ ለጥፍ።",
+      lnurlHintPre: "የ Lightning አድራሻ ወይም LNURL። መጠን ያስገቡ፤ ከዚያ",
+      notQuoted: "ገና አልተገለጸም",
+      miningFeeAbove1: "የማዕድን ክፍያ ከዚህ መጠን 1% በላይ ነው። የማዕድን ክፍያዎች ወሰን የላቸውም።",
+      feeAboveCap: "ክፍያው በክፍያዎች ውስጥ በተገለጸው የ1% ወሰን በላይ ነው።",
+      railInWallet: "በዌሌት አውታረ መረብ",
+      railOnchain: "ኦን-ቼይን",
+      railLightning: "Lightning",
+      scanningHint: "በቃኙ ላይ… የ QR ኮድን መሃል አድርጎ አስቀምጥ። እንደገና ለማነጣጠር ቅድመ እይታውን መታ ያድርጉ።",
+      cameraUnsupported: "የካሜራ ቃኝ እዚህ Chrome ወይም Edge ይጠይቃል። ይልቅ ደረሰኙን ለጥፍ።",
+      cameraUnavailable: "ካሜራው አይገኝም። ይልቅ ደረሰኙን ለጥፍ።",
+      qrUnsupported: "የ QR ፎቶ ማንበብ በዚህ አሳሽ አይደገፍም። ይልቅ ደረሰኙን ለጥፍ።",
+      qrNotFound: "በዚያ ፎቶ ላይ የ QR ኮድ አልተገኘም። የበለጠ ግልጽ ፎቶ ሞክር ወይም ደረሰኙን ለጥፍ።",
+      qrUnreadable: "ዚያ ፎቶ ማንበብ አልተቻለም። ይልቅ ደረሰኙን ለጥፍ።",
+      bridgeUnreachable: "ከአካባቢ ድልድዩ ጋር መገናኘት አልተቻለም። በዚህ ማሽን ላይ እየሰራ ነው?",
+      errBalanceCover: "የዌሌቱ የተረጋገጠ ሂሳብ ቀሪ ለዚህ ገና አይበጅም",
+      errChecksum: "ይህ ደረሰኝ የ checksum ፍተሻውን አልተሳካም። ከላኪው አዲስ ደረሰኝ ጠይቅ",
+      errUnreadable: "ይህ ደረሰኝ ማንበብ አልተቻለም። ከላኪው አዲስ ደረሰኝ ጠይቅ",
+      balanceWord: "ሂሳብ ቀሪ",
+      switchUnitsSentence: "በ sats እና በ bitcoin መካከል ቀይር"
     }
   };
   var LANGS = ["en", "sw", "am"];
@@ -719,7 +1025,18 @@
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    if (typeof renderActivity === "function" && typeof S !== "undefined" && S) renderActivity();
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-i18n-placeholder")); });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) { el.title = t(el.getAttribute("data-i18n-title")); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.getAttribute("data-i18n-alt")); });
+    if (typeof renderActivity === "function" && typeof S !== "undefined" && S) {
+      renderActivity();
+      if (typeof renderRecent === "function") renderRecent();
+      if (typeof applyBalance === "function") applyBalance();
+      document.querySelectorAll("#walletSwitcher button").forEach(function (b) { b.textContent = walletLabel(b.getAttribute("data-wallet")); });
+      if (typeof eye !== "undefined" && eye) { eye.setAttribute("aria-label", S.hidden ? t("showDigits") : t("hideDigits")); eye.title = S.hidden ? t("showDigits") : t("hideDigits"); }
+      if (typeof tagEl !== "undefined" && tagEl && S.walletUiMode && S.walletUiMode !== "ready") tagEl.textContent = S.walletUiMode === "locked" ? t("walletLocked") : t("walletUnreachable");
+    }
   }
   function setLang(next) {
     yeLang = LANGS.indexOf(next) !== -1 ? next : "en";
@@ -738,9 +1055,9 @@
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
-    eye.setAttribute("aria-label", "Show digits");
+    eye.setAttribute("aria-label", t("showDigits"));
     eye.setAttribute("aria-expanded", "false");
-    eye.title = "Show digits";
+    eye.title = t("showDigits");
   }
   // Device-local switcher labels: walletN reads as Wallet N, any other
   // configured id labels itself. Labels never leave this device.
@@ -751,7 +1068,7 @@
     } catch (e) { /* Storage unavailable: bridge label or Wallet N below. */ }
     if (S.walletLabels && S.walletLabels[id]) return S.walletLabels[id];
     var m = /^wallet(\d+)$/.exec(String(id || ""));
-    return m ? "Wallet " + m[1] : String(id || "");
+    if (m) { var wk = "wallet" + m[1]; var wv = t(wk); return wv !== wk ? wv : "Wallet " + m[1]; } return String(id || "");
   }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function fmtBtc(sats) {
@@ -802,7 +1119,7 @@
     else if (S.unit === "btc") text = fmtBtc(S.confirmed) + " BTC";
     else text = fmt(S.confirmed) + " sats";
     balanceEl.textContent = text;
-    balanceEl.setAttribute("aria-label", "Balance " + text + ". Switch between sats and bitcoin");
+    balanceEl.setAttribute("aria-label", t("balanceWord") + " " + text + ". " + t("switchUnitsSentence"));
   }
   balanceEl.addEventListener("click", function () {
     var recvEl0 = document.getElementById("recvAmt");
@@ -823,9 +1140,9 @@
     S.hidden = !S.hidden;
     try { localStorage.setItem("yebente-hidden", S.hidden ? "1" : "0"); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
     applyBalance();
-    eye.setAttribute("aria-label", S.hidden ? "Show digits" : "Hide digits");
+    eye.setAttribute("aria-label", S.hidden ? t("showDigits") : t("hideDigits"));
     eye.setAttribute("aria-expanded", S.hidden ? "false" : "true");
-    eye.title = S.hidden ? "Show digits" : "Hide digits";
+    eye.title = S.hidden ? t("showDigits") : t("hideDigits");
   });
   try {
     if (!localStorage.getItem("yebente-started")) {
@@ -866,7 +1183,7 @@
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch (e) {
-      var netErr = new Error("Could not reach the local bridge. Is it running on this machine?");
+      var netErr = new Error(t("bridgeUnreachable"));
       netErr.status = 0;
       throw netErr;
     }
@@ -894,12 +1211,12 @@
   }
   function txKindLabel(k) {
     var c = cleanLabel(k).toUpperCase();
-    var m = { RECV: "Received", SEND: "Sent", EXIT: "On-chain exit", DEPOSIT: "Boarding" };
-    return m[c] || cleanLabel(k).toLowerCase() || "Activity";
+    var m = { RECV: t("received"), SEND: t("sentChip"), EXIT: t("txExit"), DEPOSIT: t("txBoarding") };
+    return m[c] || cleanLabel(k).toLowerCase() || t("activity");
   }
   function txStatusLabel(s) {
     var c = cleanLabel(s).toUpperCase();
-    var m = { COMPLETE: "Completed", PENDING: "Pending", FAILED: "Failed" };
+    var m = { COMPLETE: t("txCompleted"), PENDING: t("txPending"), FAILED: t("txFailed") };
     return m[c] || cleanLabel(s).toLowerCase();
   }
   function shortText(v, head, tail) {
@@ -910,9 +1227,9 @@
     var d = new Date(ts);
     var startOf = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
     var diff = Math.round((startOf(new Date()) - startOf(d)) / 86400000);
-    if (diff === 0) return "Today";
-    if (diff === 1) return "Yesterday";
-    if (diff === -1) return "Tomorrow";
+    if (diff === 0) return t("today");
+    if (diff === 1) return t("yesterday");
+    if (diff === -1) return t("tomorrow");
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
   function txMatches(e) {
@@ -977,7 +1294,7 @@
       var st = e.status ? txStatusLabel(e.status) : "";
       if (st) bits.push(st);
       if (e.note) bits.push(String(e.note));
-      bits.push("Fee " + fmtAmt(fee));
+      bits.push(t("feeLabel") + " " + fmtAmt(fee));
       if (tsMs) bits.push(new Date(tsMs).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
       var sub = document.createElement("span");
       sub.className = "tx-sub";
@@ -996,7 +1313,7 @@
           var cp = document.createElement("button");
           cp.type = "button";
           cp.className = "ref-copy";
-          cp.textContent = "Copy";
+          cp.textContent = t("copy");
           cp.setAttribute("aria-label", "Copy full " + k.toLowerCase());
           cp.addEventListener("click", async function () {
             var ok = false;
@@ -1011,27 +1328,27 @@
                 ta.remove();
               } catch (e2) { ok = false; }
             }
-            cp.textContent = ok ? "Copied" : "Copy failed";
-            setTimeout(function () { cp.textContent = "Copy"; }, 1500);
+            cp.textContent = ok ? t("copied") : t("copyFailedShort");
+            setTimeout(function () { cp.textContent = t("copy"); }, 1500);
           });
           dd.appendChild(document.createTextNode(" "));
           dd.appendChild(cp);
         }
         dl.appendChild(dt); dl.appendChild(dd);
       };
-      addRow("Status", st);
-      addRow("Fee", fmtAmt(fee));
-      if (e.note) addRow("Note", String(e.note));
-      if (e.failure_reason) addRow("Reason", String(e.failure_reason));
+      addRow(t("rowStatus"), st);
+      addRow(t("feeLabel"), fmtAmt(fee));
+      if (e.note) addRow(t("rowNote"), String(e.note));
+      if (e.failure_reason) addRow(t("rowReason"), String(e.failure_reason));
       var addr = (e.request && e.request.onchain_address && e.request.onchain_address.address) || e.counterparty || "";
-      if (addr) addRow("Address", shortText(addr, 14, 6), addr);
+      if (addr) addRow(t("rowAddress"), shortText(addr, 14, 6), addr);
       var prog = e.progress || {};
-      if (prog.txid) addRow("Transaction", shortText(prog.txid, 12, 6), prog.txid);
-      if (prog.confirmation_height) addRow("Confirmed at block", String(prog.confirmation_height));
-      if (prog.phase_label) addRow("Phase", String(prog.phase_label).replace(/^WALLET_ENTRY_PHASE_/, "").toLowerCase());
+      if (prog.txid) addRow(t("rowTransaction"), shortText(prog.txid, 12, 6), prog.txid);
+      if (prog.confirmation_height) addRow(t("rowConfirmedAt"), String(prog.confirmation_height));
+      if (prog.phase_label) addRow(t("rowPhase"), String(prog.phase_label).replace(/^WALLET_ENTRY_PHASE_/, "").toLowerCase());
       if (prog.vtxo_outpoint) addRow("VTXO", shortText(prog.vtxo_outpoint, 12, 6), prog.vtxo_outpoint);
-      if (tsMs) addRow("Time", new Date(tsMs).toLocaleString("en-GB"));
-      if (e.id) addRow("Entry", shortText(e.id, 12, 6), e.id);
+      if (tsMs) addRow(t("rowTime"), new Date(tsMs).toLocaleString("en-GB"));
+      if (e.id) addRow(t("rowEntry"), shortText(e.id, 12, 6), e.id);
       det.appendChild(dl);
       li.appendChild(det);
       btn.addEventListener("click", function () {
@@ -1104,7 +1421,7 @@
     var btn = this;
     var errEl = document.getElementById("activityErr");
     showErr(errEl, "");
-    busy(btn, true, "Refreshing…");
+    busy(btn, true, t("busyRefreshing"));
     try { await loadActivity(); }
     catch (e) { showErr(errEl, e.message); }
     finally { busy(btn, false, t("refresh")); }
@@ -1142,14 +1459,15 @@
     // unlock row, the Receive/Send enablement, and the status line,
     // so every state (first load, switch, unlock) renders the same.
     var ready = mode === "ready";
+    S.walletUiMode = ready ? "ready" : mode;
     document.getElementById("unlockRow").hidden = ready;
     [document.getElementById("recvBtn"), document.getElementById("sendBtn")].forEach(function (b) {
       b.disabled = !ready;
-      b.title = ready ? "" : (mode === "locked" ? "Unlock the wallet first" : "Connect the local wallet first");
+      b.title = ready ? "" : (mode === "locked" ? t("unlockFirstTitle") : t("connectFirstTitle"));
     });
     if (!ready) {
       S.confirmed = null;
-      tagEl.textContent = mode === "locked" ? "Wallet locked · unlock to continue" : "Wallet unreachable";
+      tagEl.textContent = mode === "locked" ? t("walletLocked") : t("walletUnreachable");
       tagEl.classList.remove("ready");
       applyBalance();
     }
@@ -1168,8 +1486,8 @@
     var pin = Number(bal.pending_in_sat || 0);
     var pout = Number(bal.pending_out_sat || 0);
     var bits = ["Signet · " + walletLabel(S.wallet)];
-    if (pin > 0) bits.push(fmt(pin) + " pending in");
-    if (pout > 0) bits.push(fmt(pout) + " pending out");
+    if (pin > 0) bits.push(fmt(pin) + " " + t("pendingIn"));
+    if (pout > 0) bits.push(fmt(pout) + " " + t("pendingOut"));
     tagEl.textContent = bits.join(" · ");
     tagEl.classList.add("ready");
     applyBalance();
@@ -1201,7 +1519,7 @@
     lastEchoAmt = amtVal || 0;
     lastEchoMemo = memo || "";
     if (!amtVal) { el.hidden = true; el.textContent = ""; return; }
-    el.textContent = "Created invoice for " + fmtAmt(amtVal) + "." + (memo ? " Memo: " + memo : "") + " No fee to receive.";
+    el.textContent = t("createdInvoiceFor") + " " + fmtAmt(amtVal) + "." + (memo ? " " + t("memo") + ": " + memo : "") + " " + t("noFeeReceive");
     el.hidden = false;
   }
   // Expiry is read from the invoice itself: bech32 words after the
@@ -1319,7 +1637,7 @@
           var renameId = b.getAttribute("data-wallet");
           var currentName = "";
           try { currentName = localStorage.getItem("yebente-wlabel-" + renameId) || ""; } catch (e) { /* Storage unavailable. */ }
-          var asked = window.prompt("Name this wallet. Leave empty to use the bridge label.", currentName || walletLabel(renameId));
+          var asked = window.prompt(t("renameWalletPrompt"), currentName || walletLabel(renameId));
           if (asked === null) return;
           try {
             if (asked.trim()) localStorage.setItem("yebente-wlabel-" + renameId, asked.trim().slice(0, 32));
@@ -1358,10 +1676,10 @@
     document.getElementById("unlockBtn").addEventListener("click", async function () {
       var statusEl = document.getElementById("unlockStatus");
       statusEl.hidden = false;
-      statusEl.textContent = "Unlocking…";
+      statusEl.textContent = t("busyUnlocking");
       try {
         await api("/bridge/" + S.wallet + "/unlock", {});
-        statusEl.textContent = "Wallet unlocked.";
+        statusEl.textContent = t("walletUnlocked");
         await refreshWallet();
       } catch (e) { statusEl.textContent = e.message; }
     });
@@ -1369,15 +1687,15 @@
     document.getElementById("recvCreate").addEventListener("click", async function () {
       var btn = this;
       var amt = parseAmtInput(document.getElementById("recvAmt"));
-      if (!(amt > 0)) return showErr(recvErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats.");
+      if (!(amt > 0)) return showErr(recvErr, S.unit === "btc" ? t("enterAmountBtc") : t("enterAmountSats"));
       showErr(recvErr, "");
-      busy(btn, true, "Creating…");
+      busy(btn, true, t("busyCreating"));
       try {
         var memo = document.getElementById("recvMemo").value.trim();
         var d = await api("/bridge/" + S.wallet + "/recv", memo ? { amt: amt, memo: memo } : { amt: amt });
         var inv = findInvoice(d);
-        if (!inv) throw new Error("No invoice came back from the wallet.");
-        setRecvOut("Lightning invoice, for Wavelength or Lightning senders", inv);
+        if (!inv) throw new Error(t("noInvoiceBack"));
+        setRecvOut(t("recvOutLn"), inv);
         document.getElementById("recvBoardNote").hidden = true;
         setRecvEcho(amt, memo);
         setRecvExpiry(inv);
@@ -1389,12 +1707,12 @@
     document.getElementById("recvBoard").addEventListener("click", async function () {
       var btn = this;
       showErr(recvErr, "");
-      busy(btn, true, "Loading…");
+      busy(btn, true, t("busyLoading"));
       try {
         var d = await api("/bridge/" + S.wallet + "/recv", { onchain: true });
         var addr = findAddress(d) || d.address || "";
-        if (!addr) throw new Error("No boarding address came back from the wallet.");
-        setRecvOut("On-chain address, for regular bitcoin wallets", addr);
+        if (!addr) throw new Error(t("noBoardingBack"));
+        setRecvOut(t("recvOutOn"), addr);
         document.getElementById("recvBoardNote").hidden = false;
         setRecvEcho(null, "");
         setRecvExpiry(null);
@@ -1424,8 +1742,8 @@
       catch (e) {
         try { out.select(); copied = document.execCommand("copy"); } catch (e2) { copied = false; }
       }
-      if (!copied) return showErr(recvErr, "Copy failed here. Select the text and copy it manually.");
-      btn.textContent = "Copied";
+      if (!copied) return showErr(recvErr, t("copyFailedText"));
+      btn.textContent = t("copied");
       setTimeout(function () { btn.textContent = t("copy"); }, 1500);
     });
 
@@ -1444,9 +1762,9 @@
           ta.remove();
         } catch (e2) { copied = false; }
       }
-      if (!copied) return showErr(recvErr, "Copy failed here. Select the address and copy it manually.");
-      btn.textContent = "Copied";
-      setTimeout(function () { btn.textContent = "Copy address"; }, 1500);
+      if (!copied) return showErr(recvErr, t("copyFailedAddr"));
+      btn.textContent = t("copied");
+      setTimeout(function () { btn.textContent = t("copyAddress"); }, 1500);
     });
 
     // Pasted-invoice readout: amount from the invoice prefix, memo
@@ -1520,7 +1838,7 @@
       if (info.description) bits.push(info.description.slice(0, 80));
       if (info.expiryUnix) bits.push(info.expiryUnix < Math.floor(Date.now() / 1000) ? "expired" : "Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       var resolvable = parsePayload(document.getElementById("sendInv").value).kind === "lnurl";
-      if (!bits.length && resolvable) bits.push("Lightning address or LNURL. Enter an amount, then Review payment.");
+      if (!bits.length && resolvable) bits.push(t("lnurlHintPre") + " " + t("reviewPayment") + ".");
       if (amtRow) amtRow.hidden = !resolvable;
       el.textContent = bits.join(" · ");
       el.hidden = !bits.length;
@@ -1537,10 +1855,10 @@
       try {
         var text = await navigator.clipboard.readText();
         var dest = String(text || "").trim();
-        if (!dest) return showErr(sendErr, "Clipboard is empty. Copy an invoice first.");
+        if (!dest) return showErr(sendErr, t("clipboardEmpty"));
         applyScannedPayload(dest);
         showErr(sendErr, "");
-      } catch (e) { showErr(sendErr, "Clipboard read was refused. Paste manually instead."); }
+      } catch (e) { showErr(sendErr, t("clipboardRefused")); }
     });
     var sendAmtEl = document.getElementById("sendAmt");
     function syncSendQuick() {
@@ -1556,7 +1874,7 @@
     });
     sendAmtEl.addEventListener("input", syncSendQuick);
     document.getElementById("sendMax").addEventListener("click", function () {
-      if (S.confirmed === null) return showErr(sendErr, "Balance is not known yet. Wait for the wallet to connect.");
+      if (S.confirmed === null) return showErr(sendErr, t("balanceUnknown"));
       setAmtInput(sendAmtEl, S.confirmed);
       syncSendQuick();
       showErr(sendErr, "");
@@ -1633,10 +1951,10 @@
     }
     function plainDaemonError(msg) {
       var m = String(msg || "");
-      if (/live VTXOs cover/i.test(m)) return "The wallet's confirmed balance does not cover this yet";
-      if (/checksum failed/i.test(m)) return "That invoice did not pass its checksum. Ask the sender for a fresh one";
-      if (/not for current active network/i.test(m)) return "That invoice is for a different network than this wallet";
-      if (/decode invoice/i.test(m)) return "That invoice could not be read. Ask the sender for a fresh one";
+      if (/live VTXOs cover/i.test(m)) return t("errBalanceCover");
+      if (/checksum failed/i.test(m)) return t("errChecksum");
+      if (/not for current active network/i.test(m)) return t("wrongNetwork");
+      if (/decode invoice/i.test(m)) return t("errUnreadable");
       return m;
     }
     function applyScannedPayload(raw) {
@@ -1662,9 +1980,9 @@
     }
     function railLabel(r) {
       var s = String(r || "").toUpperCase();
-      if (s.indexOf("ARK") !== -1) return "In wallet network";
-      if (s.indexOf("ON_CHAIN") !== -1 || s.indexOf("ONCHAIN") !== -1) return "On-chain";
-      if (s.indexOf("LIGHTNING") !== -1 || s.indexOf("OFFCHAIN") !== -1) return "Lightning";
+      if (s.indexOf("ARK") !== -1) return t("railInWallet");
+      if (s.indexOf("ON_CHAIN") !== -1 || s.indexOf("ONCHAIN") !== -1) return t("railOnchain");
+      if (s.indexOf("LIGHTNING") !== -1 || s.indexOf("OFFCHAIN") !== -1) return t("railLightning");
       return s ? s.replace(/_/g, " ").toLowerCase() : "";
     }
     // Service fee (docs/revenue.md): 0.25% pilot rate (benchmarked
@@ -1749,7 +2067,7 @@
       var fee = feeKnown ? Number(p.expected_fee_sat || 0) : 0;
       document.getElementById("cfAmount").textContent = fmtAmt(Math.abs(amount));
       document.getElementById("cfFeeLabel").textContent = sendMode.checked ? t("miningFee") : t("networkFee");
-      document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : "Not quoted yet";
+      document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : t("notQuoted");
       var svcRailSat = feeKnown && !sendMode.checked ? fee : 0;
       var svc = serviceFeeSat(amount, svcRailSat);
       var svcAddr = serviceAddress();
@@ -1771,8 +2089,8 @@
       if (p && p.warning) bits.push(String(p.warning));
       if (feeKnown && amount > 0 && fee * 100 > Math.abs(amount)) {
         bits.push(sendMode.checked
-          ? "Mining fee above 1% of this amount. Mining fees are not capped."
-          : "Fee above the 1% cap shown in Fees.");
+          ? t("miningFeeAbove1")
+          : t("feeAboveCap"));
       }
       if (svcHeld) bits.push(fmtAmt(svcAfter) + " in service fees is held for mainnet collection.");
       else if (svc > 0) bits.push(svcBulk
@@ -1801,6 +2119,8 @@
       document.getElementById("sendLabel").textContent = sendMode.checked ? t("onchainAddress") : t("lightningInvoice");
       document.getElementById("sendPay").textContent = payLabel();
       if (typeof scanBtn !== "undefined" && scanBtn) scanBtn.textContent = (typeof scanStream !== "undefined" && scanStream) ? t("stopScanning") : t("scanInvoiceQr");
+      updateSendInvInfo();
+      renderAddrBook();
       if (lastConfirm && !sendConfirmEl.hidden) renderConfirm(lastConfirm.p, lastConfirm.amtVal);
     });
     ["sendInv", "sendAmt"].forEach(function (id) {
@@ -1840,7 +2160,7 @@
         del.type = "button";
         del.className = "addr-del";
         del.textContent = "×";
-        del.setAttribute("aria-label", "Remove " + entry.name);
+        del.setAttribute("aria-label", t("removeWord") + " " + entry.name);
         del.addEventListener("click", function () {
           addrBook.splice(idx, 1);
           storeAddrBook(addrBook);
@@ -1853,9 +2173,9 @@
     }
     document.getElementById("addrSave").addEventListener("click", function () {
       var addr = document.getElementById("sendInv").value.trim();
-      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr) || !bech32ChecksumValid(addr)) return showErr(sendErr, "Paste a valid on-chain address before saving.");
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr) || !bech32ChecksumValid(addr)) return showErr(sendErr, t("invalidSaveAddr"));
       var nameEl = document.getElementById("addrName");
-      var name = nameEl.value.trim().slice(0, 40) || "Saved address";
+      var name = nameEl.value.trim().slice(0, 40) || t("savedAddressDefault");
       addrBook = addrBook.filter(function (e) { return e.address !== addr; });
       addrBook.unshift({ name: name, address: addr });
       addrBook = addrBook.slice(0, 20);
@@ -1875,25 +2195,25 @@
       if (onchain && parsedDest.address) dest = parsedDest.address;
       if (!onchain && parsedDest.lightning) dest = parsedDest.lightning;
       destEl.value = dest;
-      if (!dest) return showErr(sendErr, onchain ? "Paste an on-chain address first." : "Paste a Lightning invoice first.");
-      if (parsedDest.kind === "unknown") return showErr(sendErr, "That does not look like an invoice, address or Lightning address.");
+      if (!dest) return showErr(sendErr, onchain ? t("pasteOnchainFirst") : t("pasteInvoiceFirst"));
+      if (parsedDest.kind === "unknown") return showErr(sendErr, t("unknownDest"));
       var amtVal = 0;
       if (onchain) {
         amtVal = parseAmtInput(document.getElementById("sendAmt"));
         if (!(amtVal > 0) && parsedDest.amountSat) { amtVal = parsedDest.amountSat; setAmtInput(document.getElementById("sendAmt"), amtVal); }
-        if (!(amtVal > 0)) return showErr(sendErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats.");
-        if (S.confirmed !== null && amtVal > S.confirmed) return showErr(sendErr, "Amount is more than the confirmed balance.");
-        if (!bech32ChecksumValid(dest)) return showErr(sendErr, "That address does not look valid. Check it and try again.");
+        if (!(amtVal > 0)) return showErr(sendErr, S.unit === "btc" ? t("enterAmountBtc") : t("enterAmountSats"));
+        if (S.confirmed !== null && amtVal > S.confirmed) return showErr(sendErr, t("amountExceeds"));
+        if (!bech32ChecksumValid(dest)) return showErr(sendErr, t("invalidAddrCheck"));
       }
       showErr(sendErr, "");
       sendResult.hidden = true;
       hideConfirm();
-      busy(btn, true, "Checking fee…");
+      busy(btn, true, t("busyCheckingFee"));
       try {
         if (!onchain && (!/^ln/i.test(dest) || /^lnurl1/i.test(dest))) {
           var rAmt = parseAmtInput(document.getElementById("sendAmt"));
-          if (!(rAmt > 0)) { showErr(sendErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats."); return; }
-          if (S.confirmed !== null && rAmt > S.confirmed) { showErr(sendErr, "Amount is more than the confirmed balance."); return; }
+          if (!(rAmt > 0)) { showErr(sendErr, S.unit === "btc" ? t("enterAmountBtc") : t("enterAmountSats")); return; }
+          if (S.confirmed !== null && rAmt > S.confirmed) { showErr(sendErr, t("amountExceeds")); return; }
           var rd = await api("/bridge/resolve", { input: dest, amt: rAmt });
           dest = rd.invoice;
           destEl.value = dest;
@@ -1901,10 +2221,10 @@
         }
         if (!onchain) {
           var invInfo = decodeInvoiceInfo(dest);
-          if (invInfo.expiryUnix && invInfo.expiryUnix < Math.floor(Date.now() / 1000)) { showErr(sendErr, "That invoice has expired. Ask the sender for a fresh one."); return; }
+          if (invInfo.expiryUnix && invInfo.expiryUnix < Math.floor(Date.now() / 1000)) { showErr(sendErr, t("invoiceExpiredErr")); return; }
           var invNet = /^lnbc1/i.test(dest) ? "mainnet" : (/^lntb/i.test(dest) || /^lnbcrt/i.test(dest) ? "testnet" : null);
-          if (invNet && S.network && ((invNet === "mainnet") !== (S.network === "mainnet"))) { showErr(sendErr, "That invoice is for a different network than this wallet."); return; }
-          if (invInfo.amountSat > 0 && S.confirmed !== null && invInfo.amountSat > S.confirmed) { showErr(sendErr, "Amount is more than the confirmed balance."); return; }
+          if (invNet && S.network && ((invNet === "mainnet") !== (S.network === "mainnet"))) { showErr(sendErr, t("wrongNetwork")); return; }
+          if (invInfo.amountSat > 0 && S.confirmed !== null && invInfo.amountSat > S.confirmed) { showErr(sendErr, t("amountExceeds")); return; }
         }
         var payload = onchain
           ? { onchain: true, address: dest, amt: amtVal, preview: true }
@@ -1935,7 +2255,7 @@
       var payload = pendingSend;
       var onchain = payload.onchain === true;
       showErr(sendErr, "");
-      busy(btn, true, onchain ? "Exiting…" : "Paying…");
+      busy(btn, true, onchain ? t("busyExiting") : t("busyPaying"));
       var lc = lastConfirm || {};
       try {
         var d = await api("/bridge/" + S.wallet + "/send", payload);
@@ -2046,13 +2366,13 @@
         if (capsNow.focusMode && capsNow.focusMode.includes("continuous")) {
           await scanTrack.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
         }
-        setScanStatus("Scanning… centre the QR code. Tap the preview to refocus.");
+        setScanStatus(t("scanningHint"));
       } catch (e) {}
     });
     scanBtn.addEventListener("click", async function () {
       if (scanStream) { stopScan(); return; }
       if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showErr(sendErr, "Camera scan needs Chrome or Edge here. Paste the invoice instead.");
+        showErr(sendErr, t("cameraUnsupported"));
         return;
       }
       try {
@@ -2087,7 +2407,7 @@
           }
         }
         scanBtn.textContent = t("stopScanning");
-        setScanStatus("Scanning… centre the QR code. Tap the preview to refocus.");
+        setScanStatus(t("scanningHint"));
         var detector = new BarcodeDetector({ formats: ["qr_code"] });
         var lastTime = -1;
         var busy = false;
@@ -2121,7 +2441,7 @@
         }
         schedule();
       } catch (e) {
-        showErr(sendErr, "Camera unavailable. Paste the invoice instead.");
+        showErr(sendErr, t("cameraUnavailable"));
         stopScan();
       }
     });
@@ -2134,7 +2454,7 @@
         var file = scanFile.files && scanFile.files[0];
         scanFile.value = "";
         if (!file) return;
-        if (!("BarcodeDetector" in window)) return showErr(sendErr, "QR photo reading is not supported on this browser. Paste the invoice instead.");
+        if (!("BarcodeDetector" in window)) return showErr(sendErr, t("qrUnsupported"));
         try {
           var detector = new BarcodeDetector({ formats: ["qr_code"] });
           var codes = [];
@@ -2158,9 +2478,9 @@
             showErr(sendErr, "");
             document.getElementById("sendAmt").focus();
           } else {
-            showErr(sendErr, "No QR code found in that photo. Try a clearer photo or paste the invoice.");
+            showErr(sendErr, t("qrNotFound"));
           }
-        } catch (e) { showErr(sendErr, "Could not read that photo. Paste the invoice instead."); }
+        } catch (e) { showErr(sendErr, t("qrUnreadable")); }
       });
     }
 

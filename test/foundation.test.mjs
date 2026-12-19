@@ -103,7 +103,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /setWalletUi/, "wallet states render through one component function");
   assert.match(html, /tx-details/, "activity rows carry expandable transaction details");
   assert.match(html, /tx-group/, "activity rows group by day");
-  assert.match(html, /"Fee "/, "activity subline shows the fee");
+  assert.match(html, /t\("feeLabel"\) \+ " " \+ fmtAmt\(fee\)/, "activity subline shows the fee");
   // Batch guards: real Ye₿ente logo, send fee preview + confirmation,
   // balance unit toggle, activity filter/refresh/export tools.
   assert.match(html, /src="\/logo\.png"/, "header carries the real Ye₿ente logo");
@@ -166,7 +166,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /On-chain mining fee/, "fees panel scopes the 1% cap");
   assert.match(html, /id="cfFeeLabel"/, "confirmation labels the fee kind");
   assert.match(html, /Mining fees are not capped/, "mining fee warning explains the cap");
-  assert.match(html, /addRow\("Fee", fmtAmt\(fee\)\)/, "activity detail fee follows the unit");
+  assert.match(html, /addRow\(t\("feeLabel"\), fmtAmt\(fee\)\)/, "activity detail fee follows the unit");
   assert.match(html, /id="recvBoardNote"/, "boarding receive warns of the operator fee");
   // Revenue loop guards: cap-aware service fee math, waive
   // threshold, itemized confirmation, honest collection
@@ -756,7 +756,9 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
   assert.doesNotMatch(block, /—/, "no em-dashes in translated chrome");
   // Every dictionary key reaches the page, via data-i18n or a t() lookup.
   const used = new Set([
-    ...[...html.matchAll(/data-i18n="(\w+)"/g)].map((m) => m[1]),
+    // Text keys ride data-i18n; attribute keys ride data-i18n-placeholder,
+    // data-i18n-title, data-i18n-aria, or data-i18n-alt (issue #41 audit).
+    ...[...html.matchAll(/data-i18n(?:-\w+)?="(\w+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\bt\("(\w+)"\)/g)].map((m) => m[1]),
   ]);
   // wallet1/wallet2 labels are built dynamically from configured ids by
