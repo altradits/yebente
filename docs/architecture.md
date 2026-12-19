@@ -44,6 +44,41 @@ or under 1%. No hidden spread. How the service fee is collected is
 pilot-stage design (see VERSIONS.md v0.4); the cap and itemization
 are foundation rules.
 
+The cap covers the rail fee and the YeBente service fee on
+wallet-network payments only. Bitcoin mining fees sit outside
+it, because miners are paid by the network, not by Wavelength
+or YeBente. Five different costs are easy to confuse:
+
+| Cost | When | How priced | Signet observation |
+|---|---|---|---|
+| Rail fee | wallet-network send | percent of amount (0.25% quoted) | 0 sats quoted, 2026-12-19 |
+| Service fee | wallet-network send | remainder inside the cap, up to 0.75% | not collected yet; pilot-stage design |
+| Mining fee | on-chain send (cooperative exit) | fixed per transaction: size times fee rate, quoted in preview | 313 sats at 1,000 and at 50,000 sats |
+| Boarding fee | on-chain receive | operator fee at round seal, deducted from the received VTXO | 221 sats on 50,000 (0.44%) |
+| Unroll funding | unilateral exit | fee UTXO sized to the whole closure tree at the current fee rate | 62,938 sats required for a 40,000 sat VTXO at 13 sat/vB |
+
+Because the mining fee is fixed, its percentage falls as the
+amount rises: 313 sats is 31.3% of 1,000 sats and 0.63% of
+50,000 sats. It drops under 1% only above about 31,300 sats
+at the quoted rate, and it moves whenever the fee rate moves.
+The unilateral exit is the extreme case: the closure tree fee
+can exceed a small VTXO entirely, which is why those plans
+report UNECONOMICAL until the fee UTXO is funded.
+
+Fee review loop (run with each wallet loop):
+
+1. Quote the same on-chain send at a small and a large amount.
+   The mining fee should stay near fixed while its percentage
+   falls.
+2. Quote one wallet-network send and record the fee as returned.
+3. Check every fee surface agrees: Fees panel scope,
+   confirmation label (Network fee or Mining fee), confirmation
+   warning, activity subline and details, the send result line,
+   the boarding note, and the sats/BTC unit on each.
+4. Record quotes and any invoices created in
+   docs/transaction-register.md. Dry runs only: a fee review
+   never moves funds.
+
 ## What was removed in the foundation, and why
 
 The earlier standalone extraction carried the custodial site wallet with

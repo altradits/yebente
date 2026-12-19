@@ -458,3 +458,27 @@ invoices were created:
 
 PENDING, none paid. The on-chain preview was a dry run only.
 No funds moved.
+
+Fee review checks (2026-12-19, local EAT): every fee the wallet
+can charge was quoted live, dry runs only. Wallet-network sends
+quoted 0 sats (7,000 sat invoice preview, rail IN_ARK).
+On-chain sends quoted a fixed 313 sat mining fee at both 1,000
+sats (31.3%) and 50,000 sats (0.63%), total outflow amount plus
+313. Deposits record the boarding operator fee in fee_sat:
+221 sats on 50,000 (0.44%) on both wallets. Three unpaid
+invoices were created for the checks:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 09:43:43 | Wallet 1 | fee-audit-check | `60fb3b46fae1e508dae420523caa3b924e45f8665c2c532dd39ac244943e3a82` |
+| 09:44:53 | Wallet 1 | fee-loop-check | `5f05333570529b9d251c852ccfcacfcbdffc87425c622d6b4e252346da045890` |
+| 09:45:12 | Wallet 1 | fee-loop-readout | `a82fa65cc17ea5adbbefff853878ce117cfcfd807de5400d7c756c7436d3b541` |
+
+PENDING, none paid. Balances unmoved (wallet 2 confirmed
+74,779 sats before and after). The page now scopes the 1% cap
+to rail plus service, labels the confirmation fee Network fee
+or Mining fee, and warns that mining fees are not capped.
+Boarding receives show an operator fee note, and the last
+hard-coded sats fee strings (activity details, send result)
+follow the chosen unit. The fee map and the standing fee
+review checklist are in docs/architecture.md.

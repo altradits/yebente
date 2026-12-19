@@ -132,6 +132,14 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /function fmtAmt/, "amounts format in the chosen unit");
   assert.match(html, /Fee above the 1% cap/, "confirm warns when the fee breaks the 1% cap");
   assert.match(html, /style\.opacity/, "expired invoice QR is dimmed");
+  // Fee loop guards: the 1% cap covers rail plus service only,
+  // mining fees are labeled and never presented as capped, every
+  // fee surface follows the chosen unit, boarding warns of its fee.
+  assert.match(html, /On-chain mining fee/, "fees panel scopes the 1% cap");
+  assert.match(html, /id="cfFeeLabel"/, "confirmation labels the fee kind");
+  assert.match(html, /Mining fees are not capped/, "mining fee warning explains the cap");
+  assert.match(html, /addRow\("Fee", fmtAmt\(fee\)\)/, "activity detail fee follows the unit");
+  assert.match(html, /id="recvBoardNote"/, "boarding receive warns of the operator fee");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // YeBente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.
