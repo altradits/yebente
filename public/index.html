@@ -301,6 +301,7 @@
         <dl class="confirm-rows">
           <div><dt>Amount</dt><dd id="cfAmount">—</dd></div>
           <div><dt id="cfFeeLabel">Network fee</dt><dd id="cfFee">—</dd></div>
+          <div><dt>YeBente service fee</dt><dd id="cfService">—</dd></div>
           <div><dt>Total</dt><dd id="cfTotal">—</dd></div>
         </dl>
         <p class="mini-status" id="cfRail" hidden></p>
@@ -334,6 +335,9 @@
         <span id="activityEmptyText">Your first testnet receipt will appear here in stage v0.2.</span>
       </div>
       <ul class="activity-list" id="activityList" hidden></ul>
+      <div class="row-btns" id="activityMoreRow" hidden>
+        <button type="button" class="mini-btn ghost" id="activityMore">Show more</button>
+      </div>
     </section>
 
     <section class="listing" aria-labelledby="feesHeading">
@@ -342,7 +346,7 @@
       <div class="fees">
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
-        <div class="row"><span class="k">YeBente service fee</span><span class="v plain">up to 0.75%</span></div>
+        <div class="row"><span class="k">YeBente service fee</span><span class="v plain" id="feesServiceVal">up to 0.75%</span></div>
         <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
       </div>
     </section>
@@ -350,7 +354,7 @@
 
   <footer>
     <p>Built for a small private circle in Ethiopia and Kenya. Not a public launch. Users own their keys.</p>
-    <p>Follow the stages in the <a href="https://github.com/altradits/yebente">project repository</a> · <a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md">setup guide</a>.</p>
+    <p>Follow the stages in the <a href="https://github.com/altradits/yebente">project repository</a> · <a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md">setup guide</a>. Support this work on <a href="https://altradits.com/">altradits.com</a>.</p>
   </footer>
 </div>
 
@@ -358,7 +362,7 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [] };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20 };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
@@ -469,6 +473,8 @@
   function renderActivity() {
     var ul = document.getElementById("activityList");
     var empty = document.getElementById("activityEmpty");
+    var moreRow = document.getElementById("activityMoreRow");
+    if (moreRow) moreRow.hidden = true;
     ul.innerHTML = "";
     var list = S.txEntries.filter(txMatches);
     if (!S.txEntries.length) {
@@ -483,7 +489,7 @@
     }
     empty.hidden = true; ul.hidden = false;
     var lastDay = "";
-    list.slice(0, 20).forEach(function (e) {
+    list.slice(0, S.txShown).forEach(function (e) {
       var tsMs = e.created_at_unix ? Number(e.created_at_unix) * 1000 : (e.created_at || e.timestamp || null);
       var day = tsMs ? dayLabel(tsMs) : "";
       if (day && day !== lastDay) {
@@ -579,6 +585,7 @@
       });
       ul.appendChild(li);
     });
+    if (moreRow) moreRow.hidden = !(list.length > S.txShown);
   }
   function renderRecent() {
     var listEl = document.getElementById("recentList");
@@ -612,12 +619,14 @@
   async function loadActivity() {
     var data = await api("/bridge/" + S.wallet + "/activity", {});
     S.txEntries = entries(data);
+    S.txShown = 20;
     renderActivity();
     renderRecent();
   }
   document.querySelectorAll(".tx-chip").forEach(function (chip) {
     chip.addEventListener("click", function () {
       S.txFilter = chip.getAttribute("data-filter") || "all";
+      S.txShown = 20;
       document.querySelectorAll(".tx-chip").forEach(function (c) {
         var on = c === chip;
         c.classList.toggle("active", on);
@@ -628,6 +637,11 @@
   });
   document.getElementById("activitySearch").addEventListener("input", function () {
     S.txQuery = this.value.trim().toLowerCase();
+    S.txShown = 20;
+    renderActivity();
+  });
+  document.getElementById("activityMore").addEventListener("click", function () {
+    S.txShown += 20;
     renderActivity();
   });
   document.getElementById("activityRefresh").addEventListener("click", async function () {
@@ -1041,6 +1055,26 @@
       if (s.indexOf("LIGHTNING") !== -1 || s.indexOf("OFFCHAIN") !== -1) return "Lightning";
       return s ? s.replace(/_/g, " ").toLowerCase() : "";
     }
+    // Service fee (docs/revenue.md): 0.75% of the amount, capped
+    // so rail fee plus service fee stays at or under 1%.
+    // Collected only when a service address is set on this
+    // device, and only at or above the waive threshold,
+    // because the separate collection payment
+    // pays its own mining fee. No service address ships in code.
+    var SERVICE_BPS = 75;
+    var SERVICE_WAIVE_SAT = 300;
+    function serviceAddress() {
+      try { return (localStorage.getItem("yebente-service-addr") || "").trim(); } catch (e) { return ""; }
+    }
+    function serviceFeeSat(amount, railSat) {
+      var amt = Math.abs(Math.floor(Number(amount) || 0));
+      var byRate = Math.floor(amt * SERVICE_BPS / 10000);
+      var byCap = Math.floor(amt / 100) - Math.floor(Number(railSat) || 0);
+      if (byCap < 0) byCap = 0;
+      return Math.min(byRate, byCap);
+    }
+    var feesSvc = document.getElementById("feesServiceVal");
+    if (feesSvc && serviceAddress()) feesSvc.textContent = "0.75% on on-chain sends";
     function hideConfirm() { pendingSend = null; sendConfirmEl.hidden = true; }
     function renderConfirm(p, amtVal) {
       lastConfirm = { p: p, amtVal: amtVal };
@@ -1050,10 +1084,20 @@
       document.getElementById("cfAmount").textContent = fmtAmt(Math.abs(amount));
       document.getElementById("cfFeeLabel").textContent = sendMode.checked ? "Mining fee" : "Network fee";
       document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : "Not quoted yet";
+      var svcRailSat = feeKnown && !sendMode.checked ? fee : 0;
+      var svc = serviceFeeSat(amount, svcRailSat);
+      var svcAddr = serviceAddress();
+      var svcCollect = !!svcAddr && svc >= SERVICE_WAIVE_SAT;
+      lastConfirm.svcSat = svc;
+      lastConfirm.svcCollect = svcCollect;
+      lastConfirm.svcAddr = svcAddr;
+      var svcEl = document.getElementById("cfService");
+      if (!svcAddr) svcEl.textContent = "Not collected yet";
+      else if (svc < SERVICE_WAIVE_SAT) svcEl.textContent = "Waived (" + fmtAmt(svc) + ")";
+      else svcEl.textContent = fmtAmt(svc);
       var totalKnown = !!(p && p.total_outflow_known === true && p.expected_total_outflow_sat !== undefined);
-      document.getElementById("cfTotal").textContent = totalKnown
-        ? fmtAmt(Number(p.expected_total_outflow_sat))
-        : (feeKnown ? fmtAmt(Math.abs(amount) + fee) : "—");
+      var baseTotal = totalKnown ? Number(p.expected_total_outflow_sat) : (feeKnown ? Math.abs(amount) + fee : null);
+      document.getElementById("cfTotal").textContent = baseTotal === null ? "—" : fmtAmt(baseTotal + (svcCollect ? svc : 0));
       var bits = [];
       var rail = railLabel(p && p.rail);
       if (rail) bits.push(rail);
@@ -1064,6 +1108,7 @@
           ? "Mining fee above 1% of this amount. Mining fees are not capped."
           : "Fee above the 1% cap shown in Fees.");
       }
+      if (svcCollect) bits.push("Service fee is sent separately and pays its own mining fee.");
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;
@@ -1180,10 +1225,20 @@
       var onchain = payload.onchain === true;
       showErr(sendErr, "");
       busy(btn, true, onchain ? "Exiting…" : "Paying…");
+      var lc = lastConfirm || {};
       try {
         var d = await api("/bridge/" + S.wallet + "/send", payload);
         var amt = Math.abs(Number(d.amount_sat || payload.amt || 0));
-        sendResult.textContent = (onchain ? "On-chain exit queued · " : "Paid ") + fmtAmt(amt) + " · fee " + fmtAmt(Number(d.fee_sat || 0)) + " · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        var resultText = (onchain ? "On-chain exit queued · " : "Paid ") + fmtAmt(amt) + " · fee " + fmtAmt(Number(d.fee_sat || 0)) + " · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        if (lc.svcCollect) {
+          try {
+            var d2 = await api("/bridge/" + S.wallet + "/send", { onchain: true, address: lc.svcAddr, amt: lc.svcSat });
+            resultText += " · Service fee " + fmtAmt(lc.svcSat) + " sent (fee " + fmtAmt(Number(d2.fee_sat || 0)) + ")";
+          } catch (e2) {
+            resultText += " · Service fee was not collected: " + e2.message;
+          }
+        }
+        sendResult.textContent = resultText;
         sendResult.hidden = false;
         hideConfirm();
         await refreshWallet();

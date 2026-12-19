@@ -482,3 +482,34 @@ Boarding receives show an operator fee note, and the last
 hard-coded sats fee strings (activity details, send result)
 follow the chosen unit. The fee map and the standing fee
 review checklist are in docs/architecture.md.
+
+Revenue loop checks (2026-12-19, local EAT): the service fee
+mechanism from docs/revenue.md was proven live. Previews with
+no service address configured collected nothing on either
+rail. With a device-configured service address (a wallet 1
+Signet test boarding address, set only on the test device),
+a 1,000 sat preview read "Waived (7 sats)" and a 50,000 sat
+preview read 375 sats on both rails. One deliberate on-chain
+send then collected for real: 50,000 sats from wallet 2 to a
+wallet 1 boarding address at 10:18:48 (exit entry
+`66ea4379b9f86fa05f7691feb2d581266ed03b3843f30c46a22151e3e7861dd8`,
+PENDING at readback), followed one second later by the 375
+sat service fee to the service address (exit entry
+`147517ab42a03735c363f6af2919069f02092f27576a744dd68ad0b5c5635821`,
+PENDING). Both previews quoted a 313 sat mining fee; entry
+fee_sat reads 0 while PENDING and fills at completion.
+Wallet 2 readback: confirmed 1,000 sats, pending_out 73,779
+sats (the two exits' selected VTXOs plus change reserved
+until the round seals; about 22,778 sats of change is
+expected back, for about 23,778 confirmed). Two unpaid
+invoices were created for previews:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 10:16:30 | Wallet 1 | revenue-readout | `26dbd7928300abbb3f0003e8ca3c217170bf35782310a9169bfa51598e2074a6` |
+| 10:18:31 | Wallet 1 | revenue-invoice-preview | `3e062f8a3c748c48b74425c90e85445b92585034c3264b23b6c2df0b7f05f31b` |
+
+Activity now pages past 20 rows with a Show more button
+(verified live: 38 rows, reaching the 2026-12-18 deposit with
+its 221 sat boarding fee). Revenue and break-even tracking
+starts in docs/revenue-ledger.md.

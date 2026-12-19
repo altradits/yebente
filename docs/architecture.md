@@ -78,6 +78,22 @@ Fee review loop (run with each wallet loop):
 4. Record quotes and any invoices created in
    docs/transaction-register.md. Dry runs only: a fee review
    never moves funds.
+5. Revenue check: quote the service fee at a small and a large
+   amount on both rails, verify rail plus service stays at or
+   under 1%, verify the waive threshold, and confirm a build
+   with no service address set collects nothing. One deliberate
+   Signet send may collect the fee to prove the path; record
+   it like any other transaction, and update the break-even
+   ledger in docs/revenue-ledger.md.
+
+The competitor revenue study, the chosen service-fee
+mechanism with exact sats math, and the resources still needed
+before charging turns on are designed in docs/revenue.md. In
+short: quote rail plus service at or under 1% on every send,
+collect only on on-chain sends at or above the waive
+threshold, and only to a service address configured on the
+device. No address ships in code, so unconfigured builds
+collect nothing.
 
 ## What was removed in the foundation, and why
 
