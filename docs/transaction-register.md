@@ -304,3 +304,15 @@ for the Wavelength team: is `recommended_total_funding_sat`
 the tree fees alone, and at what fee rate does a VTXO of this
 size turn economical? Gate #3 stays open until a sweep
 actually lands.
+
+Batch 4 checks (2026-12-19, local EAT): activity details gained
+copy buttons for the full address, transaction, VTXO, and entry
+references, and Receive gained an amount echo. No payment ran.
+One unpaid invoice was created for the echo check:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:20:27 | Wallet 1 | echo-check | `a1147c568e5520263f56831bd42ceab3b71966eea969bd5edfe23ae823675347` |
+
+PENDING, none paid. Copy buttons returned the full daemon
+values for the entry and transaction references.

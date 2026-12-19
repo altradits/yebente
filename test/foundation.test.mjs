@@ -77,6 +77,12 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /"Fee "/, "activity subline shows the fee");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
+  // Batch 4 guards: full references copyable from activity details,
+  // and the receive amount echo.
+  assert.match(html, /ref-copy/, "activity details carry copy buttons for full references");
+  assert.match(html, /Copy full/, "copy buttons are labelled by what they copy");
+  assert.match(html, /id="recvEcho"/, "receive amount echo ships");
+  assert.match(html, /Created invoice for/, "receive echo states the created amount");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 

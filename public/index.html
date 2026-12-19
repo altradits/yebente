@@ -133,6 +133,9 @@
 
   footer { text-align: center; font-size: 0.85rem; color: var(--lilac); line-height: 1.6; margin-top: 2rem; padding: 1.4rem 0 2.2rem; border-top: 1px solid var(--line); }
   footer p { margin: 0.4rem 0; }
+  .ref-copy { margin-left: .5rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--lilac); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+  .ref-copy:hover { color: var(--ivory); }
+  .mini-status { margin-top: .6rem; color: var(--lilac); font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -213,6 +216,7 @@
         <button type="button" class="mini-btn ghost" id="recvCopy">Copy</button>
       </div>
       <div id="recvQrBox" role="img" aria-label="Invoice QR code" hidden></div>
+      <p class="mini-status" id="recvEcho" hidden></p>
       <p class="err" id="recvErr" role="alert" hidden></p>
     </section>
 
@@ -387,10 +391,35 @@
       det.className = "tx-details";
       det.hidden = true;
       var dl = document.createElement("dl");
-      var addRow = function (k, v) {
+      var addRow = function (k, v, full) {
         if (v === "" || v === undefined || v === null) return;
         var dt = document.createElement("dt"); dt.textContent = k;
         var dd = document.createElement("dd"); dd.textContent = v;
+        if (full) {
+          var cp = document.createElement("button");
+          cp.type = "button";
+          cp.className = "ref-copy";
+          cp.textContent = "Copy";
+          cp.setAttribute("aria-label", "Copy full " + k.toLowerCase());
+          cp.addEventListener("click", async function () {
+            var ok = false;
+            try { await navigator.clipboard.writeText(full); ok = true; }
+            catch (e) {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = full;
+                document.body.appendChild(ta);
+                ta.select();
+                ok = document.execCommand("copy");
+                ta.remove();
+              } catch (e2) { ok = false; }
+            }
+            cp.textContent = ok ? "Copied" : "Copy failed";
+            setTimeout(function () { cp.textContent = "Copy"; }, 1500);
+          });
+          dd.appendChild(document.createTextNode(" "));
+          dd.appendChild(cp);
+        }
         dl.appendChild(dt); dl.appendChild(dd);
       };
       addRow("Status", st);
@@ -398,14 +427,14 @@
       if (e.note) addRow("Note", String(e.note));
       if (e.failure_reason) addRow("Reason", String(e.failure_reason));
       var addr = (e.request && e.request.onchain_address && e.request.onchain_address.address) || e.counterparty || "";
-      if (addr) addRow("Address", shortText(addr, 14, 6));
+      if (addr) addRow("Address", shortText(addr, 14, 6), addr);
       var prog = e.progress || {};
-      if (prog.txid) addRow("Transaction", shortText(prog.txid, 12, 6));
+      if (prog.txid) addRow("Transaction", shortText(prog.txid, 12, 6), prog.txid);
       if (prog.confirmation_height) addRow("Confirmed at block", String(prog.confirmation_height));
       if (prog.phase_label) addRow("Phase", String(prog.phase_label).replace(/^WALLET_ENTRY_PHASE_/, "").toLowerCase());
-      if (prog.vtxo_outpoint) addRow("VTXO", shortText(prog.vtxo_outpoint, 12, 6));
+      if (prog.vtxo_outpoint) addRow("VTXO", shortText(prog.vtxo_outpoint, 12, 6), prog.vtxo_outpoint);
       if (tsMs) addRow("Time", new Date(tsMs).toLocaleString("en-GB"));
-      if (e.id) addRow("Entry", shortText(e.id, 12, 6));
+      if (e.id) addRow("Entry", shortText(e.id, 12, 6), e.id);
       det.appendChild(dl);
       li.appendChild(det);
       btn.addEventListener("click", function () {
@@ -473,6 +502,12 @@
     document.getElementById("recvCopyRow").hidden = false;
     loadQr(text);
   }
+  function setRecvEcho(amtVal, memo) {
+    var el = document.getElementById("recvEcho");
+    if (!amtVal) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = "Created invoice for " + fmt(amtVal) + " sats." + (memo ? " Memo: " + memo : "");
+    el.hidden = false;
+  }
   async function initBridge() {
     var sessRes = await fetch("/bridge/session").catch(function () { return null; });
     if (!sessRes || !sessRes.ok) return false;
@@ -537,6 +572,7 @@
         var inv = findInvoice(d);
         if (!inv) throw new Error("No invoice came back from the wallet.");
         setRecvOut("Invoice", inv);
+        setRecvEcho(amt, memo);
         await refreshWallet();
       } catch (e) { showErr(recvErr, e.message); }
       finally { busy(btn, false, "Create invoice"); }
@@ -551,6 +587,7 @@
         var addr = findAddress(d) || d.address || "";
         if (!addr) throw new Error("No boarding address came back from the wallet.");
         setRecvOut("Boarding address", addr);
+        setRecvEcho(null, "");
       } catch (e) { showErr(recvErr, e.message); }
       finally { busy(btn, false, "Boarding address"); }
     });
