@@ -12,11 +12,11 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 
 ## Coverage
 
-- Inventoried translatable strings: 216 (184 dictionary strings plus 32 needs-human-review strings).
-- English present: 216 of 216 (100%). English is the source text and the fallback.
-- Swahili present: 184 of 216 (85%).
-- Amharic present: 184 of 216 (85%).
-- Before this slice, on this inventory, 80 of 216 strings had Swahili and Amharic.
+- Inventoried translatable strings: 214 (182 dictionary strings plus 32 needs-human-review strings).
+- English present: 214 of 214 (100%). English is the source text and the fallback.
+- Swahili present: 182 of 214 (85%).
+- Amharic present: 182 of 214 (85%).
+- Before this slice, on this inventory, 80 of 214 strings had Swahili and Amharic.
 - Invariant strings (brand, switch labels, figures, code prefixes) are listed at the end and stay out of the count, by design.
 
 ## Dictionary strings
@@ -42,7 +42,6 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | amount | data-i18n | Amount | Kiasi | መጠን | Covered before this slice |
 | memo | data-i18n, t() | Memo | Maelezo | ማስታወሻ | Covered before this slice |
 | optional | data-i18n | (optional) | (hiari) | (አማራጭ) | Covered before this slice |
-| recvNote | data-i18n | Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance. | Ankara ya Lightning inafaa kwa mtumaji mwenye wallet ya Wavelength au Lightning. Inaelekea moja kwa moja kwenye salio lako. Anwani ya on-chain inafaa kwa mtumaji mwenye wallet ya kawaida ya bitcoin. Inafika on-chain kwanza, kisha inaingia kwenye salio lako. | የ Lightning ደረሰኝ ለ Wavelength ወይም Lightning ዌሌት ላኪ ይስማማል። በቀጥታ ወደ ሂሳብ ቀሪዎ ይገባል። የኦን-ቼይን አድራሻ ለመደበኛ የቢትኮይን ዌሌት ላኪ ይስማማል። በመጀመሪያ በኦን-ቼይን ላይ ይገባል፤ ከዚያ ወደ ሂሳብ ቀሪዎ ይታተማል። | Covered before this slice |
 | createInvoice | data-i18n, t() | Create | Tengeneza | ፍጠር | Covered before this slice |
 | onchainAddress | data-i18n, t() | On-chain address | Anwani ya on-chain | የኦን-ቼይን አድራሻ | Covered before this slice |
 | copy | data-i18n, t() | Copy | Nakili | ቅዳ | Covered before this slice |
@@ -54,7 +53,6 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | light | data-i18n | Light | Taa | መብራት | Covered before this slice |
 | zoom | data-i18n | Zoom | Kuza | አጉላ | Covered before this slice |
 | onchainInstead | data-i18n | On-chain address instead of invoice (cooperative exit) | Anwani ya on-chain badala ya ankara (kutoka kwa ushirikiano) | ከደረሰኙ ይልቅ የኦን-ቼይን አድራሻ (በጋራ መውጣት) | Covered before this slice |
-| lightningInvoice | data-i18n, t() | Lightning invoice | Ankara ya Lightning | የ Lightning ደረሰኝ | Covered before this slice |
 | max | data-i18n | Max | Upeo | ከፍተኛ | Covered before this slice |
 | recentDestinations | data-i18n, data-i18n-aria | Recent destinations | Anwani za karibuni | የቅርብ ጊዜ መዳረሻዎች | Covered before this slice |
 | savedAddresses | data-i18n, data-i18n-aria | Saved addresses | Anwani zilizohifadhiwa | የተቀመጡ አድራሻዎች | Covered before this slice |
@@ -255,4 +253,4 @@ Each row below renders in English in every language. The gap action says what a 
 
 ## Verdict
 
-Short UI chrome now reads in English, Swahili, and Amharic: 184 of 216 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
+Short UI chrome now reads in English, Swahili, and Amharic: 182 of 214 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
