@@ -86,7 +86,7 @@
   .panel label .opt { color: var(--lilac); font-weight: 500; }
   .panel input[type="text"], .panel input[type="number"] { width: 100%; min-height: 48px; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font: inherit; font-size: 16px; padding: 0.7rem 0.9rem; }
   .panel textarea { width: 100%; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; line-height: 1.55; padding: 0.75rem 0.9rem; word-break: break-all; resize: vertical; }
-  .panel input:focus, .panel textarea:focus { outline: 2px solid var(--purple-hover); outline-offset: 1px; }
+  .panel input:focus, .panel textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
   .amount-wrap { position: relative; }
   .amount-wrap input { padding-right: 3.4rem; font-family: "JetBrains Mono", ui-monospace, monospace; }
   .amount-wrap .suffix { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--lilac); font-size: 0.85rem; pointer-events: none; }
@@ -105,7 +105,7 @@
   .err { color: var(--danger); font-size: 0.88rem; margin: 0.8rem 0 0; line-height: 1.5; }
   .ok-line { color: var(--blush); font-size: 0.92rem; font-weight: 600; margin: 0.8rem 0 0; line-height: 1.55; }
   #recvQrBox { margin-top: 0.25rem; text-align: center; }
-  #recvQrBox svg { width: min(74vw, 320px, 32vh); height: auto; max-width: 100%; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
+  #recvQrBox svg { width: min(74vw, 320px, 26vh); } } height: auto; max-width: 100%; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
   .screen-bar { display: flex; align-items: center; gap: 0.85rem; min-height: 44px; padding-top: 0.35rem; }
   .screen-bar .back-btn { padding: 0; display: flex; align-items: center; }
   .screen-bar .panel-title { margin: 0; }
@@ -172,6 +172,7 @@
   .ref-copy { margin-left: .5rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--lilac); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
   .ref-copy:hover { color: var(--ivory); }
   .quick-row { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .55rem; }
+  .quick-row .quick-chip { flex: 1 1 0; min-width: 0; padding: 0 .4rem; }
   .quick-chip { min-height: 40px; padding: 0 .95rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
   .quick-chip.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, .55); }
   .addr-entry { display: inline-flex; align-items: center; gap: .15rem; }
@@ -202,6 +203,8 @@
   #recvQrBox { margin-top: 0; }
   .recv-status { display: flex; flex-wrap: wrap; column-gap: 0.5rem; }
   .recv-status:not(:has(> :not([hidden]))) { display: none; }
+  #recvPanel { margin-top: 0.45rem; padding-top: 0.35rem; }
+  #screen-receive .screen-bar { padding-top: 0.2rem; }
   #recvPanel .field:has(#recvMemo) { display: flex; align-items: center; gap: 0.6rem; }
   #recvPanel .field:has(#recvMemo) label { flex: none; }
   #recvPanel .field:has(#recvMemo) input { flex: 1; min-width: 0; }
@@ -227,7 +230,7 @@
   .menu-note { line-height: 1.5; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
   #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
-  #recvOut:focus-visible { outline: 2px solid var(--purple-hover); outline-offset: 1px; }
+  #recvOut:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
   #recvOut:active { opacity: 0.75; }
   #recvOut { cursor: pointer; background: var(--field); border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; line-height: 1.4; padding: 0.6rem 0.75rem; word-break: break-all; }
   .mode-choice { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
