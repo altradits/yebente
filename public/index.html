@@ -219,6 +219,8 @@
   .menu-note { line-height: 1.5; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
   #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+  #recvOut:focus-visible { outline: 2px solid var(--purple-hover); outline-offset: 1px; }
+  #recvOut:active { opacity: 0.75; }
   #recvOut { cursor: pointer; background: var(--field); border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; line-height: 1.4; padding: 0.6rem 0.75rem; word-break: break-all; }
   .mode-choice { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
   .mode-fee { font-size: 0.72rem; color: var(--lilac); text-align: center; }
@@ -1611,7 +1613,7 @@ document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false"
     lastEchoAmt = amtVal || 0;
     lastEchoMemo = memo || "";
     if (!amtVal) { el.hidden = true; el.textContent = ""; return; }
-    el.textContent = t("createdInvoiceFor") + " " + fmtAmt(amtVal) + "." + (memo ? " " + t("memo") + ": " + memo : "") + " " + t("noFeeReceive");
+    el.textContent = t("createdInvoiceFor") + " " + fmtAmt(amtVal) + "." + (memo ? " " + t("memo") + ": " + memo + "." : "") + " " + t("noFeeReceive");
     el.hidden = false;
   }
   // Expiry is read from the invoice itself: bech32 words after the
@@ -1843,14 +1845,18 @@ var recvDebounce = null;
         } catch (e) { showErr(recvErr, t("rateUnavailable")); }
       }, 700);
     }
+function fmtInCurrency(sats, cur) {
+      var trim = function (s) { return s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); };
+      if (cur === "sats") return Promise.resolve(String(sats));
+      if (cur === "btc") return Promise.resolve(trim(String(sats / 100000000)));
+      return loadRecvFx().then(function (rates) { return trim(String(Math.round((sats / 100000000) * rates[cur] * 100) / 100)); });
+    }
     function recvCurrencyChanged() {
       S.recvCur = document.getElementById("recvCurrency").value;
       document.getElementById("recvQuick").hidden = S.recvMode === "lightning" || S.recvCur !== "sats";
       recvAmtEl.step = S.recvCur === "sats" ? "1" : "any";
       recvAmtEl.inputMode = S.recvCur === "sats" ? "numeric" : "decimal";
       recvAmtEl.placeholder = S.recvCur === "btc" ? "0.0001" : S.recvCur === "sats" ? "7000" : "0";
-      syncQuick();
-      scheduleRecvQr();
     }
     document.querySelectorAll("#recvQuick .quick-chip").forEach(function (c) {
       c.addEventListener("click", function () {
@@ -1861,7 +1867,17 @@ var recvDebounce = null;
       });
     });
     recvAmtEl.addEventListener("input", function () { syncQuick(); scheduleRecvQr(); });
-    document.getElementById("recvCurrency").addEventListener("change", recvCurrencyChanged);
+document.getElementById("recvCurrency").addEventListener("change", async function () {
+      var oldSats = 0;
+      try { oldSats = await recvAmtToSats(); } catch (e) { oldSats = 0; }
+      recvCurrencyChanged();
+      if (oldSats > 0) {
+        try { recvAmtEl.value = await fmtInCurrency(oldSats, S.recvCur); }
+        catch (e) { showErr(recvErr, t("rateUnavailable")); }
+      }
+      syncQuick();
+      scheduleRecvQr();
+    });
 
     document.getElementById("recvCopy").addEventListener("click", async function () {
       var btn = this;
@@ -1873,6 +1889,7 @@ var recvDebounce = null;
         copied = false;
       }
       if (!copied) { out.focus(); return showErr(recvErr, t("copyFailedText")); }
+      showErr(recvErr, "");
       btn.textContent = t("copied");
       setTimeout(function () { btn.textContent = t("copy"); }, 1500);
     });
@@ -1883,11 +1900,12 @@ document.getElementById("recvOut").addEventListener("click", function () {
     document.getElementById("recvOut").addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("recvCopy").click(); }
     });
-    document.getElementById("recvShare").addEventListener("click", async function () {
+document.getElementById("recvShare").addEventListener("click", async function () {
+      var btn = this;
       var text = document.getElementById("recvOut").textContent;
       if (!text) return;
       if (navigator.share) { try { await navigator.share({ text: text }); return; } catch (e) { /* fall through to copy */ } }
-      try { await navigator.clipboard.writeText(text); } catch (e) { showErr(recvErr, t("copyFailedText")); }
+      try { await navigator.clipboard.writeText(text); showErr(recvErr, ""); btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t("share"); }, 1500); } catch (e) { showErr(recvErr, t("copyFailedText")); }
     });
     document.getElementById("recvLnurlCopy").addEventListener("click", async function () {
       var btn = this;
