@@ -246,6 +246,10 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(usdtWatch, /v0\.3\.0-rc1/, "usdt watch records the release candidate");
   assert.match(usdtWatch, /regtest only/, "usdt watch records the regtest limit");
   assert.match(usdtWatch, /keep the Ethiopia ramp \(#8\) BTC only/, "usdt watch keeps #8 BTC only");
+  assert.match(usdtWatch, /Refresh on 2026-12-19/, "usdt watch carries the dated refresh");
+  assert.match(usdtWatch, /latest stable release is v0\.2\.1/, "usdt refresh pins the latest stable release");
+  assert.match(usdtWatch, /Gate verdict on 2026-12-19: unmet/, "usdt refresh pins the gate verdict");
+  assert.match(usdtWatch, /no-stablecoin-until-gate policy is unchanged/, "usdt refresh keeps the policy gate");
   assert.doesNotMatch(usdtWatch, /\u2014/, "usdt watch carries no em-dash");
   // Payload loop guards: one parser routes camera, photo, paste and
   // typing; expired invoices stop at review, not at the daemon.
