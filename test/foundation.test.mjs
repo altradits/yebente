@@ -224,14 +224,20 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // page hints while a resolvable destination is typed.
   assert.match(html, /"\/bridge\/resolve"/, "send resolves LNURL destinations through the bridge");
   assert.match(html, /Lightning address or LNURL\. Enter an amount/, "resolvable destinations are hinted while typing");
-  // LNURL receive probe guards: no fake address ships. The probe
-  // records the defer decision, and Questions answers honestly.
+  // LNURL receive guards (issue #44): the bridge serves one address on
+  // loopback when configured, the page shows it only then, and Questions
+  // states the public-host limit plainly. No fake address ships.
   assert.match(html, /Can I receive on a Lightning address\?/, "questions cover Lightning address receive");
-  assert.match(html, /Not yet\. Share a Lightning invoice for a Lightning sender, or an on-chain address/, "questions say to share an invoice or on-chain address instead");
-  assert.ok(fs.existsSync(path.join(root, "docs/lnurl-receive-probe.md")), "lnurl receive probe ships");
+  assert.match(html, /When the local bridge sets a Lightning name/, "questions explain the served address");
+  assert.match(html, /This bridge only serves this machine/, "questions state the loopback limit");
+  assert.match(html, /id="recvLnurlBox"/, "receive panel carries the Lightning address box");
+  assert.match(html, /id="recvLnurlCopy"/, "receive panel carries the address copy button");
+  assert.match(html, /lnurlUsername/, "page reads the advertised lnurl name from bridge status");
+  assert.doesNotMatch(html, /Not yet\. Share a Lightning invoice/, "questions no longer claim receive is missing");
+  assert.ok(fs.existsSync(path.join(root, "docs/lnurl-receive-probe.md")), "lnurl receive note ships");
   const probe = fs.readFileSync(path.join(root, "docs/lnurl-receive-probe.md"), "utf8");
-  assert.match(probe, /Decision: defer Lightning address receive/, "probe records the defer decision");
-  assert.match(probe, /Why the localhost bridge cannot serve it/, "probe explains why the bridge cannot serve receive");
+  assert.match(probe, /implemented on the loopback bridge/, "note records the implemented loopback slice");
+  assert.match(probe, /public HTTPS host/, "note states the public hosting limit");
   assert.doesNotMatch(probe, /\u2014/, "probe carries no em-dash");
   // USDT watch guards (issue #9): dated probe only, no stablecoin ships.
   assert.ok(fs.existsSync(path.join(root, "docs/usdt-watch.md")), "usdt watch note ships");

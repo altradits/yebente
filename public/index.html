@@ -268,6 +268,13 @@
         <input id="recvMemo" type="text" placeholder="testnet receipt">
       </div>
       <p class="mini-status" data-i18n="recvNote">Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.</p>
+      <div id="recvLnurlBox" hidden>
+        <p class="mini-status">Lightning address: <span id="recvLnurlAddr"></span></p>
+        <div class="row-btns">
+          <button type="button" class="mini-btn ghost" id="recvLnurlCopy">Copy address</button>
+        </div>
+        <p class="mini-status">Payments to this address land in the first wallet. This address only works where this bridge can be reached. A public address needs a public HTTPS host that stays online.</p>
+      </div>
       <div class="row-btns">
         <button type="button" class="mini-btn" id="recvCreate" data-i18n="createInvoice">Create invoice</button>
         <button type="button" class="mini-btn ghost" id="recvBoard" data-i18n="onchainAddress">On-chain address</button>
@@ -396,7 +403,7 @@
       </details>
       <details>
         <summary>Can I receive on a Lightning address?</summary>
-        <p>Not yet. Share a Lightning invoice for a Lightning sender, or an on-chain address for a regular bitcoin wallet. A Lightning address needs a hosted endpoint that stays online. This wallet does not run one yet, so there is no address to share.</p>
+        <p>Yes, on your own machine. When the local bridge sets a Lightning name, Receive shows your address, like name@this-machine, and anyone who can reach this bridge can ask it for an invoice. Payments land in the first wallet. A public address needs a public HTTPS host that stays online. This bridge only serves this machine, so the address proves the flow here. It does not work across the internet.</p>
       </details>
       <details>
         <summary data-i18n="q3">How do coins become shillings?</summary>
@@ -1297,6 +1304,12 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
       switcher.appendChild(b);
     });
+    // Lightning address receive (issue #44): the bridge advertises one
+    // name or none. Shown here, payments mint into the first wallet.
+    if (st.lnurlUsername) {
+      document.getElementById("recvLnurlAddr").textContent = st.lnurlUsername + "@" + window.location.host;
+      document.getElementById("recvLnurlBox").hidden = false;
+    }
     // Receive/Send enablement follows wallet state via refreshWallet().
 
     document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
@@ -1413,6 +1426,26 @@
       if (!copied) return showErr(recvErr, "Copy failed here. Select the text and copy it manually.");
       btn.textContent = "Copied";
       setTimeout(function () { btn.textContent = t("copy"); }, 1500);
+    });
+
+    document.getElementById("recvLnurlCopy").addEventListener("click", async function () {
+      var btn = this;
+      var addr = document.getElementById("recvLnurlAddr").textContent;
+      var copied = false;
+      try { await navigator.clipboard.writeText(addr); copied = true; }
+      catch (e) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = addr;
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          ta.remove();
+        } catch (e2) { copied = false; }
+      }
+      if (!copied) return showErr(recvErr, "Copy failed here. Select the address and copy it manually.");
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy address"; }, 1500);
     });
 
     // Pasted-invoice readout: amount from the invoice prefix, memo

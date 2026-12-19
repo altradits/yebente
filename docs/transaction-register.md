@@ -669,3 +669,21 @@ next drill step needs a live VTXO comfortably above its
 tree fees at plan time. Verify the VTXO is still live
 immediately before any dispatch. Gate #3 stays open until
 a sweep lands.
+
+Lightning address receive proof (2026-12-19, local EAT):
+the bridge served `yeproof@127.0.0.1:8769` from a scratch
+bridge on port 8769 (`YEBENTE_LNURL_USER=yeproof`). The
+metadata and callback were fetched with no bridge token,
+as a sender wallet would. Wallet 2 then paid the callback
+invoice through the bridge send path.
+
+| Time | Amount | Direction | Via | Payment hash |
+|---|---|---|---|---|
+| 15:18:58 | 1,000 sats | W2 → W1 (operator) | Bridge LNURL receive | `629e3a7c2ad339010cf7211c031a36c34ace7e0745bb0332a9355b15f82b2700` |
+
+COMPLETE on both sides, fee 0 sats, in-Ark, memo "Lightning
+address yeproof@127.0.0.1:8769" on the RECV and SEND records.
+Balances confirmed before and after: wallet 1 from 1,000 to
+2,000 sats, wallet 2 from 1,000 to 0 sats. The scratch
+bridge was stopped after the proof. The live bridge on
+port 8765 was not used for this proof.
