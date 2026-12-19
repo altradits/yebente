@@ -566,3 +566,19 @@ nothing was paid and the invoice expired unpaid.
 | Time | Wallet | Memo | Payment hash |
 |---|---|---|---|
 | 13:23:42 | Wallet 1 | lnurl-proof (resolved via LNURL, unpaid) | `24556ce91b5c25cdcf67dae9403292fb5736ea29f207bb5e09c7caa11b3995e6` |
+
+Failure loop checks (2026-12-19, local EAT): the page was driven
+through payment, receive and QR failures. Garbage destinations,
+wrong-network invoices, expired invoices, amounts over the
+confirmed balance, bad-checksum invoices and addresses, unreachable
+LNURL endpoints, zero and fractional receive amounts, and a
+simulated missing camera detector all stop with plain wording and
+no confirmation shown. QR photo imports of unified and on-chain
+bitcoin URIs route correctly (address, amount and mode filled).
+Three real invoices were minted for the live cases and none paid:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 13:36:38 | Wallet 1 | fail-matrix (over-balance case, unpaid) | `9b56d224cb9ff675953b247dd52fe1f4f366a76f1e208f45728fdb41d40811ea` |
+| 13:38:03 | Wallet 1 | fail-matrix-2 (checksum case source, unpaid) | `89df00aa0269e7898a874484da603350f3bfb0723b339f13215a518b8a491234` |
+| 13:38:52 | Wallet 1 | fail-matrix-2 rerun (unpaid) | `0fc86187e1f7aa6f64f391809ce7f30827ec8d48d6a07206f623340df1b4b7e2` |

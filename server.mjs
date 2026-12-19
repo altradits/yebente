@@ -184,13 +184,20 @@ function guardedUrl(raw) {
   if (u.protocol === "http:" && loopback) return u;
   return null;
 }
+function plainErr(msg) { return Object.assign(new Error(msg), { plain: true }); }
+function plainFetchError(e) {
+  if (e && e.plain) return e.message;
+  if (e && (e.name === "AbortError" || e.name === "TimeoutError")) return "timed out after 8 seconds";
+  if (e instanceof SyntaxError) return "answered something that is not JSON";
+  return "no reply";
+}
 async function fetchJsonCapped(u) {
   const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
-  if (!guardedUrl(r.url)) throw new Error("the endpoint redirected somewhere unsafe");
-  if (!r.ok) throw new Error("the endpoint answered " + r.status);
-  if (Number(r.headers.get("content-length") || 0) > 65536) throw new Error("the endpoint reply is too large");
+  if (!guardedUrl(r.url)) throw plainErr("the endpoint redirected somewhere unsafe");
+  if (!r.ok) throw plainErr("the endpoint answered " + r.status);
+  if (Number(r.headers.get("content-length") || 0) > 65536) throw plainErr("the endpoint reply is too large");
   const text = await r.text();
-  if (text.length > 65536) throw new Error("the endpoint reply is too large");
+  if (text.length > 65536) throw plainErr("the endpoint reply is too large");
   return JSON.parse(text);
 }
 
@@ -246,7 +253,7 @@ async function handleBridge(req, res, pathname) {
     if (!metaUrl) return json(res, 400, { error: "Enter an LNURL, a Lightning address like name@domain, or an https LNURL URL" });
     let meta;
     try { meta = await fetchJsonCapped(metaUrl); }
-    catch (e) { return json(res, 502, { error: "That address could not be reached: " + (e.message || "no reply") }); }
+    catch (e) { return json(res, 502, { error: "That address could not be reached: " + plainFetchError(e) + "." }); }
     if (!meta || meta.tag !== "payRequest" || typeof meta.callback !== "string") return json(res, 502, { error: "That endpoint does not offer LNURL-pay" });
     const cbUrl = guardedUrl(meta.callback);
     if (!cbUrl) return json(res, 502, { error: "That endpoint gave an unsafe callback address" });
@@ -261,7 +268,7 @@ async function handleBridge(req, res, pathname) {
     cbUrl.searchParams.set("amount", String(msat));
     let invData;
     try { invData = await fetchJsonCapped(cbUrl); }
-    catch (e) { return json(res, 502, { error: "No invoice came back: " + (e.message || "no reply") }); }
+    catch (e) { return json(res, 502, { error: "No invoice came back: " + plainFetchError(e) + "." }); }
     const pr = typeof invData?.pr === "string" ? invData.pr : typeof invData?.invoice === "string" ? invData.invoice : "";
     if (!/^ln[A-Za-z0-9]{20,2000}$/.test(pr)) return json(res, 502, { error: "That endpoint answered without a valid invoice" });
     return json(res, 200, { invoice: pr, amountSat: amt });

@@ -526,11 +526,18 @@
   function showErr(el, msg) { el.textContent = msg || ""; el.hidden = !msg; }
   function busy(btn, on, label) { btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = label; }
   async function api(path, body) {
-    var res = await fetch(path, {
-      method: body === undefined ? "GET" : "POST",
-      headers: { "x-ye-bridge-token": S.token, "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    var res;
+    try {
+      res = await fetch(path, {
+        method: body === undefined ? "GET" : "POST",
+        headers: { "x-ye-bridge-token": S.token, "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch (e) {
+      var netErr = new Error("Could not reach the local bridge. Is it running on this machine?");
+      netErr.status = 0;
+      throw netErr;
+    }
     var data = await res.json().catch(function () { return {}; });
     if (!res.ok) { var err = new Error(data.error || ("Request failed (" + res.status + ")")); err.status = res.status; throw err; }
     return data;
@@ -1116,16 +1123,16 @@
     }
     function updateSendInvInfo() {
       var el = document.getElementById("sendInvInfo");
-      if (sendMode.checked) { el.hidden = true; el.textContent = ""; return; }
+      var amtRow = document.getElementById("sendAmtRow");
+      if (sendMode.checked) { el.hidden = true; el.textContent = ""; if (amtRow) amtRow.hidden = false; return; }
       var info = decodeInvoiceInfo(document.getElementById("sendInv").value);
       var bits = [];
       if (info.amountSat) bits.push(fmtAmt(info.amountSat));
       if (info.description) bits.push(info.description.slice(0, 80));
       if (info.expiryUnix) bits.push(info.expiryUnix < Math.floor(Date.now() / 1000) ? "expired" : "Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
-      if (!bits.length) {
-        var rawDest = document.getElementById("sendInv").value.trim();
-        if (/^lnurl1/i.test(rawDest) || /^https?:\/\//i.test(rawDest) || /^[\w.+-]+@[\w.-]+$/.test(rawDest)) bits.push("Lightning address or LNURL. Enter an amount, then Review payment.");
-      }
+      var resolvable = parsePayload(document.getElementById("sendInv").value).kind === "lnurl";
+      if (!bits.length && resolvable) bits.push("Lightning address or LNURL. Enter an amount, then Review payment.");
+      if (amtRow) amtRow.hidden = !resolvable;
       el.textContent = bits.join(" · ");
       el.hidden = !bits.length;
     }
@@ -1142,9 +1149,8 @@
         var text = await navigator.clipboard.readText();
         var dest = String(text || "").trim();
         if (!dest) return showErr(sendErr, "Clipboard is empty. Copy an invoice first.");
-        document.getElementById("sendInv").value = dest;
+        applyScannedPayload(dest);
         showErr(sendErr, "");
-        updateSendInvInfo();
       } catch (e) { showErr(sendErr, "Clipboard read was refused. Paste manually instead."); }
     });
     var sendAmtEl = document.getElementById("sendAmt");
@@ -1172,7 +1178,99 @@
     var pendingSend = null;
     var lastConfirm = null;
     function payLabel() { return sendMode.checked ? "Review on-chain send" : "Review payment"; }
-    function normalizeDest(v) { return String(v || "").trim().replace(/^(lightning|bitcoin):/i, ""); }
+    // One destination parser for camera, photo, clipboard and typing.
+    // Handles plain invoices and addresses, lightning:/bitcoin: URIs
+    // (address, amount in BTC, and a lightning= invoice leg on unified
+    // QR codes), lnurl1 codes, https LNURL URLs and Lightning addresses.
+    // The daemon still validates everything; this only routes the text
+    // to the right field and mode.
+    function parsePayload(raw) {
+      var s = String(raw || "").trim();
+      if (!s) return { kind: "empty", dest: "" };
+      var flat = s.replace(/\s+/g, "");
+      var m = flat.match(/^(bitcoin|lightning):(.+)$/i);
+      if (m && m[1].toLowerCase() === "lightning") return parsePayload(m[2]);
+      if (m) {
+        var body = m[2];
+        var q = body.indexOf("?");
+        var addr = q >= 0 ? body.slice(0, q) : body;
+        var params = {};
+        if (q >= 0) {
+          try {
+            var sp = new URLSearchParams(body.slice(q + 1));
+            sp.forEach(function (v, k) { params[k.toLowerCase()] = v; });
+          } catch (e) { /* address only */ }
+        }
+        var out = { kind: "address", dest: addr, address: addr };
+        if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr)) out.kind = "unknown";
+        if (params.lightning) { out.lightning = params.lightning.trim(); out.kind = "uri"; }
+        if (params.amount) {
+          var btcAmt = Number(params.amount);
+          if (isFinite(btcAmt) && btcAmt > 0) out.amountSat = Math.round(btcAmt * 100000000);
+        }
+        return out;
+      }
+      if (/^lnurl1/i.test(flat)) return { kind: "lnurl", dest: flat };
+      if (/^ln/i.test(flat)) return { kind: "invoice", dest: flat };
+      if (/^https?:\/\//i.test(flat)) return { kind: "lnurl", dest: flat };
+      if (/^[\w.+-]+@[\w.-]+\.[\w-]+$/.test(flat)) return { kind: "lnurl", dest: flat };
+      if (/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(flat)) return { kind: "address", dest: flat, address: flat };
+      return { kind: "unknown", dest: s };
+    }
+    function bech32ChecksumValid(addr) {
+      var s = String(addr || "").trim().toLowerCase();
+      var sep = s.lastIndexOf("1");
+      if (sep < 1) return false;
+      var hrp = s.slice(0, sep);
+      var CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      var values = [];
+      var i, b;
+      for (i = 0; i < hrp.length; i++) values.push(hrp.charCodeAt(i) >> 5);
+      values.push(0);
+      for (i = 0; i < hrp.length; i++) values.push(hrp.charCodeAt(i) & 31);
+      for (i = sep + 1; i < s.length; i++) {
+        var v = CS.indexOf(s[i]);
+        if (v < 0) return false;
+        values.push(v);
+      }
+      var GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+      var chk = 1;
+      for (i = 0; i < values.length; i++) {
+        var top = chk >> 25;
+        chk = ((chk & 0x1ffffff) << 5) ^ values[i];
+        for (b = 0; b < 5; b++) if ((top >> b) & 1) chk ^= GEN[b];
+      }
+      return chk === 1 || chk === 0x2bc830a3;
+    }
+    function plainDaemonError(msg) {
+      var m = String(msg || "");
+      if (/live VTXOs cover/i.test(m)) return "The wallet's confirmed balance does not cover this yet";
+      if (/checksum failed/i.test(m)) return "That invoice did not pass its checksum. Ask the sender for a fresh one";
+      if (/not for current active network/i.test(m)) return "That invoice is for a different network than this wallet";
+      if (/decode invoice/i.test(m)) return "That invoice could not be read. Ask the sender for a fresh one";
+      return m;
+    }
+    function applyScannedPayload(raw) {
+      var p = parsePayload(raw);
+      if (p.kind === "empty") return;
+      var invEl = document.getElementById("sendInv");
+      var targetOnchain, value;
+      if (sendMode.checked) {
+        if (p.address) { targetOnchain = true; value = p.address; }
+        else { targetOnchain = false; value = p.lightning || p.dest; }
+      } else {
+        if (p.lightning) { targetOnchain = false; value = p.lightning; }
+        else if (p.kind === "address") { targetOnchain = true; value = p.address; }
+        else { targetOnchain = false; value = p.dest; }
+      }
+      if (targetOnchain !== sendMode.checked) {
+        sendMode.checked = targetOnchain;
+        sendMode.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      invEl.value = value;
+      if (p.amountSat) setAmtInput(document.getElementById("sendAmt"), p.amountSat);
+      updateSendInvInfo();
+    }
     function railLabel(r) {
       var s = String(r || "").toUpperCase();
       if (s.indexOf("ARK") !== -1) return "In wallet network";
@@ -1337,7 +1435,7 @@
     }
     document.getElementById("addrSave").addEventListener("click", function () {
       var addr = document.getElementById("sendInv").value.trim();
-      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr)) return showErr(sendErr, "Paste a valid on-chain address before saving.");
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr) || !bech32ChecksumValid(addr)) return showErr(sendErr, "Paste a valid on-chain address before saving.");
       var nameEl = document.getElementById("addrName");
       var name = nameEl.value.trim().slice(0, 40) || "Saved address";
       addrBook = addrBook.filter(function (e) { return e.address !== addr; });
@@ -1354,14 +1452,20 @@
       var btn = this;
       var onchain = sendMode.checked;
       var destEl = document.getElementById("sendInv");
-      var dest = normalizeDest(destEl.value);
+      var parsedDest = parsePayload(destEl.value);
+      var dest = parsedDest.dest || "";
+      if (onchain && parsedDest.address) dest = parsedDest.address;
+      if (!onchain && parsedDest.lightning) dest = parsedDest.lightning;
       destEl.value = dest;
       if (!dest) return showErr(sendErr, onchain ? "Paste an on-chain address first." : "Paste a Lightning invoice first.");
+      if (parsedDest.kind === "unknown") return showErr(sendErr, "That does not look like an invoice, address or Lightning address.");
       var amtVal = 0;
       if (onchain) {
         amtVal = parseAmtInput(document.getElementById("sendAmt"));
+        if (!(amtVal > 0) && parsedDest.amountSat) { amtVal = parsedDest.amountSat; setAmtInput(document.getElementById("sendAmt"), amtVal); }
         if (!(amtVal > 0)) return showErr(sendErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats.");
         if (S.confirmed !== null && amtVal > S.confirmed) return showErr(sendErr, "Amount is more than the confirmed balance.");
+        if (!bech32ChecksumValid(dest)) return showErr(sendErr, "That address does not look valid. Check it and try again.");
       }
       showErr(sendErr, "");
       sendResult.hidden = true;
@@ -1376,6 +1480,13 @@
           dest = rd.invoice;
           destEl.value = dest;
           updateSendInvInfo();
+        }
+        if (!onchain) {
+          var invInfo = decodeInvoiceInfo(dest);
+          if (invInfo.expiryUnix && invInfo.expiryUnix < Math.floor(Date.now() / 1000)) { showErr(sendErr, "That invoice has expired. Ask the sender for a fresh one."); return; }
+          var invNet = /^lnbc1/i.test(dest) ? "mainnet" : (/^lntb/i.test(dest) || /^lnbcrt/i.test(dest) ? "testnet" : null);
+          if (invNet && S.network && ((invNet === "mainnet") !== (S.network === "mainnet"))) { showErr(sendErr, "That invoice is for a different network than this wallet."); return; }
+          if (invInfo.amountSat > 0 && S.confirmed !== null && invInfo.amountSat > S.confirmed) { showErr(sendErr, "Amount is more than the confirmed balance."); return; }
         }
         var payload = onchain
           ? { onchain: true, address: dest, amt: amtVal, preview: true }
@@ -1397,7 +1508,7 @@
         renderConfirm(p, amtVal);
         sendConfirmEl.hidden = false;
         document.getElementById("sendConfirmBtn").focus();
-      } catch (e) { showErr(sendErr, e.message); }
+      } catch (e) { showErr(sendErr, plainDaemonError(e.message)); }
       finally { busy(btn, false, payLabel()); }
     });
     document.getElementById("sendConfirmBtn").addEventListener("click", async function () {
@@ -1419,7 +1530,7 @@
             setServiceAccrued(0);
             resultText += " · Service fees " + fmtAmt(lc.svcAfter) + " collected (fee " + fmtAmt(Number(d2.fee_sat || 0)) + ")";
           } catch (e2) {
-            resultText += " · Service fees were not collected yet: " + e2.message;
+            resultText += " · Service fees were not collected yet: " + plainDaemonError(e2.message).replace(/^[A-Z]/, function (c) { return c.toLowerCase(); });
           }
         } else if (lc.svcSat > 0) {
           resultText += " · Service fee " + fmtAmt(lc.svcSat) + " added to your service balance";
@@ -1428,7 +1539,7 @@
         sendResult.hidden = false;
         hideConfirm();
         await refreshWallet();
-      } catch (e) { showErr(sendErr, e.message); }
+      } catch (e) { showErr(sendErr, plainDaemonError(e.message)); }
       finally { busy(btn, false, onchain ? "Confirm and exit on-chain" : "Confirm and pay"); }
     });
     document.getElementById("sendCancelBtn").addEventListener("click", function () {
@@ -1580,8 +1691,7 @@
               var codes = useEnhanced ? await enhancedCodes(detector) : await detector.detect(scanVideo);
               useEnhanced = !useEnhanced;
               if (codes && codes[0] && codes[0].rawValue) {
-                document.getElementById("sendInv").value = codes[0].rawValue;
-                updateSendInvInfo();
+                applyScannedPayload(codes[0].rawValue);
                 showErr(sendErr, "");
                 stopScan();
                 return;
@@ -1626,8 +1736,7 @@
             codes = await detector.detect(cv);
           }
           if (codes && codes[0] && codes[0].rawValue) {
-            document.getElementById("sendInv").value = codes[0].rawValue;
-            updateSendInvInfo();
+            applyScannedPayload(codes[0].rawValue);
             showErr(sendErr, "");
             document.getElementById("sendAmt").focus();
           } else {
