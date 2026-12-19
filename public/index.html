@@ -197,7 +197,7 @@
     <section class="panel" id="startCard" aria-labelledby="startTitle" hidden>
       <h2 class="panel-title" id="startTitle">Start here</h2>
       <ol class="steps">
-        <li>Receive: create an invoice and let someone pay it, or use a boarding address for test funds.</li>
+        <li>Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.</li>
         <li>Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.</li>
         <li>Your keys stay on this device. Tap the balance to switch between sats and BTC.</li>
       </ol>
@@ -257,9 +257,10 @@
         <label for="recvMemo">Memo <span class="opt">(optional)</span></label>
         <input id="recvMemo" type="text" placeholder="testnet receipt">
       </div>
+      <p class="mini-status">Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.</p>
       <div class="row-btns">
         <button type="button" class="mini-btn" id="recvCreate">Create invoice</button>
-        <button type="button" class="mini-btn ghost" id="recvBoard">Boarding address</button>
+        <button type="button" class="mini-btn ghost" id="recvBoard">On-chain address</button>
       </div>
       <label for="recvOut" id="recvOutLabel" hidden>Invoice</label>
       <textarea id="recvOut" rows="4" readonly hidden></textarea>
@@ -1000,7 +1001,7 @@
         var d = await api("/bridge/" + S.wallet + "/recv", memo ? { amt: amt, memo: memo } : { amt: amt });
         var inv = findInvoice(d);
         if (!inv) throw new Error("No invoice came back from the wallet.");
-        setRecvOut("Invoice", inv);
+        setRecvOut("Lightning invoice, for Wavelength or Lightning senders", inv);
         document.getElementById("recvBoardNote").hidden = true;
         setRecvEcho(amt, memo);
         setRecvExpiry(inv);
@@ -1017,12 +1018,12 @@
         var d = await api("/bridge/" + S.wallet + "/recv", { onchain: true });
         var addr = findAddress(d) || d.address || "";
         if (!addr) throw new Error("No boarding address came back from the wallet.");
-        setRecvOut("Boarding address", addr);
+        setRecvOut("On-chain address, for regular bitcoin wallets", addr);
         document.getElementById("recvBoardNote").hidden = false;
         setRecvEcho(null, "");
         setRecvExpiry(null);
       } catch (e) { showErr(recvErr, e.message); }
-      finally { busy(btn, false, "Boarding address"); }
+      finally { busy(btn, false, "On-chain address"); }
     });
 
     var recvAmtEl = document.getElementById("recvAmt");
