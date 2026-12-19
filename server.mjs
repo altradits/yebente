@@ -55,7 +55,7 @@ const SPIKE_CSP = process.env.YEBENTE_SPIKE_CSP === "1" ? (() => {
   return [
     "default-src 'self'",
     `script-src ${scriptHashes.length ? scriptHashes.join(" ") : "'none'"}`,
-    `style-src ${["'self'", ...styleHashes].join(" ")}`,
+    `style-src ${["'self'", ...styleHashes, "https://fonts.googleapis.com"].join(" ")}`,
     "img-src 'self' data:",
     "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
     "connect-src 'self'",
