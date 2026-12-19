@@ -412,7 +412,7 @@ troubleshooting list in `docs/signet-quickstart.md`.
 
 On the paying wallet, open Send. Fill the destination
 one of three ways. Camera scan needs Chrome or Edge.
-Choose Scan invoice QR and point the camera at the
+Choose Scan and point the camera at the
 receiver QR code. Or choose QR photo and pick a clear
 photo of the code. Or choose Paste, or type the
 invoice in the destination box. Camera scanning is a

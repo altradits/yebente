@@ -31,7 +31,7 @@ test("pilot runbook ships dated with the full session arc", () => {
   assert.match(doc, /Receive by Lightning invoice/, "invoice receive is covered");
   assert.match(doc, /Receive by on-chain address/, "on-chain receive is covered");
   assert.match(doc, /Receive by Lightning address/, "Lightning address receive is covered");
-  assert.match(doc, /Scan invoice QR/, "QR scan send is covered");
+  assert.match(doc, /Choose Scan and point/, "QR scan send is covered");
   assert.match(doc, /## Support route/, "support route is covered");
   assert.match(doc, /## Stop and escalate list/, "stop list is covered");
   assert.match(doc, /## Honest limits and unverified steps/, "honest limits are covered");

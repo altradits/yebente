@@ -12,11 +12,11 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 
 ## Coverage
 
-- Inventoried translatable strings: 214 (182 dictionary strings plus 32 needs-human-review strings).
-- English present: 214 of 214 (100%). English is the source text and the fallback.
-- Swahili present: 182 of 214 (85%).
-- Amharic present: 182 of 214 (85%).
-- Before this slice, on this inventory, 80 of 214 strings had Swahili and Amharic.
+- Inventoried translatable strings: 216 (184 dictionary strings plus 32 needs-human-review strings).
+- English present: 216 of 216 (100%). English is the source text and the fallback.
+- Swahili present: 184 of 216 (85%).
+- Amharic present: 184 of 216 (85%).
+- Before this slice, on this inventory, 80 of 216 strings had Swahili and Amharic.
 - Invariant strings (brand, switch labels, figures, code prefixes) are listed at the end and stay out of the count, by design.
 
 ## Dictionary strings
@@ -30,14 +30,9 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | fees | data-i18n | Fees | Ada | ክፍያ | Covered before this slice |
 | currentBalance | data-i18n | Current Balance | Salio la Sasa | የአሁኑ ሂሳብ ቀሪ | Covered before this slice |
 | privatePilot | data-i18n | Private pilot | Jaribio la faragha | የግል ሙከራ | Covered before this slice |
-| startTitle | data-i18n | Start here | Anza hapa | እዚህ ጀምር | Covered before this slice |
-| startStep1 | data-i18n | Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets. | Pokea: tengeneza ankara ya Lightning kwa watumaji wa Wavelength au Lightning, au shiriki anwani ya on-chain kwa wallet za kawaida za bitcoin. | ተቀበል፦ ለ Wavelength ወይም Lightning ላኪዎች የ Lightning ደረሰኝ ያዘጋጁ፤ ለመደበኛ የቢትኮይን ዌሌቶች ደግሞ የኦን-ቼይን አድራሻ ያጋሩ። | Covered before this slice |
-| startStep2 | data-i18n | Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm. | Tuma: changa msimbo wa QR, tumia picha ya QR, bandika, au chagua anwani ya karibuni. Kagua ada kabla ya kuthibitisha. | ላክ፦ የ QR ኮድን ቃኝ፤ ወይም የ QR ፎቶ፤ ወይም ለጥፍ፤ ወይም የቅርብ ጊዜ አድራሻን ምረጥ። ከማረጋገጥዎ በፊት ክፍያውን ተመልከት። | Covered before this slice |
-| startStep3 | data-i18n | Your keys stay on this device. Tap the balance to switch between sats and BTC. | Funguo zako hubaki kwenye kifaa hiki. Gusa salio kubadilisha kati ya sats na BTC. | ቁልፎችዎ በመሳሪያዎ ላይ ይቆያሉ። በ sats እና በ BTC መካከል ለመቀየር ሂሳብ ቀሪውን መታ ያድርጉ። | Covered before this slice |
-| gotIt | data-i18n | Got it | Sawa | ተረድተናል | Covered before this slice |
 | wallet1 | wallet label builder | Wallet 1 | Wallet 1 | ዌሌት 1 | Covered before this slice |
 | wallet2 | wallet label builder | Wallet 2 | Wallet 2 | ዌሌት 2 | Covered before this slice |
-| unlockWallet | data-i18n | Unlock wallet | Fungua wallet | ዌሌቱን ክፈት | Covered before this slice |
+| unlockWallet | data-i18n | Unlock | Fungua | ክፈት | Covered before this slice |
 | connectTitle | data-i18n | Connect your wallet | Unganisha wallet yako | ዌሌትዎን ያገናኙ | Covered before this slice |
 | connectText | data-i18n | Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here. | Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa. | ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም። | Covered before this slice |
 | connectStep1 | data-i18n | Start the bridge in the project folder. | Anzisha bridge kwenye folda ya mradi. | ድልድዩን በፕሮጀክቱ ማህደር ውስጥ ጀምር። | Covered before this slice |
@@ -48,11 +43,11 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | memo | data-i18n, t() | Memo | Maelezo | ማስታወሻ | Covered before this slice |
 | optional | data-i18n | (optional) | (hiari) | (አማራጭ) | Covered before this slice |
 | recvNote | data-i18n | Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance. | Ankara ya Lightning inafaa kwa mtumaji mwenye wallet ya Wavelength au Lightning. Inaelekea moja kwa moja kwenye salio lako. Anwani ya on-chain inafaa kwa mtumaji mwenye wallet ya kawaida ya bitcoin. Inafika on-chain kwanza, kisha inaingia kwenye salio lako. | የ Lightning ደረሰኝ ለ Wavelength ወይም Lightning ዌሌት ላኪ ይስማማል። በቀጥታ ወደ ሂሳብ ቀሪዎ ይገባል። የኦን-ቼይን አድራሻ ለመደበኛ የቢትኮይን ዌሌት ላኪ ይስማማል። በመጀመሪያ በኦን-ቼይን ላይ ይገባል፤ ከዚያ ወደ ሂሳብ ቀሪዎ ይታተማል። | Covered before this slice |
-| createInvoice | data-i18n, t() | Create invoice | Tengeneza ankara | ደረሰኝ ያዘጋጁ | Covered before this slice |
+| createInvoice | data-i18n, t() | Create | Tengeneza | ፍጠር | Covered before this slice |
 | onchainAddress | data-i18n, t() | On-chain address | Anwani ya on-chain | የኦን-ቼይን አድራሻ | Covered before this slice |
 | copy | data-i18n, t() | Copy | Nakili | ቅዳ | Covered before this slice |
 | recvBoardNote | data-i18n | On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee. | Upokeaji wa on-chain huingia kupitia raundi. Ada ya opereta hupunguzwa raundi inapotimia, na Shughuli huonyesha ada kamili. | በኦን-ቼይን የሚቀበለው በዙር አማካኝነት ይመጣል። ዙሩ ሲጠናቀቅ የኦፕሬተር ክፍያ ይቀንሳል፤ ትክክለኛው ክፍያ በእንቅስቃሴ ክፍል ይታያል። | Covered before this slice |
-| scanInvoiceQr | data-i18n, t() | Scan invoice QR | Changa QR ya ankara | የደረሰኝ QRን ቃኝ | Covered before this slice |
+| scanInvoiceQr | data-i18n, t() | Scan | Changanua | ቃኝ | Covered before this slice |
 | stopScanning | t() | Stop scanning | Simamisha kuchanga | ቃኙን አቁም | Covered before this slice |
 | qrPhoto | data-i18n | QR photo | Picha ya QR | የ QR ፎቶ | Covered before this slice |
 | paste | data-i18n | Paste | Bandika | ለጥፍ | Covered before this slice |
@@ -71,7 +66,7 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | miningFee | t() | Mining fee | Ada ya uchimbaji | የማዕድን ክፍያ | Covered before this slice |
 | serviceFeeYe | data-i18n | Ye₿ente service fee | Ada ya huduma ya Ye₿ente | የ Ye₿ente የአገልግሎት ክፍያ | Covered before this slice |
 | total | data-i18n | Total | Jumla | ጠቅላላ | Covered before this slice |
-| confirmAndPay | data-i18n, t() | Confirm and pay | Thibitisha na ulipe | አረጋግጥና ክፈል | Covered before this slice |
+| confirmAndPay | data-i18n, t() | Confirm | Thibitisha | አረጋግጥ | Covered before this slice |
 | confirmAndExit | t() | Confirm and exit on-chain | Thibitisha na ondoka on-chain | አረጋግጥና በኦን-ቼይን ውጣ | Covered before this slice |
 | cancel | data-i18n | Cancel | Ghairi | ሰርዝ | Covered before this slice |
 | filterAll | data-i18n | All | Yote | ሁሉም | Covered before this slice |
@@ -93,8 +88,6 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | q4 | data-i18n | What does getting coins out cost? | Kutoa sarafu nje kunagharimu kiasi gani? | ሳንቲሞችን ማውጣት ስንት ይጠይቃል? | Covered before this slice |
 | q5 | data-i18n | Is this real money? | Hii ni pesa halisi? | ይህ እውነተኛ ገንዘብ ነው? | Covered before this slice |
 | q6 | data-i18n | Where do I get help? | Nitapata msaada wapi? | እርዳታ ከየት አገኛለሁ? | Covered before this slice |
-| feesNote1 | data-i18n | Total cost shown in sats before sending. Uses | Gharama ya jumla inaonyeshwa kwa sats kabla ya kutuma. Inatumia | ጠቅላላ ወጪ ከመላኩ በፊት በ sats ይታያል። የሚጠቀመው | Covered before this slice |
-| feesNote2 | data-i18n | Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped. | Wavelength. Ada za uchimbaji wa on-chain ni tofauti. Zinawekwa kwa kila muamala, zinatajwa kabla ya kutuma, na hazina kikomo. | Wavelength። የኦን-ቼይን የማዕድን ክፍያዎች ለየብቻ ናቸው። ለእያንዳንዱ ግብይት ይቀመጣሉ፤ ከመላኩ በፊት ይገለጻሉ፤ ወሰን የላቸውም። | Covered before this slice |
 | feesTotalClientCost | data-i18n | Total client cost | Gharama ya jumla ya mteja | ጠቅላላ የደንበኛ ወጪ | Covered before this slice |
 | cappedAt1 | data-i18n | capped at 1% | imewekewa kikomo cha 1% | በ1% የተገደበ | Covered before this slice |
 | wavelengthRailFee | data-i18n | Wavelength rail fee | Ada ya Wavelength | የ Wavelength ክፍያ | Covered before this slice |
@@ -262,4 +255,4 @@ Each row below renders in English in every language. The gap action says what a 
 
 ## Verdict
 
-Short UI chrome now reads in English, Swahili, and Amharic: 182 of 214 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
+Short UI chrome now reads in English, Swahili, and Amharic: 184 of 216 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
