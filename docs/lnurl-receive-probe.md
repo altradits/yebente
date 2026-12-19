@@ -1,207 +1,119 @@
-# Lightning address receive probe
+# Lightning address receive
 
-Issue #44 asks whether Ye₿ente can receive at a Lightning
+Issue #44 asked whether Ye₿ente can receive at a Lightning
 address or by LNURL, instead of handing out a fresh invoice
-each time. Sending to those destinations already shipped in
-#49. This note covers the receive side only.
+each time. Sending to those destinations shipped in #49.
+This note covers the receive side.
 
-Decision first: do not build a receive endpoint yet. There
-is no Lightning address to share today. Share a Lightning
-invoice for a Lightning sender, or an on-chain address for
-a regular bitcoin wallet. The page Questions section now
-says the same in plain words. Nothing below mocks a missing
-endpoint, and no fake address is published.
+## Daemon probe result
 
-## What receiving on a Lightning address means
+`waved` and `wavecli` expose no Lightning address or LNURL
+receive mode. The receive primitive is local invoice
+minting: `wavecli recv --offchain --amt <sats> --memo <text>`
+opens an out-swap and returns a BOLT-11 invoice signed with
+a daemon-managed key (checked with `wavecli recv --help`
+on the v0.2.1 binary). The LNURL layer is therefore bridge
+HTTP endpoints built around that primitive, not a daemon
+flag.
 
-A Lightning address looks like `name@domain`. A sender
-resolves it in two requests:
+## What shipped
 
-1. `GET https://domain/.well-known/lnurlp/name` returns
-   JSON metadata: the tag `payRequest`, a callback URL,
-   `minSendable` and `maxSendable` in millisatoshis, and
-   display metadata.
-2. `GET callback?amount=<millisatoshis>` returns a fresh
-   BOLT-11 invoice in the `pr` field.
+Lightning address receive is implemented on the loopback bridge
+in `server.mjs`, behind the same opt-in as the rest of the
+bridge:
 
-The sender wallet does both steps. The receiver wallet
-does not need to be open for the sender to ask. The
-endpoint must therefore stay online and mint one new
-invoice per request, for the exact amount the sender
-chose. Amounts are in satoshis and millisatoshis only.
+- `YEBENTE_BRIDGE=1` must be set, as for every bridge route.
+  With the bridge off, both endpoints answer 404.
+- `YEBENTE_LNURL_USER` names the one address served, for
+  example `YEBENTE_LNURL_USER=stan`. It is off by default:
+  unset means no address exists, `GET /bridge/status`
+  reports `lnurlUsername: null`, and the Receive panel
+  shows no address. The name must be lowercase letters,
+  digits, `.`, `_` or `-`, 1 to 64 characters. A bad value
+  stops the server at startup.
+- `GET /.well-known/lnurlp/<name>` returns LNURL-pay
+  metadata: tag `payRequest`, a callback URL on the same
+  host, `minSendable` 1000 and `maxSendable` 100000000
+  (millisatoshis, so 1 sat to 100,000 sats), `commentAllowed`
+  0, and metadata with the identifier and a plain
+  description. No secrets are in the response.
+- `GET /.well-known/lnurlp/<name>/callback?amount=<msats>`
+  returns `{pr, routes: []}` with a fresh invoice minted
+  through `wavecli recv` for wallet1, the first wallet,
+  whatever the page has selected. Amounts must be whole
+  sats inside the advertised bounds. Errors use the LNURL
+  shape `{status: "ERROR", reason: "..."}` with short
+  plain reasons.
+- `GET /bridge/status` gains `lnurlUsername` when enabled.
+  The Receive panel then shows the copyable address
+  `name@host` and says payments land in the first wallet.
+- Sender wallets carry no bridge token, so these two
+  routes sit outside the token gate by design. They still
+  require a loopback `Host`, inherit the `127.0.0.1` bind,
+  and are rate limited per source address (60 metadata and
+  10 invoice requests per minute). Anyone who can reach
+  the endpoint can mint an invoice into wallet1, up to
+  the bounds above. That is the LNURL-pay model, and on
+  loopback the reach is this machine only.
 
-## What the endpoint requires
+## Honest limits
 
-A working receive endpoint needs all of this at once:
+A public Lightning address needs a public HTTPS host that
+stays online. This slice does not provide one:
 
-- A public HTTPS server on the domain in the address,
-  reachable from any sender wallet on the internet.
-- Invoice minting on demand, close to the wallet keys.
-  Each callback request must create a new invoice in the
-  receiver wallet and return it within seconds.
-- Amount checks against the advertised bounds, in
-  millisatoshis, with plain JSON errors outside them.
-- Abuse controls. Anyone can ask for invoices, so the
-  endpoint needs rate limits and must not let strangers
-  exhaust the wallet or the host.
-- Privacy care. The host sees payer addresses, payer
-  wallets, amounts, and timing for every payment.
-- An off switch, so the owner can stop the address
-  without taking the whole wallet down.
+- The bridge binds to `127.0.0.1` and rejects non-loopback
+  `Host` headers on these routes too. Localhost proves
+  the protocol flow only: metadata, callback, invoice,
+  payment, balance.
+- Serving the public internet would mean replacing the
+  loopback and token guards wholesale, adding TLS, and
+  taking on rate-limit, abuse, privacy, and uptime duties
+  for a host that learns payer, amount, and timing for
+  every payment. Pointing a tunnel or reverse proxy at
+  this bridge does not make it public-ready.
+- Invoice minting needs wallet1 unlocked on this machine.
+  A locked wallet answers a plain error and mints nothing.
+- The hosted site serves `public/` statically and mints
+  nothing. The address exists only while this bridge runs.
 
-That is a hosted service, not a page feature. It runs
-whether the receiver is paying attention or not.
+## Live proof (Signet)
 
-## What exists today
+Live proof on Signet, 2026-12-19 local time, on a scratch
+bridge at port 8769 with `YEBENTE_LNURL_USER=yeproof`. The
+live bridge on port 8765 was not touched, and the scratch
+server was stopped after the proof.
 
-Sending is done. The local bridge resolves an `lnurl1`
-code, an https LNURL URL, or a `name@domain` address to
-`https://domain/.well-known/lnurlp/name`, fetches the
-metadata, then asks the callback for an invoice
-(`server.mjs`, the `/bridge/resolve` route from #49).
-The page hints at this while a resolvable destination
-is typed into Send.
+- `GET /.well-known/lnurlp/yeproof` with no token returned
+  `payRequest` metadata: callback on the same host,
+  `minSendable` 1000, `maxSendable` 100000000, identifier
+  `yeproof@127.0.0.1:8769`, plain description.
+- `GET callback?amount=1000000` returned a fresh BOLT-11
+  invoice with empty routes, minted into wallet1.
+- Wallet 2 paid that invoice through the bridge send path.
+  Result: COMPLETE, 1,000 sats, fee 0, in-Ark.
+- Balances confirmed: wallet 1 went from 1,000 to 2,000
+  sats. Wallet 2 went from 1,000 to 0 sats.
+- Both activity records read COMPLETE with memo
+  "Lightning address yeproof@127.0.0.1:8769". The payment
+  hash is in `docs/transaction-register.md`.
 
-Receiving today is local only. The bridge asks the local
-daemon for a Lightning invoice (`wavecli recv`) or an
-on-chain boarding address, and the page shows the result
-for the sender to pay. The hosted site serves `public/`
-statically (see `vercel.json`). It runs no server code
-and mints nothing.
+## Revisit triggers for public hosting
 
-On the daemon probe in issue #44: nothing in this repo
-surfaces a Lightning address or LNURL receive mode from
-`waved`, `wavecli`, or a REST gateway. The only receive
-primitives the bridge uses are local invoice minting and
-boarding addresses, both requested on this machine.
-A receive endpoint would be new hosted software built
-around those primitives. It is not a flag in the daemon.
-
-## Why the localhost bridge cannot serve it
-
-The bridge is deliberately local:
-
-- It binds to `127.0.0.1` by default and is off unless
-  `YEBENTE_BRIDGE=1` is set.
-- Requests must carry a loopback `Host`, a loopback
-  `Origin` when present, and a per-start token.
-- The server header comment warns never to deploy it on
-  a public host with the bridge on.
-
-A sender wallet is none of those things. It arrives
-from the public internet, with a foreign host and
-origin, and no token. Serving it would mean removing
-the very guards that keep other websites and other
-local processes out of the wallet. The bridge also
-lives on the receiver machine, so the address dies
-when the laptop sleeps, closes, or loses power.
-A public address must not depend on that.
-
-Pointing a public domain at the bridge through a
-tunnel or reverse proxy does not fix this. It keeps
-the keys local, but it publishes a wallet control
-surface that was designed to be unreachable. The
-guards above would have to be replaced wholesale,
-and the always-on, abuse, and privacy duties above
-would land on a home machine.
-
-## Options
-
-| Option | Keys stay where | Main cost or risk | Verdict |
-|---|---|---|---|
-| Hosted endpoint on altradits.com | Must move near a new server | New custody and abuse surface on a static site | Not now |
-| User domain points at own machine | On the user machine | Home host serves the internet; guards break | Not now |
-| Defer to browser SDK wallet (#42) | In the browser, when open | Browser cannot serve while closed | Defer and revisit |
-| Operated endpoint later | Per user, by design | Needs its own review and funding | Future decision |
-
-Hosted endpoint on altradits.com. The domain would
-serve `/.well-known/lnurlp/<name>` for pilot users.
-Today `vercel.json` serves `public/` statically, so
-this needs a new server, new hosting, and a path from
-that server to each user wallet. That path is the
-whole problem. If the server holds keys or a broad
-wallet credential, custody has moved to the host and
-the promise on the page breaks. If it holds only a
-narrow invoice-minting credential, that credential
-does not exist in the bridge today: the bridge token
-is all or nothing, covering balance, send, and unlock
-pass-through. Building the narrow credential is a
-security project of its own.
-
-User domain at the user machine. The user runs the
-endpoint on their own always-on machine and points
-their domain at it. Keys stay home, which fits the
-model. But the endpoint must mint invoices on demand,
-so internet strangers can reach code that talks to
-the wallet. That code cannot be the current bridge
-with a tunnel in front of it. It would need its own
-internet-facing surface, TLS, rate limits, updates,
-and uptime the user owns. Most pilot users have no
-always-on machine. This option helps almost nobody
-in the pilot and puts the hardest job on the user.
-
-Defer to the browser SDK wallet (#42). Issue #42
-builds a no-install wallet with keys in the browser.
-That solves phone access, but not this probe. A
-closed browser tab cannot answer
-`/.well-known/lnurlp/<name>`. Receive-by-address
-still needs an always-on host somewhere, holding
-some narrow right to mint invoices into each browser
-wallet. Deferring keeps that design question inside
-the #42 work instead of forcing it now, on the
-bridge build #42 is meant to replace.
-
-Operated endpoint later. A separate operated service,
-hosted and reviewed on its own, could mint invoices
-for users who opt in. This is the Alby Cloud shape
-noted in `docs/revenue.md`: hosting as a later,
-separate, paid decision. Nothing is hosted today,
-and this probe does not approve it. It stays a
-future decision with its own threat model, pricing
-in sats, and pilot gate.
-
-## Custody summary
-
-- Invoice minting is not custody by itself, but the
-  credential that mints into a wallet must be narrow,
-  revocable, and kept off the public page. No such
-  credential exists in the bridge today.
-- Any option that moves keys, or a broad wallet
-  token, to a server breaks the rule that users own
-  their keys and no server here holds coins.
-- Any option that publishes the bridge breaks the
-  localhost-only rule that keeps the wallet safe
-  from other sites and processes.
-- Every hosted option learns who paid whom, when,
-  and how much. That privacy cost is paid even when
-  the cryptography is sound.
-
-## Decision and revisit triggers
-
-Decision: defer Lightning address receive. Ship no
-endpoint and no fake address. Keep the two receive
-paths that work today: a Lightning invoice and an
-on-chain address. The Questions entry covers the gap
-in plain words.
-
-Revisit this probe when any of these becomes true:
-
-1. Issue #42 lands a browser wallet with a hosted
-   or relayed transport, and its design states where
-   invoice minting for offline receive would live.
+1. Issue #42 lands a browser wallet with a hosted or
+   relayed transport, and its design states where invoice
+   minting for offline receive would live.
 2. `waved` or `wavecli` ships a documented,
-   invoice-only serving mode with a narrow
-   credential the bridge can hold.
-3. Pilot users ask for named receive often enough
-   to justify an operated endpoint, with funding
-   and review approved on its own.
-4. The mainnet pilot gate passes, so any hosted
-   receive surface is reviewed at real-money level
-   before it opens.
+   invoice-only serving mode with a narrow credential
+   the bridge can hold.
+3. Pilot users ask for named receive often enough to
+   justify an operated endpoint, with funding and review
+   approved on its own.
+4. The mainnet pilot gate passes, so any hosted receive
+   surface is reviewed at real-money level before it opens.
 
-To build it later, the checklist is: scoped
-invoice-only credential, per-address off switch on
-the device, amount bounds and rate limits, minimal
-logging, a tested takedown path, and a fresh review
-of `docs/architecture.md` trust claims before any
+To host it publicly later, the checklist is: scoped
+invoice-only credential, per-address off switch on the
+device, amount bounds and rate limits, minimal logging,
+a tested takedown path, and a fresh review of
+`docs/architecture.md` trust claims before any public
 address is published.

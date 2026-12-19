@@ -233,12 +233,12 @@ async function getInfo(walletId) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// --- LNURL-pay / Lightning address resolution (send side only) -------------
+// --- LNURL-pay / Lightning address resolution (send side) ------------------
 // The page cannot fetch LNURL endpoints itself (mixed content and CORS), so
 // the localhost bridge resolves them: metadata first, then the invoice for
-// a chosen amount. Receiving on a Lightning address would need a hosted
-// /.well-known/lnurlp endpoint, which this localhost-only bridge
-// deliberately is not; docs/transaction-paths.md tracks that probe.
+// a chosen amount. Receiving on a Lightning address lives further below:
+// the same bridge serves /.well-known/lnurlp/<name> on loopback only when
+// YEBENTE_LNURL_USER is set. See docs/lnurl-receive-probe.md.
 const BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 function bech32DecodePayload(str) {
   const s = String(str || "").trim().toLowerCase();
@@ -304,6 +304,78 @@ async function fetchJsonCapped(u) {
   return JSON.parse(text);
 }
 
+// --- Lightning address receive (issue #44) ---------------------------------
+// Opt-in: YEBENTE_LNURL_USER names the one address this bridge serves, for
+// example YEBENTE_LNURL_USER=stan. Unset (the default) means no address
+// exists and both endpoints answer 404. The name must be lowercase letters,
+// digits, . _ or -, 1 to 64 characters; a bad value stops the server at
+// startup, the same way a bad BRIDGE_WALLETS list does. Invoices mint into
+// wallet1, the first wallet, whatever the page has selected. Amounts are
+// whole sats only, between 1 and 100,000 sats, advertised in millisatoshis.
+// Anyone who can reach the endpoint can mint an invoice: sender wallets
+// carry no bridge token and no loopback Origin, so these two routes sit
+// outside the token gate. They still require a loopback Host, inherit the
+// 127.0.0.1 bind, and are rate limited per source address. A public
+// Lightning address needs a public HTTPS host and a fresh review of these
+// guards; this loopback slice proves the protocol flow only.
+const LNURL_USER_RE = /^[a-z0-9._-]{1,64}$/;
+const LNURL_USER_RAW = String(process.env.YEBENTE_LNURL_USER || "").trim().toLowerCase();
+if (LNURL_USER_RAW && !LNURL_USER_RE.test(LNURL_USER_RAW)) throw new Error("Invalid YEBENTE_LNURL_USER: use lowercase letters, digits, . _ or -, 1 to 64 characters");
+const LNURL_USER = LNURL_USER_RAW || null;
+const LNURL_MIN_MSAT = 1000;
+const LNURL_MAX_MSAT = 100000000;
+const LNURL_WALLET = "wallet1";
+const lnurlHits = new Map();
+function lnurlRateOk(ip, limit, windowMs) {
+  const now = Date.now();
+  for (const [k, v] of lnurlHits) {
+    const fresh = v.filter((t) => now - t < windowMs);
+    if (fresh.length) lnurlHits.set(k, fresh); else lnurlHits.delete(k);
+  }
+  const hits = [...(lnurlHits.get(ip) || []), now];
+  lnurlHits.set(ip, hits);
+  return hits.length <= limit;
+}
+function lnurlError(res, status, reason) { return json(res, status, { status: "ERROR", reason }); }
+
+async function handleLnurlp(req, res, url) {
+  const m = url.pathname.match(/^\/\.well-known\/lnurlp\/([^/]+)(\/callback)?\/?$/);
+  if (!m) return lnurlError(res, 404, "Not found.");
+  if (!BRIDGE_ON || !LNURL_USER) return lnurlError(res, 404, "Lightning address receive is not set up here.");
+  if (req.method !== "GET") return lnurlError(res, 405, "Use GET.");
+  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.host || "")) return lnurlError(res, 403, "This bridge only answers on this machine.");
+  let user = "";
+  try { user = decodeURIComponent(m[1]).toLowerCase(); } catch { return lnurlError(res, 400, "That name is not valid."); }
+  if (!LNURL_USER_RE.test(user) || user !== LNURL_USER) return lnurlError(res, 404, "No such Lightning address here.");
+  const host = req.headers.host;
+  const ip = req.socket.remoteAddress || "unknown";
+  if (!m[2]) {
+    if (!lnurlRateOk(ip + ":meta", 60, 60000)) return lnurlError(res, 429, "Too many requests. Try again later.");
+    const address = `${LNURL_USER}@${host}`;
+    return json(res, 200, {
+      tag: "payRequest",
+      callback: `http://${host}/.well-known/lnurlp/${encodeURIComponent(LNURL_USER)}/callback`,
+      maxSendable: LNURL_MAX_MSAT,
+      minSendable: LNURL_MIN_MSAT,
+      metadata: JSON.stringify([["text/identifier", address], ["text/plain", `Pay ${address}`]]),
+      commentAllowed: 0,
+    });
+  }
+  if (!lnurlRateOk(ip + ":cb", 10, 60000)) return lnurlError(res, 429, "Too many requests. Try again later.");
+  const rawAmt = url.searchParams.get("amount");
+  if (rawAmt === null || !/^\d+$/.test(rawAmt)) return lnurlError(res, 400, "Give amount in millisatoshis.");
+  const msat = Number(rawAmt);
+  if (!Number.isSafeInteger(msat) || msat < LNURL_MIN_MSAT) return lnurlError(res, 400, "Amount is too small.");
+  if (msat > LNURL_MAX_MSAT) return lnurlError(res, 400, "Amount is too large.");
+  if (msat % 1000 !== 0) return lnurlError(res, 400, "Amount must be a whole number of sats.");
+  const memo = `Lightning address ${LNURL_USER}@${host}`.slice(0, 200);
+  const r = await runWave(LNURL_WALLET, ["recv", "--offchain", "--amt", String(msat / 1000), "--memo", memo], 120000);
+  const data = parseLoose(r.out);
+  const pr = data?.invoice?.invoice || (typeof data?.invoice === "string" ? data.invoice : "") || data?.pr || "";
+  if (!data || data.error || !/^ln[A-Za-z0-9]{20,2000}$/.test(pr)) return lnurlError(res, 502, "Could not create an invoice. Try again later.");
+  return json(res, 200, { pr, routes: [] });
+}
+
 async function handleBridge(req, res, pathname) {
   if (!BRIDGE_ON) return json(res, 404, { error: "Not found" });
   // Localhost only: the Host header must name this machine. The per-start
@@ -334,7 +406,7 @@ async function handleBridge(req, res, pathname) {
         blockHeight: info?.block_height ?? null,
       });
     }
-    return json(res, 200, { bridge: true, network: "signet", wallets });
+    return json(res, 200, { bridge: true, network: "signet", wallets, lnurlUsername: LNURL_USER });
   }
 
   if (pathname === "/bridge/qr" && req.method === "POST") {
@@ -444,6 +516,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname === "/healthz") { res.writeHead(200, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "text/plain" }).end("ok"); return; }
   if (url.pathname.startsWith("/bridge/")) { try { return await handleBridge(req, res, url.pathname); } catch { return json(res, 500, { error: "bridge error" }); } }
+  if (url.pathname.startsWith("/.well-known/lnurlp/")) { try { return await handleLnurlp(req, res, url); } catch { return lnurlError(res, 500, "Something went wrong."); } }
   if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "Not found" });
   if (!serveStatic(req, res, url.pathname)) json(res, 404, { error: "Not found" });
 });
