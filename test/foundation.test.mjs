@@ -4,12 +4,36 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import http from "node:http";
 import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// Minimal bech32 encoder (BIP-173) so tests can mint a real lnurl1 form of
+// a mock endpoint URL and prove the bridge decoder accepts it.
+function bech32EncodeLnurl(url) {
+  const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+  const bytes = Buffer.from(url, "utf8");
+  let acc = 0, bits = 0;
+  const data = [];
+  for (const b of bytes) { acc = (acc << 8) | b; bits += 8; while (bits >= 5) { bits -= 5; data.push((acc >> bits) & 31); } }
+  if (bits) data.push((acc << (5 - bits)) & 31);
+  const hrp = "lnurl";
+  const hrpExpand = [...hrp].map((c) => c.charCodeAt(0) >> 5).concat([0], [...hrp].map((c) => c.charCodeAt(0) & 31));
+  let chk = 1;
+  for (const v of [...hrpExpand, ...data, 0, 0, 0, 0, 0, 0]) {
+    const top = chk >> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >> i) & 1) chk ^= [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3][i];
+  }
+  chk ^= 1;
+  const out = [...data];
+  for (let i = 0; i < 6; i++) out.push((chk >> (5 * (5 - i))) & 31);
+  return hrp + "1" + out.map((v) => CHARSET[v]).join("");
+}
 const PORT = 18931;
 let child;
 
@@ -172,6 +196,10 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /Quote valid until/, "confirmations show quote validity");
   assert.match(html, /What does getting coins out cost/, "exit cost is answered on the page");
   assert.ok(fs.existsSync(path.join(root, "docs/transaction-paths.md")), "transaction paths map ships");
+  // LNURL send guards: destinations resolve through the bridge, and the
+  // page hints while a resolvable destination is typed.
+  assert.match(html, /"\/bridge\/resolve"/, "send resolves LNURL destinations through the bridge");
+  assert.match(html, /Lightning address or LNURL\. Enter an amount/, "resolvable destinations are hinted while typing");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // Ye₿ente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.
@@ -362,6 +390,64 @@ else console.log("{}");
     assert.equal(late.ok, true, "sign-in works once the password file exists, without a restart");
   } finally {
     srv.kill("SIGTERM");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("bridge resolves LNURL-pay destinations with guards", async () => {
+  // Local LNURL-pay mock over loopback http (the one http case the guard
+  // allows). The callback answers a fixed-shape invoice; no wallet moves.
+  const MOCK_INVOICE = "lnbc1mockinvoice0000000000000000000000000000000001";
+  let mockPort;
+  const mock = http.createServer((req, res) => {
+    const u = new URL(req.url, "http://127.0.0.1");
+    res.setHeader("Content-Type", "application/json");
+    if (u.pathname === "/lnurlp/bob") {
+      res.end(JSON.stringify({ tag: "payRequest", callback: `http://127.0.0.1:${mockPort}/cb`, minSendable: 1000, maxSendable: 100000000, metadata: "[]" }));
+    } else if (u.pathname === "/cb") {
+      res.end(JSON.stringify({ pr: MOCK_INVOICE }));
+    } else { res.statusCode = 404; res.end("{}"); }
+  });
+  await new Promise((r) => mock.listen(0, "127.0.0.1", r));
+  mockPort = mock.address().port;
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ye-resolve-test-"));
+  const fake = path.join(dir, "wavecli-fake.mjs");
+  fs.writeFileSync(fake, `#!/usr/bin/env node
+console.log("{}");
+`);
+  fs.chmodSync(fake, 0o755);
+  const BP = 18934;
+  const srv = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake }, stdio: "ignore" });
+  const base = `http://127.0.0.1:${BP}`;
+  try {
+    for (let i = 0; i < 50; i++) { try { const r = await fetch(`${base}/healthz`); if (r.ok) break; } catch { /* booting */ } await new Promise((r) => setTimeout(r, 100)); }
+    const noToken = await fetch(`${base}/bridge/resolve`, { method: "POST", body: JSON.stringify({ input: `http://127.0.0.1:${mockPort}/lnurlp/bob` }) });
+    assert.equal(noToken.status, 401, "resolve needs the bridge token");
+    const { token } = await (await fetch(`${base}/bridge/session`)).json();
+    const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
+    const post = (body) => fetch(`${base}/bridge/resolve`, { method: "POST", headers: H, body: JSON.stringify(body) });
+
+    assert.equal((await post({ input: "garbage" })).status, 400, "unrecognised destinations are rejected");
+    assert.equal((await post({ input: "http://example.com/lnurlp/bob" })).status, 400, "plain http off loopback is rejected");
+
+    const meta = await (await post({ input: `http://127.0.0.1:${mockPort}/lnurlp/bob` })).json();
+    assert.equal(meta.kind, "metadata");
+    assert.equal(meta.minSendable, 1000, "metadata carries the amount bounds");
+
+    const got = await (await post({ input: `http://127.0.0.1:${mockPort}/lnurlp/bob`, amt: 5000 })).json();
+    assert.equal(got.invoice, MOCK_INVOICE, "amount resolves to the endpoint invoice");
+    assert.equal(got.amountSat, 5000);
+
+    assert.equal((await post({ input: `http://127.0.0.1:${mockPort}/lnurlp/bob`, amt: 0 })).status, 400, "zero amounts are rejected");
+    assert.equal((await post({ input: `http://127.0.0.1:${mockPort}/lnurlp/bob`, amt: 200000 })).status, 400, "amounts above the endpoint maximum are rejected");
+
+    const lnurl = bech32EncodeLnurl(`http://127.0.0.1:${mockPort}/lnurlp/bob`);
+    const viaLnurl = await (await post({ input: lnurl, amt: 5000 })).json();
+    assert.equal(viaLnurl.invoice, MOCK_INVOICE, "lnurl1 form resolves to the same invoice");
+  } finally {
+    srv.kill("SIGTERM");
+    mock.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

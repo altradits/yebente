@@ -130,6 +130,70 @@ async function getInfo(walletId) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// --- LNURL-pay / Lightning address resolution (send side only) -------------
+// The page cannot fetch LNURL endpoints itself (mixed content and CORS), so
+// the localhost bridge resolves them: metadata first, then the invoice for
+// a chosen amount. Receiving on a Lightning address would need a hosted
+// /.well-known/lnurlp endpoint, which this localhost-only bridge
+// deliberately is not; docs/transaction-paths.md tracks that probe.
+const BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+function bech32DecodePayload(str) {
+  const s = String(str || "").trim().toLowerCase();
+  const sep = s.lastIndexOf("1");
+  if (sep < 1 || s.length < sep + 8) return null;
+  const hrp = s.slice(0, sep);
+  if (!/^[a-z0-9]+$/.test(hrp)) return null;
+  const data = [];
+  for (const c of s.slice(sep + 1)) {
+    const v = BECH32_CHARSET.indexOf(c);
+    if (v < 0) return null;
+    data.push(v);
+  }
+  const hrpExpand = [...hrp].map((c) => c.charCodeAt(0) >> 5).concat([0], [...hrp].map((c) => c.charCodeAt(0) & 31));
+  let chk = 1;
+  for (const v of [...hrpExpand, ...data]) {
+    const top = chk >> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >> i) & 1) chk ^= [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3][i];
+  }
+  if (chk !== 1) return null;
+  let acc = 0, bits = 0;
+  const bytes = [];
+  for (const v of data.slice(0, -6)) {
+    acc = ((acc << 5) | v) >>> 0;
+    bits += 5;
+    while (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 0xff); }
+  }
+  if (bits >= 5) return null;
+  return Buffer.from(bytes).toString("utf8");
+}
+function lnurlInputUrl(input) {
+  const s = String(input || "").trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^lnurl1[0-9a-z]+$/i.test(s)) return bech32DecodePayload(s);
+  const at = s.match(/^([\w.+-]+)@([\w-]+(?:\.[\w-]+)+)$/);
+  if (at) return `https://${at[2]}/.well-known/lnurlp/${encodeURIComponent(at[1])}`;
+  return null;
+}
+function guardedUrl(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  if (u.username || u.password) return null;
+  if (u.protocol === "https:") return u;
+  const loopback = u.hostname === "127.0.0.1" || u.hostname === "localhost" || u.hostname === "::1";
+  if (u.protocol === "http:" && loopback) return u;
+  return null;
+}
+async function fetchJsonCapped(u) {
+  const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
+  if (!guardedUrl(r.url)) throw new Error("the endpoint redirected somewhere unsafe");
+  if (!r.ok) throw new Error("the endpoint answered " + r.status);
+  if (Number(r.headers.get("content-length") || 0) > 65536) throw new Error("the endpoint reply is too large");
+  const text = await r.text();
+  if (text.length > 65536) throw new Error("the endpoint reply is too large");
+  return JSON.parse(text);
+}
+
 async function handleBridge(req, res, pathname) {
   if (!BRIDGE_ON) return json(res, 404, { error: "Not found" });
   // Localhost only: the Host header must name this machine. The per-start
@@ -173,6 +237,34 @@ async function handleBridge(req, res, pathname) {
     } catch {
       return json(res, 400, { error: "text does not fit in a QR code" });
     }
+  }
+
+  if (pathname === "/bridge/resolve" && req.method === "POST") {
+    const body = await readBody(req);
+    if (body === null) return json(res, 400, { error: "Bad JSON" });
+    const metaUrl = guardedUrl(lnurlInputUrl(body.input) || "");
+    if (!metaUrl) return json(res, 400, { error: "Enter an LNURL, a Lightning address like name@domain, or an https LNURL URL" });
+    let meta;
+    try { meta = await fetchJsonCapped(metaUrl); }
+    catch (e) { return json(res, 502, { error: "That address could not be reached: " + (e.message || "no reply") }); }
+    if (!meta || meta.tag !== "payRequest" || typeof meta.callback !== "string") return json(res, 502, { error: "That endpoint does not offer LNURL-pay" });
+    const cbUrl = guardedUrl(meta.callback);
+    if (!cbUrl) return json(res, 502, { error: "That endpoint gave an unsafe callback address" });
+    const minS = Number.isInteger(meta.minSendable) ? meta.minSendable : null;
+    const maxS = Number.isInteger(meta.maxSendable) ? meta.maxSendable : null;
+    if (body.amt === undefined) return json(res, 200, { kind: "metadata", minSendable: minS, maxSendable: maxS });
+    const amt = Number(body.amt);
+    if (!Number.isInteger(amt) || amt < 1) return json(res, 400, { error: "amt must be a whole number of sats" });
+    const msat = amt * 1000;
+    if (minS !== null && msat < minS) return json(res, 400, { error: "Amount is below this endpoint's minimum" });
+    if (maxS !== null && msat > maxS) return json(res, 400, { error: "Amount is above this endpoint's maximum" });
+    cbUrl.searchParams.set("amount", String(msat));
+    let invData;
+    try { invData = await fetchJsonCapped(cbUrl); }
+    catch (e) { return json(res, 502, { error: "No invoice came back: " + (e.message || "no reply") }); }
+    const pr = typeof invData?.pr === "string" ? invData.pr : typeof invData?.invoice === "string" ? invData.invoice : "";
+    if (!/^ln[A-Za-z0-9]{20,2000}$/.test(pr)) return json(res, 502, { error: "That endpoint answered without a valid invoice" });
+    return json(res, 200, { invoice: pr, amountSat: amt });
   }
 
   const m = pathname.match(/^\/bridge\/(wallet1|wallet2)\/(balance|recv|send|activity|unlock)$/);

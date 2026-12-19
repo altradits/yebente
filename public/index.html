@@ -1121,6 +1121,10 @@
       if (info.amountSat) bits.push(fmtAmt(info.amountSat));
       if (info.description) bits.push(info.description.slice(0, 80));
       if (info.expiryUnix) bits.push(info.expiryUnix < Math.floor(Date.now() / 1000) ? "expired" : "Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+      if (!bits.length) {
+        var rawDest = document.getElementById("sendInv").value.trim();
+        if (/^lnurl1/i.test(rawDest) || /^https?:\/\//i.test(rawDest) || /^[\w.+-]+@[\w.-]+$/.test(rawDest)) bits.push("Lightning address or LNURL. Enter an amount, then Review payment.");
+      }
       el.textContent = bits.join(" · ");
       el.hidden = !bits.length;
     }
@@ -1363,6 +1367,15 @@
       hideConfirm();
       busy(btn, true, "Checking fee…");
       try {
+        if (!onchain && (!/^ln/i.test(dest) || /^lnurl1/i.test(dest))) {
+          var rAmt = parseAmtInput(document.getElementById("sendAmt"));
+          if (!(rAmt > 0)) { showErr(sendErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats."); return; }
+          if (S.confirmed !== null && rAmt > S.confirmed) { showErr(sendErr, "Amount is more than the confirmed balance."); return; }
+          var rd = await api("/bridge/resolve", { input: dest, amt: rAmt });
+          dest = rd.invoice;
+          destEl.value = dest;
+          updateSendInvInfo();
+        }
         var payload = onchain
           ? { onchain: true, address: dest, amt: amtVal, preview: true }
           : { invoice: dest, preview: true };

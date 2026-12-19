@@ -555,3 +555,14 @@ has succeeded yet.
 | 10:55:18 | Wallet 1 | earn-invoice-preview | `ad1d2a7d61663272123283462e87681034accceef6934b3afd86811554ec3dc0` |
 | 10:57:08 | Wallet 2 | earn-main-send exit, 1,000 sat, fee 259, COMPLETE | `d88d24488b0032ceacf976644999871fbd08a9f4f2034f295c59a63aac53a52f` |
 | 11:46:44 | Wallet 2 | earn-retry-main-send exit, 100 sat, PENDING | `69007feccd9edb051fb9dc7997a4bc81a6847dd81b601b3cb1cdd3adba4166c4` |
+
+LNURL send check (2026-12-19, local EAT): a bech32 LNURL served by a
+local mock endpoint backed by a real wallet 1 invoice was pasted
+into Send on wallet 2. The bridge resolved it to the invoice, the
+page decoded amount, memo and expiry, and the confirmation preview
+quoted 1,000 sats total with a 2 sat service fee. Preview only;
+nothing was paid and the invoice expired unpaid.
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 13:23:42 | Wallet 1 | lnurl-proof (resolved via LNURL, unpaid) | `24556ce91b5c25cdcf67dae9403292fb5736ea29f207bb5e09c7caa11b3995e6` |
