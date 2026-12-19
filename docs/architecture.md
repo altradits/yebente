@@ -116,6 +116,47 @@ That work lands with the testnet stages and gets a fresh-eyes review
 before any mainnet pilot. Until then this repo serves a static landing
 page only.
 
+## Multi-wallet bridge
+
+The localhost bridge serves two wallets by default: `wallet1`
+and `wallet2`. An operator may add more wallets with
+`BRIDGE_WALLETS`, a comma-separated list of extra ids.
+Each extra wallet takes its own data dir, RPC address and
+password file from `BRIDGE_<ID>_DATADIR`, `BRIDGE_<ID>_RPC`
+and `BRIDGE_<ID>_PASSWORD_FILE`. A bad list stops the
+server at startup. Balances stay isolated per wallet,
+because every bridge call runs `wavecli` with that
+wallet's own arguments. Display labels come from
+`BRIDGE_W1_LABEL`, `BRIDGE_W2_LABEL` and
+`BRIDGE_<ID>_LABEL`, and a per-device name on the page
+wins over the bridge label. Labels are conveniences on
+one device only. They are never names on chain. The page
+builds its wallet switcher from the `/bridge/status` list,
+so every configured wallet gets a button with no page
+change. Setup steps live in
+[signet-quickstart.md](signet-quickstart.md).
+
+Live three-wallet proof (2026-12-19, issue #43): a scratch
+third signet wallet and a scratch bridge on port 8770
+served wallet1, wallet2 and wallet3 together. Status
+listed all three as ready, with the labels "Lightning
+invoice", "On-chain address" and "Savings". An invoice
+minted on wallet 3 was paid from wallet 1 for 1,000 sats
+at a fee of 0 sats. Wallet 3 was credited 1,000 sats.
+Wallet 1 fell from 2,000 to 1,000 sats. Wallet 2 stayed
+at 0 sats. Full amounts and balances are recorded in
+[transaction-register.md](transaction-register.md).
+
+Honest limits. The proof used bridge env configuration,
+not the one-command start script. The startup script
+still starts the two default daemons only. More than
+three wallets are covered by the same env mechanism and
+by fake-daemon tests, but have no live proof yet. A
+browser click-through of the three-way switcher was not
+run in this proof. The switcher builds from the status
+list, and each wallet's balance and activity were read
+through the bridge during the proof.
+
 ## Signet spike
 
 The no-cost first run (daemon, create, receive) is written step by step
