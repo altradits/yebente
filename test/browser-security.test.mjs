@@ -36,6 +36,8 @@ test("static and JSON responses deny framing and narrow permissions", async () =
     assert.match(pp, /payment=\(\)/, `${p} denies payment requests`);
     assert.equal(r.headers.get("x-content-type-options"), "nosniff", `${p} keeps nosniff`);
     assert.equal(r.headers.get("referrer-policy"), "no-referrer", `${p} keeps referrer policy`);
+    assert.equal(r.headers.get("cross-origin-opener-policy"), null, `${p} carries no COOP while the spike flag is off`);
+    assert.equal(r.headers.get("cross-origin-embedder-policy"), null, `${p} carries no COEP while the spike flag is off`);
   }
 });
 
@@ -88,4 +90,27 @@ test("page holds no seed, password, or persisted bridge token", () => {
   assert.doesNotMatch(html, /<(input|textarea)[^>]*(seed|mnemonic|password)/i, "no field collects a seed, mnemonic, or password");
   assert.doesNotMatch(html, /localStorage\.(set|get)Item\([^)]*token/i, "bridge token never enters storage");
   assert.match(html, /\/bridge\/session/, "token comes from the session endpoint into memory");
+});
+
+test("spike flag adds COOP and COEP to static and JSON responses", async () => {
+  const spikePort = 18952;
+  const spike = spawn("node", ["server.mjs"], { cwd: root, env: { ...process.env, PORT: String(spikePort), HOST: "127.0.0.1", YEBENTE_BRIDGE: "0", YEBENTE_SPIKE_HEADERS: "1" }, stdio: "ignore" });
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`http://127.0.0.1:${spikePort}/healthz`); if (r.ok) break; } catch { /* booting */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    for (const p of ["/", "/healthz"]) {
+      const r = await fetch(`http://127.0.0.1:${spikePort}${p}`);
+      assert.equal(r.headers.get("cross-origin-opener-policy"), "same-origin", `${p} carries COOP under the spike flag`);
+      assert.equal(r.headers.get("cross-origin-embedder-policy"), "require-corp", `${p} carries COEP under the spike flag`);
+    }
+  } finally { spike.kill("SIGTERM"); }
+});
+
+test("browser spike doc records the isolation findings", () => {
+  const doc = fs.readFileSync(path.join(root, "docs/browser-spike.md"), "utf8");
+  assert.match(doc, /YEBENTE_SPIKE_HEADERS/, "spike switch is documented");
+  assert.match(doc, /crossOriginIsolated/, "isolation probe is recorded");
+  assert.doesNotMatch(doc, /\u2014/, "spike doc carries no em-dash");
 });

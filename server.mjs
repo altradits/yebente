@@ -21,10 +21,17 @@ const QRSvg = requireCjs("./lib/qr/renderer/svg-tag.js");
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SECURITY_HEADERS = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=()" };
+// Browser-SDK spike (issue #42 gate in docs/security-review-browser.md):
+// cross-origin isolation needs COOP and COEP on every response. Off by
+// default so the shipped page is unchanged. The spike proves isolation is
+// reachable (docs/browser-spike.md) before any SDK work is considered.
+const SPIKE_HEADERS = process.env.YEBENTE_SPIKE_HEADERS === "1"
+  ? { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" }
+  : {};
 const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 8651);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".ttf": "font/ttf" };
-const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
+const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
 
 function serveStatic(req, res, pathname) {
   const rel = pathname === "/" ? "index.html" : pathname.replace(/^\//, "");
@@ -33,7 +40,7 @@ function serveStatic(req, res, pathname) {
   try {
     const st = fs.statSync(file);
     if (!st.isFile()) return false;
-    res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.writeHead(200, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
     return res.end(req.method === "HEAD" ? undefined : fs.readFileSync(file));
   } catch { return false; }
 }
@@ -403,7 +410,7 @@ async function handleBridge(req, res, pathname) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
-  if (url.pathname === "/healthz") { res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": "text/plain" }).end("ok"); return; }
+  if (url.pathname === "/healthz") { res.writeHead(200, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "text/plain" }).end("ok"); return; }
   if (url.pathname.startsWith("/bridge/")) { try { return await handleBridge(req, res, url.pathname); } catch { return json(res, 500, { error: "bridge error" }); } }
   if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "Not found" });
   if (!serveStatic(req, res, url.pathname)) json(res, 404, { error: "Not found" });
