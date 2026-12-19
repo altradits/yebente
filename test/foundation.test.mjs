@@ -195,6 +195,11 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /No fee to receive/, "receive echo states the receive cost");
   assert.match(html, /Quote valid until/, "confirmations show quote validity");
   assert.match(html, /What does getting coins out cost/, "exit cost is answered on the page");
+  assert.match(html, /Can I send to a Lightning address or LNURL/, "questions answer LNURL sending");
+  assert.match(html, /bridge asks the endpoint for an invoice/, "questions explain how LNURL sending resolves");
+  assert.match(html, /What if camera scanning does not work/, "questions answer camera-unsupported fallback");
+  assert.match(html, /Use QR photo, Paste, or type the invoice yourself/, "questions name the paste fallback for camera scanning");
+  assert.match(html, /collected in bulk once at least 1,000 sats has accrued by default/, "questions state the service fee bulk collection threshold");
   assert.ok(fs.existsSync(path.join(root, "docs/transaction-paths.md")), "transaction paths map ships");
   // LNURL send guards: destinations resolve through the bridge, and the
   // page hints while a resolvable destination is typed.
@@ -220,6 +225,40 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /rel="preload"[^>]*banana-yeti\.ttf/, "brand font preloads with the page");
   assert.ok(fs.existsSync(path.join(root, "public/banana-yeti.ttf")), "brand font file ships");
   assert.ok(fs.statSync(path.join(root, "public/banana-yeti.ttf")).size > 100000, "brand font file is the real font, not a stub");
+});
+
+test("support operations runbook ships and maps the likely problems", () => {
+  const docPath = path.join(root, "docs/support-operations.md");
+  assert.ok(fs.existsSync(docPath), "support operations runbook ships");
+  const doc = fs.readFileSync(docPath, "utf8").replace(/\s+/g, " ");
+  // The ten likely problems, each tied to a page section or error.
+  for (const heading of [
+    "Bridge not running",
+    "Wallet locked",
+    "Missing password file",
+    "QR camera unsupported",
+    "Expired invoice",
+    "Amount over balance",
+    "LNURL unreachable",
+    "Boarding pending",
+    "Service fees held on testnet",
+    "Restart locally",
+  ]) assert.match(doc, new RegExp(heading), `runbook covers: ${heading}`);
+  assert.match(doc, /Could not reach the local bridge/, "runbook quotes the bridge-down error");
+  assert.match(doc, /Wallet locked/, "runbook quotes the locked wallet state");
+  assert.match(doc, /BRIDGE_W1_PASSWORD_FILE/, "runbook names the wallet 1 password file setting only");
+  assert.match(doc, /BRIDGE_W2_PASSWORD_FILE/, "runbook names the wallet 2 password file setting only");
+  assert.match(doc, /Camera scan needs Chrome or Edge here\. Paste the invoice instead\./, "runbook quotes the camera-unsupported error");
+  assert.match(doc, /That invoice has expired\. Ask the sender for a fresh one\./, "runbook quotes the expired invoice error");
+  assert.match(doc, /Amount is more than the confirmed balance\./, "runbook quotes the amount-over-balance error");
+  assert.match(doc, /That address could not be reached/, "runbook quotes the LNURL unreachable error");
+  assert.match(doc, /On-chain receives board through a round/, "runbook quotes the boarding pending note");
+  assert.match(doc, /held for mainnet collection/, "runbook quotes the testnet service fee hold");
+  assert.match(doc, /collected in bulk once at least 1,000 sats has accrued by default/, "runbook states the bulk collection threshold");
+  assert.match(doc, /scripts\/local-signet\.sh/, "runbook names the local restart script");
+  assert.match(doc, /Escalation to Stanley/, "runbook names the escalation path");
+  assert.match(doc, /Never ask for keys, passwords/, "runbook forbids asking for secret values");
+  assert.doesNotMatch(doc, /—/, "runbook carries no em-dashes");
 });
 
 test("custodial model, partner APIs, and node off-ramps stay removed", () => {
