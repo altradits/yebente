@@ -200,6 +200,17 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // page hints while a resolvable destination is typed.
   assert.match(html, /"\/bridge\/resolve"/, "send resolves LNURL destinations through the bridge");
   assert.match(html, /Lightning address or LNURL\. Enter an amount/, "resolvable destinations are hinted while typing");
+  // Payload loop guards: one parser routes camera, photo, paste and
+  // typing; expired invoices stop at review, not at the daemon.
+  assert.match(html, /function parsePayload/, "destinations parse through one payload parser");
+  assert.match(html, /function applyScannedPayload/, "camera, photo and paste share the payload route");
+  assert.match(html, /has expired\. Ask the sender/, "expired invoices are blocked at review");
+  assert.match(html, /does not look like an invoice/, "unknown destinations stop with plain words");
+  assert.match(html, /different network than this wallet/, "wrong-network invoices stop at review");
+  assert.match(html, /Could not reach the local bridge/, "bridge-down failures speak plainly");
+  assert.match(html, /bech32ChecksumValid/, "on-chain addresses pass checksum before the daemon");
+  assert.match(html, /does not look valid\. Check it/, "bad-checksum addresses stop with plain words");
+  assert.match(html, /did not pass its checksum/, "daemon checksum failures are translated");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // Ye₿ente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.
@@ -430,6 +441,10 @@ console.log("{}");
 
     assert.equal((await post({ input: "garbage" })).status, 400, "unrecognised destinations are rejected");
     assert.equal((await post({ input: "http://example.com/lnurlp/bob" })).status, 400, "plain http off loopback is rejected");
+    const down = await post({ input: "http://127.0.0.1:1/lnurlp/x", amt: 5 });
+    assert.equal(down.status, 502, "unreachable endpoints fail cleanly");
+    const downBody = await down.json();
+    assert.doesNotMatch(downBody.error, /fetch failed/i, "raw fetch errors never reach the page");
 
     const meta = await (await post({ input: `http://127.0.0.1:${mockPort}/lnurlp/bob` })).json();
     assert.equal(meta.kind, "metadata");
