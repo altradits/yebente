@@ -104,7 +104,7 @@
   .err { color: var(--danger); font-size: 0.88rem; margin: 0.8rem 0 0; line-height: 1.5; }
   .ok-line { color: var(--blush); font-size: 0.92rem; font-weight: 600; margin: 0.8rem 0 0; line-height: 1.55; }
   #recvQrBox { margin-top: 0.25rem; text-align: center; }
-  #recvQrBox svg { width: min(74vw, 320px); height: auto; max-width: 100%; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
+  #recvQrBox svg { width: min(74vw, 320px, 32vh); height: auto; max-width: 100%; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
   .screen-bar { display: flex; align-items: center; gap: 0.85rem; min-height: 44px; padding-top: 0.35rem; }
   .screen-bar .back-btn { padding: 0; display: flex; align-items: center; }
   .screen-bar .panel-title { margin: 0; }
@@ -189,7 +189,17 @@
   .btn { padding: 1.05rem 1.2rem; font-size: 1.12rem; border-radius: 18px; }
   .back-btn { background: none; border: 0; color: var(--blush); font: inherit; font-size: 1rem; font-weight: 700; padding: 0.9rem 0 0.4rem; cursor: pointer; min-height: 44px; }
   .sticky-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 0.7rem 0 calc(env(safe-area-inset-bottom) + 0.7rem); margin-top: 1rem; }
-  #recvPanel, #sendPanel { padding-bottom: 8.5rem; }
+  #recvPanel, #sendPanel { padding-bottom: 7rem; }
+  #recvPanel .field { margin-bottom: 0.7rem; }
+  #recvPanel .sticky-bar { padding-top: 0.45rem; padding-bottom: calc(env(safe-area-inset-bottom) + 0.45rem); }
+  body.bare .site-header { display: none; }
+  #recvPanel .field:has(#recvMemo) { display: flex; align-items: center; gap: 0.6rem; }
+  #recvPanel .field:has(#recvMemo) label { flex: none; }
+  #recvPanel .field:has(#recvMemo) input { flex: 1; min-width: 0; }
+  #recvEcho:not([hidden]), #recvExpiry:not([hidden]) { display: inline; }
+  #recvExpiry { margin-left: 0.5rem; }
+  .recv-qr-wrap.ln-qr #recvQrBox svg { width: min(74vw, 320px, 27vh); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .big-choice { flex: 1; padding: 1rem 0.75rem; font-size: 1.05rem; min-height: 52px; }
   .mode-btn { flex: 1; padding: 0.95rem 0.5rem; min-height: 52px; }
   .screen input, .screen textarea { scroll-margin-top: 5rem; }
@@ -207,7 +217,7 @@
   .menu-foot { margin-top: auto; font-size: 0.85rem; color: var(--lilac); }
   .menu-note { line-height: 1.5; }
   .recv-mode-top { display: flex; gap: 0.6rem; justify-content: center; margin: 0.1rem 0 0.6rem; }
-  .mode-symbol { width: 56px; height: 56px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--lilac); font-size: 1.45rem; cursor: pointer; }
+  .mode-symbol { width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--lilac); font-size: 1.25rem; cursor: pointer; }
   .mode-symbol.active { background: var(--purple); color: var(--ivory); border-color: transparent; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
   #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; pointer-events: none; }
@@ -283,8 +293,8 @@
         <div id="recvQrBox" role="img" aria-label="Invoice QR code" data-i18n-aria="invoiceQr"></div>
         <span id="recvQrSymbol" aria-hidden="true">₿</span>
       </div>
-      <label for="recvOut" id="recvOutLabel" hidden>Invoice</label>
-      <textarea id="recvOut" rows="3" readonly hidden></textarea>
+      <label for="recvOut" id="recvOutLabel" class="visually-hidden" hidden>Invoice</label>
+      <textarea id="recvOut" rows="2" readonly hidden></textarea>
       <div class="row-btns" id="recvCopyRow" hidden>
         <button type="button" class="mini-btn ghost" id="recvCopy" data-i18n="copy">Copy</button>
         <button type="button" class="mini-btn ghost" id="recvShare" data-i18n="share">Share</button>
@@ -320,7 +330,6 @@
         <div class="row-btns">
           <button type="button" class="mini-btn ghost" id="recvLnurlCopy" data-i18n="copyAddress">Copy</button>
         </div>
-        <p class="mini-status">Payments to this address land in the first wallet. This address only works where this bridge can be reached. A public address needs a public HTTPS host that stays online.</p>
       </div>
       <div class="row-btns sticky-bar">
         <div class="mode-choice">
@@ -332,9 +341,7 @@
           <span class="mode-fee" data-i18n="feeOnSeal">fee on seal</span>
         </div>
       </div>
-      <p class="mini-status" id="recvBoardNote" hidden data-i18n="recvBoardNote">On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.</p>
       <p class="err" id="recvErr" role="alert" hidden></p>
-      <div class="row-btns"><button type="button" class="mini-btn ghost wide" id="recvDone" data-i18n="done">Done</button></div>
     </section>
   </section>
   <section class="screen" id="screen-send" hidden>
@@ -554,10 +561,10 @@
       connectAgain: "Connect",
       amount: "Amount",
       memo: "Memo",
+      minReceive: "Minimum 1,000 ₿.",
       optional: "(optional)",
       onchainAddress: "On-chain",
       copy: "Copy",
-      recvBoardNote: "On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.",
       scanInvoiceQr: "Scan",
       stopScanning: "Stop scanning",
       qrPhoto: "Photo",
@@ -733,10 +740,10 @@
       connectAgain: "Unganisha",
       amount: "Kiasi",
       memo: "Maelezo",
+      minReceive: "Kiwango cha chini ni 1,000 ₿.",
       optional: "(hiari)",
       onchainAddress: "On-chain",
       copy: "Nakili",
-      recvBoardNote: "Upokeaji wa on-chain huingia kupitia raundi. Ada ya opereta hupunguzwa raundi inapotimia, na Shughuli huonyesha ada kamili.",
       scanInvoiceQr: "Changanua",
       stopScanning: "Simamisha kuchanga",
       qrPhoto: "Picha",
@@ -912,10 +919,10 @@
       connectAgain: "አገናኝ",
       amount: "መጠን",
       memo: "ማስታወሻ",
+      minReceive: "ዝቅተኛው መጠን 1,000 ₿.",
       optional: "(አማራጭ)",
       onchainAddress: "ኦን-ቼይን",
       copy: "ቅዳ",
-      recvBoardNote: "በኦን-ቼይን የሚቀበለው በዙር አማካኝነት ይመጣል። ዙሩ ሲጠናቀቅ የኦፕሬተር ክፍያ ይቀንሳል፤ ትክክለኛው ክፍያ በእንቅስቃሴ ክፍል ይታያል።",
       scanInvoiceQr: "ቃኝ",
       stopScanning: "ቃኙን አቁም",
       qrPhoto: "ፎቶ",
@@ -1552,7 +1559,7 @@
     if (!S.token) return;
     try {
       var d = await api("/bridge/qr", { text: text });
-      if (d.svg) { box.innerHTML = d.svg; wrap.hidden = false; }
+      if (d.svg) { box.innerHTML = d.svg; wrap.hidden = false; document.getElementById("recvQrSymbol").textContent = /^ln/i.test(text) ? "⚡" : "₿"; wrap.classList.toggle("ln-qr", /^ln/i.test(text)); }
     } catch (e) { /* Text and copy stay available without the QR image. */ }
   }
   function setRecvOut(label, text, qrText) {
@@ -1570,7 +1577,10 @@
     var bolt = mode === "lightning";
     document.getElementById("recvModeBolt").classList.toggle("active", bolt);
     document.getElementById("recvModeBtc").classList.toggle("active", !bolt);
-    document.getElementById("recvQrSymbol").textContent = bolt ? "⚡" : "₿";
+document.getElementById("recvModeBolt").setAttribute("aria-pressed", bolt ? "true" : "false");
+    document.getElementById("recvModeBtc").setAttribute("aria-pressed", bolt ? "false" : "true");
+    document.getElementById("recvCreate").setAttribute("aria-pressed", bolt ? "true" : "false");
+    document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false" : "true");
     document.getElementById("recvCreate").classList.toggle("ghost", !bolt);
     document.getElementById("recvBoard").classList.toggle("ghost", bolt);
   }
@@ -1775,7 +1785,8 @@
       setRecvMode("lightning");
       var amt;
       try { amt = await recvAmtToSats(); } catch (e) { return showErr(recvErr, t("rateUnavailable")); }
-      if (!(amt > 0)) return showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc") : t("enterAmountSats"));
+if (!(amt > 0)) return showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc") : t("enterAmountSats"));
+      if (amt < 1000) return showErr(recvErr, t("minReceive"));
       showErr(recvErr, "");
       busy(btn, true, t("busyCreating"));
       try {
@@ -1784,7 +1795,6 @@
         var inv = findInvoice(d);
         if (!inv) throw new Error(t("noInvoiceBack"));
         setRecvOut(t("recvOutLn"), inv);
-        document.getElementById("recvBoardNote").hidden = true;
         setRecvEcho(amt, memo);
         setRecvExpiry(inv);
         await refreshWallet();
@@ -1803,7 +1813,6 @@
         if (!addr) throw new Error(t("noBoardingBack"));
         S.boardAddr = addr;
         setRecvOut(t("recvOutOn"), addr, recvQrTextFor(addr));
-        document.getElementById("recvBoardNote").hidden = false;
         setRecvEcho(null, "");
         setRecvExpiry(null);
       } catch (e) { showErr(recvErr, e.message); }
@@ -1817,14 +1826,19 @@
         c.classList.toggle("active", S.recvCur === "sats" && Number(recvAmtEl.value) === Number(c.getAttribute("data-amt")));
       });
     }
-    var recvDebounce = null;
+var recvDebounce = null;
+    function clickCreateWhenReady(tries) {
+      var btn = document.getElementById("recvCreate");
+      if (!btn.disabled) { btn.click(); return; }
+      if (tries < 24) setTimeout(function () { clickCreateWhenReady(tries + 1); }, 500);
+    }
     function scheduleRecvQr() {
       if (recvDebounce) clearTimeout(recvDebounce);
       recvDebounce = setTimeout(async function () {
         try {
           if (S.recvMode === "lightning") {
             var amt = await recvAmtToSats();
-            if (amt > 0) document.getElementById("recvCreate").click();
+            if (amt > 0) clickCreateWhenReady(0);
           } else if (S.boardAddr) {
             var a2 = await recvAmtToSats();
             S.boardAmt = a2 > 0 ? a2 : 0;
@@ -2639,6 +2653,7 @@
   var YE_SCREENS = ["home", "receive", "send", "activity", "questions", "fees", "wallet", "language"];
   window.showScreen = function (name) {
     YE_SCREENS.forEach(function (s) { var el = document.getElementById("screen-" + s); if (el) el.hidden = s !== name; });
+    document.body.classList.toggle("bare", name === "receive" || name === "send");
     window.yeCloseMenu();
     var scr = document.getElementById("screen-" + name); if (scr) scr.scrollTop = 0;
   };
@@ -2667,8 +2682,6 @@
       window.showScreen(b.getAttribute("data-go"));
     });
   });
-  var yeRecvDone = document.getElementById("recvDone");
-  if (yeRecvDone) yeRecvDone.addEventListener("click", function () { var rp = document.getElementById("recvPanel"); if (rp) rp.hidden = true; window.showScreen("home"); });
   var yeSendDone = document.getElementById("sendDone");
   if (yeSendDone) yeSendDone.addEventListener("click", function () { yeStopCam(); var sp = document.getElementById("sendPanel"); if (sp) sp.hidden = true; window.showScreen("home"); });
   // Keyboard: keep the focused field visible above the onscreen keyboard.

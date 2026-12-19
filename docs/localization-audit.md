@@ -39,13 +39,13 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | connectAgain | data-i18n | Connect again | Unganisha tena | እንደገና ያገናኙ | Covered before this slice |
 | amount | data-i18n | Amount | Kiasi | መጠን | Covered before this slice |
 | memo | data-i18n, t() | Memo | Maelezo | ማስታወሻ | Covered before this slice |
+| minReceive | t() | Minimum 1,000 ₿. | Kiwango cha chini ni 1,000 ₿. | ዝቅተኛው መጠን 1,000 ₿. | Filled in this slice |
 | optional | data-i18n | (optional) | (hiari) | (አማራጭ) | Covered before this slice |
 | onchainAddress | data-i18n, t() | On-chain address | Anwani ya on-chain | የኦን-ቼይን አድራሻ | Covered before this slice |
 | copy | data-i18n, t() | Copy | Nakili | ቅዳ | Covered before this slice |
 | share | data-i18n | Share | Shiriki | አጋራ | Filled in this slice |
 | feeOnSeal | data-i18n | fee on seal | ada wakati wa kufungwa | በማተም ጊዜ ክፍያ | Filled in this slice |
 | rateUnavailable | t() | Rate unavailable | Kiwango hakipatikani | ተመን የለም | Filled in this slice |
-| recvBoardNote | data-i18n | On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee. | Upokeaji wa on-chain huingia kupitia raundi. Ada ya opereta hupunguzwa raundi inapotimia, na Shughuli huonyesha ada kamili. | በኦን-ቼይን የሚቀበለው በዙር አማካኝነት ይመጣል። ዙሩ ሲጠናቀቅ የኦፕሬተር ክፍያ ይቀንሳል፤ ትክክለኛው ክፍያ በእንቅስቃሴ ክፍል ይታያል። | Covered before this slice |
 | scanInvoiceQr | data-i18n, t() | Scan | Changanua | ቃኝ | Covered before this slice |
 | stopScanning | t() | Stop scanning | Simamisha kuchanga | ቃኙን አቁም | Covered before this slice |
 | qrPhoto | data-i18n | QR photo | Picha ya QR | የ QR ፎቶ | Covered before this slice |

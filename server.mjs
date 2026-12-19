@@ -407,7 +407,7 @@ async function handleBridge(req, res, pathname) {
     const text = typeof body.text === "string" ? body.text.trim() : "";
     if (!text || text.length > 1600) return json(res, 400, { error: "text must be 1 to 1600 characters" });
     try {
-      const data = QRCodeCore.create(text, { errorCorrectionLevel: "M" });
+      const data = QRCodeCore.create(text, { errorCorrectionLevel: "H" });
       return json(res, 200, { svg: QRSvg.render(data, { margin: 2 }) });
     } catch {
       return json(res, 400, { error: "text does not fit in a QR code" });

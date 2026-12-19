@@ -167,7 +167,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /id="cfFeeLabel"/, "confirmation labels the fee kind");
   assert.match(html, /Mining fees are not capped/, "mining fee warning explains the cap");
   assert.match(html, /addRow\(t\("feeLabel"\), fmtAmt\(fee\)\)/, "activity detail fee follows the unit");
-  assert.match(html, /id="recvBoardNote"/, "boarding receive warns of the operator fee");
+  assert.doesNotMatch(html, /id="recvBoardNote"/, "receive screen carries no explanatory board note");
   // Revenue loop guards: cap-aware service fee math, waive
   // threshold, itemized confirmation, honest collection
   // failure, and the design note itself (docs/revenue.md).
