@@ -773,3 +773,56 @@ test("Gate #3 exit re-probe is recorded in the register and the paths note match
   assert.match(paths, /Gate #3 stays open/, "paths note keeps Gate #3 open");
   assert.doesNotMatch(paths, /—/, "paths note carries no em-dashes");
 });
+
+test("issue #7 fee design closeout reconciles every question with a guarded verdict", () => {
+  const docPath = path.join(root, "docs/fee-design-closeout.md");
+  assert.ok(fs.existsSync(docPath), "fee design closeout ships");
+  const doc = fs.readFileSync(docPath, "utf8");
+  // Verdict line: keep-open until the pilot gate call, a collected
+  // bulk row at the pilot rate, and the stale-line fixes land.
+  assert.match(doc, /^Verdict: keep-open for issue #7\.$/m, "closeout verdict line is keep-open");
+  assert.match(doc, /Flip to recommend-close when/, "closeout states the flip conditions");
+  // The four research routes from issue #7, in order.
+  assert.match(doc, /Route 1: Wavelength mechanics/, "closeout covers the Wavelength mechanics route");
+  assert.match(doc, /Route 2: earn through an Altradits-operated layer/, "closeout covers the operated layer route");
+  assert.match(doc, /Route 3: developer revenue sharing/, "closeout covers the revenue sharing route");
+  assert.match(doc, /Route 4: separate-fee design/, "closeout covers the separate-fee route");
+  // Decided values, cross-checked against the shipped code below.
+  assert.match(doc, /SERVICE_BPS/, "closeout names the pilot rate constant");
+  assert.match(doc, /0\.25%/, "closeout records the 0\.25% pilot rate");
+  assert.match(doc, /at or under 1%/, "closeout records the 1% cap");
+  assert.match(doc, /mining fees sit outside the cap/, "closeout scopes the cap away from mining fees");
+  assert.match(doc, /Waive threshold abolished/, "closeout records the abolished waive threshold");
+  assert.match(doc, /1 sat minimum/, "closeout records the 1 sat minimum inside the cap");
+  assert.match(doc, /DEFAULT_SERVICE_ADDR/, "closeout names the default service address constant");
+  assert.match(doc, /SERVICE_COLLECT_AT_DEFAULT/, "closeout names the collect threshold constant");
+  assert.match(doc, /1,000 sats\. Default|Default 1,000 sats/, "closeout records the 1,000 sat default threshold");
+  assert.match(doc, /yebente-collect-at/, "closeout names the device threshold key");
+  assert.match(doc, /yebente-service-addr/, "closeout names the device override key");
+  // Exact math and failure wording from the exit criteria.
+  assert.match(doc, /serviceSat = min\(max\(1, floor\(amount \* 25 \/ 10000\)\)/, "closeout carries the exact sats formula");
+  assert.match(doc, /7,000 sats by invoice, no rail fee: 17 sats/, "closeout carries the 7,000 sat sample");
+  assert.match(doc, /50,000 sats, no rail fee: 125 sats/, "closeout carries the 50,000 sat pilot sample");
+  assert.match(doc, /49,779 sats/, "closeout carries the on-chain receive sample");
+  assert.match(doc, /221 sats/, "closeout carries the boarding fee sample");
+  assert.match(doc, /Service fees were not collected yet:/, "closeout carries the exact failure wording");
+  assert.match(doc, /Receives earn 0 sats/, "closeout records that receives earn nothing");
+  // Honest proof limits and the stale lines a reader must not miss.
+  assert.match(doc, /375 sats\. That was 0\.75%/, "closeout marks the 375 sat proof as the old rate");
+  assert.match(doc, /1,001 and 1,002 sats were refused/, "closeout records the refused earn-loop collections");
+  assert.match(doc, /unconfigured build collects nothing/, "closeout flags the stale review loop step");
+  assert.match(doc, /VERSIONS\.md/, "closeout flags the stale v0\.4 rate wording");
+  // What Stanley still owns.
+  assert.match(doc, /Pilot gate go or no-go\. Stanley owns/, "closeout names the pilot gate decision for Stanley");
+  assert.match(doc, /Gate #3/, "closeout ties charging to Gate #3");
+  assert.match(doc, /Ye₿ente/, "closeout uses the written brand");
+  assert.doesNotMatch(doc, /—/, "closeout carries no em-dashes");
+  assert.doesNotMatch(doc, /[$£€]/, "closeout prices in sats only");
+  // Code cross-check: the values the closeout states still ship.
+  const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  assert.match(html, /var SERVICE_BPS = 25;/, "page pilot rate is still 0\.25% (25 bps)");
+  assert.match(html, /var SERVICE_COLLECT_AT_PRESETS = \[500, 1000, 5000\];/, "page collect presets still ship");
+  assert.match(html, /var SERVICE_COLLECT_AT_DEFAULT = 1000;/, "page collect default is still 1,000 sats");
+  assert.match(html, /var DEFAULT_SERVICE_ADDR = "bc1q/, "page default service address still ships");
+  assert.match(html, /function serviceFeeSat\(amount, railSat\)/, "page cap-aware fee math still ships");
+});
