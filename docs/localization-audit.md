@@ -12,11 +12,11 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 
 ## Coverage
 
-- Inventoried translatable strings: 211 (179 dictionary strings plus 32 needs-human-review strings).
-- English present: 211 of 211 (100%). English is the source text and the fallback.
-- Swahili present: 179 of 211 (85%).
-- Amharic present: 179 of 211 (85%).
-- Before this slice, on this inventory, 78 of 211 strings had Swahili and Amharic.
+- Inventoried translatable strings: 206 (174 dictionary strings plus 32 needs-human-review strings).
+- English present: 206 of 206 (100%). English is the source text and the fallback.
+- Swahili present: 174 of 206 (84%).
+- Amharic present: 174 of 206 (84%).
+- Before this slice, on this inventory, 78 of 206 strings had Swahili and Amharic.
 - Invariant strings (brand, switch labels, figures, code prefixes) are listed at the end and stay out of the count, by design.
 
 ## Dictionary strings
@@ -92,7 +92,6 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | serviceBalance | data-i18n | Service balance | Salio la huduma | የአገልግሎት ቀሪ ሂሳብ | Covered before this slice |
 | onchainMiningFee | data-i18n | On-chain mining fee | Ada ya uchimbaji ya on-chain | የኦን-ቼይን የማዕድን ክፍያ | Covered before this slice |
 | miningFeeValue | data-i18n | Quoted before sending, not capped | Inatajwa kabla ya kutuma, haina kikomo | ከመላኩ በፊት ይገለጻል፤ ወሰን የለውም | Covered before this slice |
-| noWalletConnected | data-i18n | No local wallet connected | Hakuna wallet ya karibu iliyounganishwa | ምንም የአካባቢ ዌሌት አልተገናኘም | Filled in this slice |
 | chooseWallet | data-i18n-aria | Choose wallet | Chagua wallet | ዌሌት ምረጥ | Filled in this slice |
 | switchUnitsTitle | data-i18n-title | Switch units | Badilisha vipimo | አሃዶችን ቀይር | Filled in this slice |
 | hideDigits | data-i18n-title, data-i18n-aria, t() | Hide digits | Ficha tarakimu | አሃዞችን ደብቅ | Filled in this slice |
@@ -117,12 +116,8 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | bulkCollection | data-i18n | Bulk collection | Mkusanyiko kwa wingi | በጅምላ መሰብሰብ | Filled in this slice |
 | collectAt | data-i18n | Collect at | Kusanya kwa | የመሰብሰቢያ መጠን | Filled in this slice |
 | svcThresholdAria | data-i18n-aria | Service fee collection threshold in sats | Kiwango cha ukusanyaji wa ada ya huduma kwa sats | የአገልግሎት ክፍያ የመሰብሰቢያ ደረጃ በ sats | Filled in this slice |
-| walletLocked | t() | Wallet locked · unlock to continue | Wallet imefungwa · fungua ili kuendelea | ዌሌቱ ተቆልፏል · ለመቀጠል ክፈት | Filled in this slice |
-| walletUnreachable | t() | Wallet unreachable | Wallet haifikiki | ዌሌቱን መድረስ አልተቻለም | Filled in this slice |
 | connectFirstTitle | t() | Connect the local wallet first | Unganisha wallet ya karibu kwanza | በመጀመሪያ የአካባቢ ዌሌቱን ያገናኙ | Filled in this slice |
 | unlockFirstTitle | t() | Unlock the wallet first | Fungua wallet kwanza | በመጀመሪያ ዌሌቱን ክፈት | Filled in this slice |
-| pendingIn | t() | pending in | inasubiri kupokelewa | ገቡ በመጠባበቅ ላይ | Filled in this slice |
-| pendingOut | t() | pending out | inasubiri kutumwa | ወጪ በመጠባበቅ ላይ | Filled in this slice |
 | today | t() | Today | Leo | ዛሬ | Filled in this slice |
 | yesterday | t() | Yesterday | Jana | ትናንት | Filled in this slice |
 | tomorrow | t() | Tomorrow | Kesho | ነገ | Filled in this slice |
@@ -250,4 +245,4 @@ Each row below renders in English in every language. The gap action says what a 
 
 ## Verdict
 
-Short UI chrome now reads in English, Swahili, and Amharic: 179 of 211 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
+Short UI chrome now reads in English, Swahili, and Amharic: 174 of 206 inventoried strings (84%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.

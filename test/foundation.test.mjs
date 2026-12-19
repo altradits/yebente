@@ -80,7 +80,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // bridge serves a real wallet balance through the server (v0.2).
   assert.doesNotMatch(html, /10,000 sats/, "no mock balance figure");
   assert.doesNotMatch(html, /Demo balance/, "no mock balance label");
-  assert.match(html, /No local wallet connected/, "preview states no wallet is connected");
+  assert.doesNotMatch(html, /No local wallet connected/, "no status line remains under the balance");
   assert.match(html, /walletSwitcher/, "live wallet switcher ships for the local bridge");
   assert.doesNotMatch(html, /function walletLabel/, "no wallet name builder remains on the page");
   assert.doesNotMatch(html, /yebente-wlabel-/, "no device wallet names are stored");
@@ -94,8 +94,8 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /sendModeOnchain/, "on-chain exit mode ships");
   assert.match(html, /connectPanel/, "disconnected state explains how to connect the local wallet");
   assert.match(html, /data-i18n="connectAgain">Connect</, "disconnected state offers a reconnect action");
-  assert.match(html, /Wallet locked/, "locked wallet state is stated plainly on load");
-  assert.match(html, /pending out/, "pending-out exits are shown beside the balance");
+  assert.doesNotMatch(html, /balanceTag/, "no status tag remains under the balance");
+  assert.doesNotMatch(html, /pendingOut/, "no pending amounts are shown beside the balance");
   assert.match(html, /panel-title/, "panels carry titled component structure");
   assert.match(html, /aria-live="polite"/, "wallet status changes are announced");
   assert.match(html, /role="alert"/, "panel errors are alerts");
