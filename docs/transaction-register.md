@@ -712,3 +712,66 @@ Balances after: wallet 1 held 1,000 sats, wallet 2 held
 0 sats, wallet 3 held 1,000 sats. Wallet 2 did not move.
 The scratch bridge and the third daemon were stopped
 after the proof.
+
+Faucet claims and consolidation to a fresh wallet (2026-12-19):
+Stanley directed a clean start: consolidate both existing
+wallets through wallet2 into one new wallet, delete the old
+wallets only after every amount has moved, and do not spend
+from the new wallet until the full target amount is received.
+A fresh third wallet was created (datadir
+`~/.yebente-signet/w3`, daemon RPC 10069, password file beside
+the other wallet password files, 24 words saved to a protected
+file by path only). Word capture needed `--timeout 0` with
+`--print-mnemonic-json`: the default 30 second client deadline
+fires before the create response returns, and the mnemonic
+arrives as a 24 item JSON list. Three earlier attempts were
+discarded empty before any funding touched them.
+
+RGBMap faucet claims (50,000 sats per address per day):
+
+| Wallet | Boarding address (short) | Faucet txid (short) | Sats |
+|---|---|---|---|
+| wallet1 | `tb1pwmhz...mj8jv0` | `e73d0673...3690a` | 50,000 |
+| wallet2 | `tb1pq4nt...q7n4zk` | `6b1a5287...4fb3` | 50,000 |
+| wallet3 | `tb1pctpj...7az2ma` | `06f5a077...16bd` | 50,000 |
+
+Challenge faucet claim by Stanley in his browser:
+10000 sats to wallet3 from bitcoinsignetfaucet.com
+(Turnstile captcha; txid to verify on chain). The Cinexa
+captcha faucet pays 50,000 sats per claim and also needs a
+browser claim per address.
+
+Consolidation of existing confirmed funds, in two legs
+through wallet2, in Ark at 0 sats fee both times:
+
+| Amount | Direction | Via | Result |
+|---|---|---|---|
+| 1,000 sats | W1 → W2 | invoice minted on W2, paid from W1 | COMPLETE, fee 0 |
+| 1,000 sats | W2 → W3 | invoice minted on W3, paid from W2 | COMPLETE, fee 0 |
+
+UTXO pool sweeps (wallet-sweep, 13 sat/vB quoted):
+
+| Wallet | Inputs | Fee | Net | Destination | Txids (short) |
+|---|---|---|---|---|---|
+| wallet1 | 93,477 sats (3 UTXOs) | 2,938 sats | 90,539 sats | wallet2 boarding address | `80a3a492...9b2f0d70` |
+| wallet2 | 126,053 sats (3 UTXOs) | 2,938 sats | 123,115 sats | wallet3 boarding address | `03b90c77...a86` |
+
+Balances after the transfers: wallet1 confirmed 0,
+pending in 51,375 sats (old deposits 1,000 and 375 plus the
+50,000 faucet drip, all unsealed). Wallet2 confirmed 0,
+pending in 100,000 sats (old 50,000 deposit plus today's
+50,000 drip; the wallet1 sweep lands as a further boarding
+deposit once it confirms), pending out 71,886 sats (the
+pending exits). Wallet3 confirmed 1,000 sats, pending in
+50,000 sats (today's drip; the wallet2 sweep and Stanley's
+10,000 sat claim land as boarding deposits once confirmed).
+
+Deletion gate: the old wallets are not deleted yet. Each
+still holds unsealed boarding deposits that would be lost
+with the datadir (wallet1 words were never exported, so the
+datadir is the only copy). Deletion follows once every
+pending deposit has sealed, forwarded wallet1 to wallet2 to
+wallet3, and balances verify at zero. Wallet3 funds stay
+untouched until the full target amount is received. Repeat
+faucet claims to all three boarding addresses daily until
+the target is met, then forward and delete in that order.
