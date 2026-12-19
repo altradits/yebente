@@ -185,3 +185,100 @@ integrations in this repo.
   unverified.
 - No wallet was unlocked, funded, or sent anything
   for this probe. Reads only.
+
+## Refresh on 2026-12-19
+
+This refresh rechecked the same sources later on
+2026-12-19. The earlier probe above still holds. No
+release line below was proved wrong by this refresh.
+
+What changed since the earlier probe today: no new
+release shipped. Groundwork commits landed on the
+main branch. The policy gate is still unmet.
+
+### Fresh checks on 2026-12-19
+
+- Releases at
+  `https://github.com/lightninglabs/wavelength/releases`:
+  the latest stable release is still v0.2.1, published
+  on 2026-10-31T13:22:10Z. The newest release is still
+  v0.3.0-rc1, published on 2026-12-17T20:11:36Z. It is
+  a prerelease. Its Taproot Assets addendum is
+  unchanged: planned for the next release, disabled
+  by default, limited to regtest.
+- Repo record for `lightninglabs/wavelength`: pushed
+  at 2026-12-19T05:39:18Z. The main head is commit
+  `dddddc3c4af469d2b3cd13c1cdfcca79339e37f3` dated
+  2026-12-18T14:52:00Z. Recent asset groundwork
+  includes pull request #1708, merged on
+  2026-12-18T14:30:34Z. Its title is "db+oor: persist
+  outgoing OOR asset transfer containers". A merged
+  groundwork change on main is not a stable release.
+- Code and commit search on the Wavelength repo,
+  checked on 2026-12-19: zero hits for "stablecoin"
+  and zero hits for "USDT". Search results alone do
+  not prove absence. They agree with the release
+  notes: no named USDT asset was found.
+- Main branch config at
+  `https://raw.githubusercontent.com/lightninglabs/wavelength/main/sample-waved.conf`:
+  the setting is still `assets.enabled=false`. The
+  file still says "Assets run on regtest only." No
+  trusted group key for USDT is listed there.
+- Docs site homepage at
+  `https://wavelength.lightning.engineering/`:
+  HTTP 200 on 2026-12-19. The only "asset" words on
+  the page are the "Hosting runtime assets" nav
+  label. No Taproot Assets, stablecoin, or USDT
+  mention was found there.
+- Balances page at
+  `https://wavelength.lightning.engineering/concepts/balances-and-vtxos/`:
+  HTTP 200 on 2026-12-19. Zero hits for Taproot,
+  stablecoin, or USDT.
+- Networks page at
+  `https://wavelength.lightning.engineering/concepts/networks-and-config/`:
+  HTTP 200 on 2026-12-19. Zero hits for Taproot,
+  stablecoin, or USDT.
+- `https://wavelength.lightning.engineering/sitemap.xml`:
+  HTTP 404 on 2026-12-19. The full docs site was not
+  exhaustively searched. That wider claim stays
+  unverified. A missing sitemap is inconclusive, not
+  evidence of absence.
+
+### Trigger check on 2026-12-19
+
+Each trigger is judged against the list above.
+
+1. Stable release ships Taproot Assets: unmet.
+   The latest stable release is v0.2.1. It ships no
+   Taproot Assets. The rc1 prerelease does not count.
+2. Assets run beyond regtest: unmet. The config
+   still limits assets to regtest. No signet or
+   testnet proof was found.
+3. Named stablecoin asset with group key and issuer:
+   unmet. No USDT asset, group key, or issuer was
+   found in the sources checked.
+4. Operator advertises asset rounds: unverifiable.
+   No source checked names a live operator for
+   asset rounds. Client groundwork is not enough.
+5. Reachable named proof courier: unmet. The config
+   names a setting. No live courier address for the
+   circle was found.
+6. Fees quoted in sats before use: unmet. No USDT
+   fee schedule was found. Carrier and round fees
+   for a real path stay unverified.
+7. BTC to stablecoin path proven on signet or
+   testnet: unmet. Boarding and claiming groundwork
+   exists on main. No swap proof was found.
+8. Policy review passes: unmet. This watch is the
+   review record. Issuer trust, plain naming, and
+   sats-first copy cannot pass with no named asset.
+9. Exit and failure drills pass: unmet. No asset
+   exit drill at the Bitcoin bar was found. The
+   kill switch for assets stays untested here.
+
+### Gate verdict on 2026-12-19
+
+Gate verdict on 2026-12-19: unmet. Keep this watch
+open. Keep the Ethiopia ramp (#8) BTC only. No USDT
+balance, send, or receive ships in Ye₿ente. The
+no-stablecoin-until-gate policy is unchanged.
