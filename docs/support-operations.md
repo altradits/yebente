@@ -153,13 +153,13 @@ the page cannot answer.
 3. If the report is on the operator's own machine, check `status`
    from problem 10 and the logs below. Handle that machine
    yourself. Do not ask the user to run operator commands for you.
-4. Escalate to Stanley Thuita, the maintainer. Use the contact
-   routes on altradits.com, as the Questions entry "Where do I get
+4. Escalate to Stanley Thuita, the maintainer. Use the monitored
+   contact route below, as the Questions entry "Where do I get
    help?" on the page does. There is one maintainer today. This
    runbook promises no response time.
 5. Security problems never go in issues or pull requests. Contact
-   the maintainer privately through the Altradits site contact
-   page. A person answers. There are no ticket accounts and no
+   the maintainer privately through the monitored contact route
+   below. A person answers. There are no ticket accounts and no
    automatic replies.
 
 Send Stanley only safe facts: the page section, the exact error
@@ -171,6 +171,57 @@ data files.
 Note each recurring question by topic and page error only. Keep
 the note private. Frequent asks become Questions entries on the
 page or new issues. Never record secret values in the note.
+
+## The monitored contact route
+
+One route serves the pilot circle. It lives off this repo.
+
+- Channel: the Altradits contact page,
+  `https://altradits.com/contact`. The hosted wallet page is
+  static and this bridge is localhost only, so no contact form,
+  mail endpoint, or ticket box runs in this repo. A form here
+  would fake a send the page cannot make.
+- Who monitors: Stanley Thuita, the maintainer. There is one
+  maintainer today.
+- What gets answered: setup and page problems the ten problems
+  above cannot answer, plus private security reports.
+- How fast: no set reply time is promised yet. A person answers.
+  There are no ticket accounts and no automatic replies, and no
+  AI auto-replies.
+- Languages: the page reads in English, Kiswahili, and Amharic
+  today. Support replies are in English today.
+- What to send: the page section, the exact error text, the
+  chosen wallet number, the amount in sats if the problem is
+  about an amount, and the time. Never send a seed phrase,
+  password, private key, password file contents, bridge token,
+  or wallet data files.
+- Question log: one private log, by topic and page error only,
+  reviewed each revenue and fee loop. Frequent asks become
+  Questions entries on the page or new issues.
+
+### Wired in this repo vs still operational
+
+Wired in this repo:
+
+- The Questions entry "Where do I get help?" links the setup
+  guide and the contact page, states the no ticket accounts, no
+  automatic replies, and no set reply time promise, and lists
+  what never to send.
+- The README Support section names the same route and promise.
+- This runbook names the route, the monitor, the languages, and
+  the log review rule. Tests pin the links and the promise text.
+
+Still operational, not provable from code:
+
+- A person must actually watch the contact page inbox and
+  answer. Code cannot prove a monitoring rota.
+- The private question log lives off this repo. No entry and no
+  first loop review is recorded yet. The first review lands
+  when the next revenue and fee loop runs or the first recurring
+  question is logged, whichever comes first.
+- A set reply time stays unpromised until the maintainer can
+  keep it. Issue #41 localization is still open, so English only
+  replies stay the honest limit for now.
 
 ## Response standards
 

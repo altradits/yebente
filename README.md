@@ -67,6 +67,14 @@ The total cost a client pays Ye₿ente is capped at **1%**, in sats, itemized be
 
 Keys live with the user. An operator coordinates Ark settlement and Lightning liquidity but cannot spend user funds: swaps are hash-locked and exit to Bitcoin is unilateral. The operator is trusted for liveness, fees, and sees swap metadata. Full model in [docs/architecture.md](docs/architecture.md).
 
+## Support
+
+Start with the Questions section on the page and the setup guide in [docs/signet-quickstart.md](docs/signet-quickstart.md). For help beyond the guide, use the monitored contact route for the pilot circle: the [Altradits contact page](https://altradits.com/contact). A person answers. There are no ticket accounts and no automatic replies. One maintainer answers today, so there is no set reply time yet. The page reads in English, Kiswahili, and Amharic. Support replies are in English today.
+
+Send only the page section, the exact error text, the chosen wallet number, the amount in sats if the problem is about an amount, and the time. Never send a seed phrase, password, private key, password file contents, or bridge token. Security problems go privately through the same contact page. Never put them in a public issue or pull request.
+
+Recurring questions go in a private log by topic and page error only. The log is reviewed each revenue and fee loop. Frequent asks become Questions entries on the page or new issues. The runbook is [docs/support-operations.md](docs/support-operations.md).
+
 ## Contributing
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md). Work moves stage by stage through the issues and milestones in this repo, cheapest and safest first. Testnet stages need no funds and no accounts.
