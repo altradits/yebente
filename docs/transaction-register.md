@@ -308,7 +308,7 @@ actually lands.
 UI batch checks (2026-12-19, local EAT): the wallet page gained
 the send fee preview and confirmation step, the sats/BTC balance
 toggle, activity filter chips with CSV export, and the real
-Yebente logo in the header. One real payment ran through the new
+Ye₿ente logo in the header. One real payment ran through the new
 confirmation flow:
 
 | Time | Amount | Direction | Via | Payment hash |

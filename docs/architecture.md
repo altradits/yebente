@@ -2,9 +2,9 @@
 
 ## What this is
 
-Yebente Wavelength is a separate, self-custodial Bitcoin wallet built on
+Ye₿ente Wavelength is a separate, self-custodial Bitcoin wallet built on
 Wavelength: an Ark-based settlement layer with Lightning interoperability
-from Lightning Labs. It exists alongside the custodial Yebente starter
+from Lightning Labs. It exists alongside the custodial Ye₿ente starter
 wallet in the Altradits site repo. The two products make different
 promises and must never blur: custodial inside Altradits (site repo),
 self-custodial here.
@@ -37,7 +37,7 @@ paid by the user). It cannot spend user funds. Copy and UI must say
 this plainly, in sats, before any send.
 
 Client cost rule: the total a client pays is capped at 1% of the
-transaction. The rail fee is one itemized part. The Yebente service
+transaction. The rail fee is one itemized part. The Ye₿ente service
 fee runs at a benchmarked pilot rate of 0.25% inside that cap
 (maximum remainder 0.75%), and is the wallet's revenue. If
 the rail fee changes, the service fee adjusts to hold the total at
@@ -45,10 +45,10 @@ or under 1%. No hidden spread. Collection is accrual plus
 bulk payment (see docs/revenue.md); the cap and itemization
 are foundation rules.
 
-The cap covers the rail fee and the Yebente service fee on
+The cap covers the rail fee and the Ye₿ente service fee on
 wallet-network payments only. Bitcoin mining fees sit outside
 it, because miners are paid by the network, not by Wavelength
-or Yebente. Five different costs are easy to confuse:
+or Ye₿ente. Five different costs are easy to confuse:
 
 | Cost | When | How priced | Signet observation |
 |---|---|---|---|

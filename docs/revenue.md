@@ -1,7 +1,7 @@
-# Revenue design: how Yebente earns
+# Revenue design: how Ye₿ente earns
 
 Issue #7 owns this note. Its rule stands: the total client cost
-caps at 1% per transaction (Wavelength rail fee plus Yebente
+caps at 1% per transaction (Wavelength rail fee plus Ye₿ente
 service fee), itemized in sats before sending, no hidden spread.
 This note records the competitor study and the chosen
 collection mechanism with exact sats math. On 2026-12-19
@@ -14,7 +14,7 @@ accrues its fee, and balances collect in bulk.
 
 Every wallet below earns only where it operates something in
 the payment path, or from donations. A pure client with no
-server has nothing in the path to charge from. Yebente is a
+server has nothing in the path to charge from. Ye₿ente is a
 pure client by design: keys and wallet stay on the user device,
 the bridge is localhost only, and Wavelength is the only
 external service. That constraint decides what is possible.
@@ -84,7 +84,7 @@ Why 0.25% (benchmarked 2026-12-19): Phoenix sends at 0.4% plus
 and 1,000 sats for the first channel. Breez rails run about
 0.1% to 0.25% plus fixed sats per swap. Muun bundles a swap
 margin into every Lightning payment, so its fees spike
-whenever mining fees spike. Yebente's technology removes the
+whenever mining fees spike. Ye₿ente's technology removes the
 channel, liquidity, and per-payment mining layers:
 wallet-network transfers settle off-chain with no mining fee,
 receives need no new liquidity, and no node runs. The pilot
@@ -139,7 +139,7 @@ Collection rules:
 
 ## Rejected for now
 
-- Skimming receives (the old Phoenix receive fee): Yebente
+- Skimming receives (the old Phoenix receive fee): Ye₿ente
   does not route or intermediate receives.
 - A second in-Ark (Lightning) fee payment after invoice sends:
   it needs a hosted invoice service, and Lightning invoices

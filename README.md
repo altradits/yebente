@@ -1,4 +1,4 @@
-# Yebente Wavelength
+# Ye₿ente Wavelength
 
 <p><img src="public/wavelength.svg" alt="Wavelength symbol" width="72"></p>
 
@@ -6,7 +6,7 @@ A self-custodial Bitcoin wallet built on Wavelength. Built on Wavelength, an Ark
 
 **Live site:** [yebente.vercel.app](https://yebente.vercel.app/), served statically from `public/`. The hosted page runs in preview mode: no bridge, no keys, no funds. The working wallet (balance, receive, send, activity, sign-in) runs through the local bridge on your own machine. See Status and Run it below.
 
-This is a separate wallet from the custodial Yebente starter wallet that runs in the Altradits site repo. This one never holds user keys or coins. The user keeps their keys on their own device, and Bitcoin can exit to the base chain without the operator.
+This is a separate wallet from the custodial Ye₿ente starter wallet that runs in the Altradits site repo. This one never holds user keys or coins. The user keeps their keys on their own device, and Bitcoin can exit to the base chain without the operator.
 
 **Users own their keys.** No server in this project ever holds a user's keys or coins. There is no wallet API, no ledger, and no recovery by the operator. When wallet features arrive, keys stay on the user's device, and losing them means losing access. That is the design, stated plainly.
 
@@ -56,10 +56,10 @@ Full setup, daily routine, and troubleshooting: [docs/signet-quickstart.md](docs
 
 ## Fees, honestly
 
-The total cost a client pays Yebente is capped at **1%**, in sats, itemized before sending:
+The total cost a client pays Ye₿ente is capped at **1%**, in sats, itemized before sending:
 
 - Wavelength rail fee: 0.25% as quoted today, paid to the rail.
-- Yebente service fee: 0.25% at pilot, inside the cap. This is the wallet's revenue.
+- Ye₿ente service fee: 0.25% at pilot, inside the cap. This is the wallet's revenue.
 
 0.25% rail as quoted + 0.25% service at pilot = 0.50% typical total, never above the 1% cap. If the rail fee moves, the service fee adjusts so the total stays at or under 1%. No hidden spread, no second charge after the fact. Every send accrues its fee on the device and balances collect in bulk to the service address (see docs/revenue.md). There is no developer revenue sharing built into Wavelength today, and this model does not need it.
 
