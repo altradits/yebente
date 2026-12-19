@@ -47,8 +47,8 @@
   .lang-switcher button.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, 0.55); }
 
   /* Balance: the single focal point */
-  .balance-block { position: relative; overflow: hidden; text-align: center; padding: 2.2rem 0 1.5rem; }
-  .balance-symbol-shadow { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(11rem, 52vw, 17rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.08; pointer-events: none; user-select: none; z-index: 0; }
+  .balance-block { position: relative; overflow: hidden; text-align: center; padding: 2.2rem 0 3rem; }
+  .balance-symbol-shadow { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(7rem, 36vw, 10rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.08; pointer-events: none; user-select: none; z-index: 0; }
   .balance-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--lilac); }
   .balance-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
   .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
@@ -1147,9 +1147,9 @@
   function applyBalance() {
     var text;
     if (S.hidden) text = "••••••";
-    else if (S.confirmed === null) text = "— ₿";
-    else if (S.unit === "btc") text = fmtBtc(S.confirmed) + " ₿";
-    else text = fmt(S.confirmed) + " ₿";
+    else if (S.confirmed === null) text = "—";
+    else if (S.unit === "btc") text = fmtBtc(S.confirmed);
+    else text = fmt(S.confirmed);
     balanceEl.textContent = text;
     balanceEl.setAttribute("aria-label", t("balanceWord") + " " + text + ". " + t("switchUnitsSentence"));
   }
