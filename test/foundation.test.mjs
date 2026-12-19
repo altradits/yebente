@@ -147,6 +147,10 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /SERVICE_COLLECT_AT/, "service fees collect in bulk above the threshold");
   assert.match(html, /bc1qqlhxnwea0p4uvja4kqup8xtn87th5cemrk6496/, "default service address is Stanley's");
   assert.match(html, /yebente-svc-accrued/, "every send accrues its service fee on the device");
+  assert.match(html, /function networkMatches/, "collection respects the wallet network");
+  assert.match(html, /held for mainnet collection/, "testnet accrual is held, not failed");
+  assert.match(html, /pendingBulkFeeSat/, "bulk mining fee is quoted before confirming");
+  assert.match(html, /0\.25% on every send/, "fees panel shows the benchmarked pilot rate");
   assert.match(html, /id="cfService"/, "confirmation itemizes the service fee");
   assert.match(html, /Service fees were not collected yet/, "failed collection is reported, not hidden");
   assert.ok(fs.existsSync(path.join(root, "docs/revenue.md")), "revenue design note ships");

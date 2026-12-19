@@ -408,7 +408,7 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20 };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "" };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
@@ -813,6 +813,7 @@
   async function refreshWallet() {
     var st = await api("/bridge/status");
     var w = (st.wallets || []).find(function (x) { return x.id === S.wallet; }) || {};
+    S.network = String(w.network || st.network || "").toLowerCase();
     if (!w.ready) {
       setWalletUi(w.state && w.state !== "unknown" ? "locked" : "unreachable");
       return;
@@ -1208,7 +1209,20 @@
       if (byCap < 0) byCap = 0;
       return Math.min(byRate, byCap);
     }
-    function hideConfirm() { pendingSend = null; sendConfirmEl.hidden = true; }
+    function addrNetwork(addr) {
+      var a = String(addr || "");
+      if (/^bc1(q|p)/i.test(a)) return "mainnet";
+      if (/^tb1(q|p)/i.test(a)) return "testnet";
+      return "";
+    }
+    function networkMatches(addr) {
+      var an = addrNetwork(addr);
+      if (!an || !S.network) return true;
+      if (an === "mainnet") return S.network === "mainnet";
+      return S.network !== "mainnet";
+    }
+    var pendingBulkFeeSat = null;
+    function hideConfirm() { pendingSend = null; pendingBulkFeeSat = null; sendConfirmEl.hidden = true; }
     function renderConfirm(p, amtVal) {
       lastConfirm = { p: p, amtVal: amtVal };
       var amount = p && p.amount_sat !== undefined ? Number(p.amount_sat) : amtVal;
@@ -1221,7 +1235,8 @@
       var svc = serviceFeeSat(amount, svcRailSat);
       var svcAddr = serviceAddress();
       var svcAfter = serviceAccrued() + svc;
-      var svcBulk = svcAfter >= SERVICE_COLLECT_AT;
+      var svcBulk = svcAfter >= SERVICE_COLLECT_AT && networkMatches(svcAddr);
+      var svcHeld = svcAfter >= SERVICE_COLLECT_AT && !svcBulk;
       lastConfirm.svcSat = svc;
       lastConfirm.svcAfter = svcAfter;
       lastConfirm.svcBulk = svcBulk;
@@ -1240,8 +1255,11 @@
           ? "Mining fee above 1% of this amount. Mining fees are not capped."
           : "Fee above the 1% cap shown in Fees.");
       }
-      if (svc > 0) bits.push(svcBulk
-        ? "Accumulated service fees are collected after this send."
+      if (svcHeld) bits.push(fmtAmt(svcAfter) + " in service fees is held for mainnet collection.");
+      else if (svc > 0) bits.push(svcBulk
+        ? (pendingBulkFeeSat !== null
+            ? fmtAmt(svcAfter) + " in accumulated service fees is collected after this send, with a mining fee of about " + fmtAmt(pendingBulkFeeSat) + "."
+            : "Accumulated service fees are collected after this send.")
         : "Service fee is added to your service balance.");
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
@@ -1346,6 +1364,17 @@
         var d = await api("/bridge/" + S.wallet + "/send", payload);
         var p = (d && d.preview) || d || {};
         pendingSend = onchain ? { onchain: true, address: dest, amt: amtVal } : { invoice: dest };
+        pendingBulkFeeSat = null;
+        var svcPredAmt = p && p.amount_sat !== undefined ? Number(p.amount_sat) : amtVal;
+        var svcPred = serviceFeeSat(svcPredAmt, onchain ? 0 : (p.fee_known === true ? Number(p.expected_fee_sat || 0) : 0));
+        var svcPredAfter = serviceAccrued() + svcPred;
+        if (svcPredAfter >= SERVICE_COLLECT_AT && networkMatches(serviceAddress())) {
+          try {
+            var bp = await api("/bridge/" + S.wallet + "/send", { onchain: true, address: serviceAddress(), amt: svcPredAfter, preview: true });
+            var bprev = (bp && bp.preview) || bp || {};
+            if (bprev.fee_known === true) pendingBulkFeeSat = Number(bprev.expected_fee_sat || 0);
+          } catch (e3) { /* mining quote unavailable; confirmation still warns */ }
+        }
         renderConfirm(p, amtVal);
         sendConfirmEl.hidden = false;
         document.getElementById("sendConfirmBtn").focus();

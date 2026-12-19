@@ -119,14 +119,17 @@ Collection rules:
   successful send collects the whole balance to the service
   address as one on-chain payment after the main send, on
   either rail. It pays its own mining fee; the confirmation
-  warns that accumulated fees are collected after the send,
-  and the break-even ledger (docs/revenue-ledger.md) records
-  that cost next to every collection so the threshold stays
-  honest.
+  names the accumulated total and quotes that mining fee
+  before you confirm (when the daemon quotes it), and the
+  break-even ledger (docs/revenue-ledger.md) records that cost
+  next to every collection so the threshold stays honest.
 - The service address defaults in code to Stanley's public
   receiving address (provided 2026-12-19). A device override
   (`yebente-service-addr`) exists for Signet tests. There is
-  no off switch: accrual always has somewhere to go.
+  no off switch: accrual always has somewhere to go. On a
+  testnet wallet the default mainnet address cannot collect:
+  accrual is held and the confirmation says so, instead of
+  failing a collection payment on every send.
 - Failure wording is exact: if the main send succeeds and the
   bulk collection fails, the result line appends "Service
   fees were not collected yet: <reason>". The balance stays
