@@ -53,6 +53,16 @@ test("recovery guide uses only help-verified wavecli commands", () => {
   assert.doesNotMatch(doc, /--print-mnemonic-json/, "guide never asks for the machine mnemonic form");
 });
 
+test("restore trial outcome is recorded with its limits", () => {
+  assert.match(doc, /Restore trial: 2026-12-19/, "dated trial section exists");
+  assert.match(doc, /Trial outcome: same identity_pubkey recovered from the words alone/, "trial outcome line states the identity match");
+  assert.match(doc, /03781fea9cce96b418a43932123c2901fef6f757e860923add5e6d048dd67a440c/, "trial records the matched identity pubkey");
+  assert.match(doc, /DEADLINE_EXCEEDED/, "trial records the known create quirk");
+  assert.match(doc, /boarding address equality was not proven/, "trial states the unproven boarding comparison");
+  assert.match(doc, /Not proven by this trial/, "trial names what remains unproven");
+  assert.doesNotMatch(doc, /—/, "trial section carries no em-dash");
+});
+
 test("page states the seed rule and never accepts a seed in the browser", () => {
   assert.match(html, /Where is my seed phrase\?/, "questions answer the seed phrase question");
   assert.match(html, /Your seed phrase stays on your own device\./, "page says the seed stays on the device");
