@@ -816,3 +816,25 @@ the sealed amount to wallet3, verifies at zero, and is
 then deleted the same way. Daily faucet claims continue
 to wallet2 and wallet3 boarding addresses until both old
 wallets are gone and wallet3 holds the full target.
+
+Other faucet sources checked 2026-12-19 (all signet, all free):
+
+| Source | Pays | Access | State today |
+|---|---|---|---|
+| RGBMap `faucet.rgbmap.org` | 50,000 per address per day | API, no captcha | Claimed to all three wallets |
+| Cinexa `cinexa.net/signet-faucet` | 50,000 per claim, 1 per address per day | Browser captcha | Open: Stanley browser claim to wallet3 boarding address still available today |
+| Bitcoin Signet Faucet `bitcoinsignetfaucet.com` | up to 10,000 per claim, several per day | Browser Turnstile | Stanley claimed to wallet3 (20,000 observed in deposits); further claims open today |
+| Lightning Signet Faucet | 1,000 per claim by invoice | Proof of work API, no captcha | Backend down (`dispatcher_unavailable` on `/api/status`); retry in later rounds |
+| signetfaucet.com / alt mirror | 1,000 to 10,000 per request (guide figure) | Web form | Origin down today (HTTP 522); retry in later rounds |
+| mempool.space signet faucet page | not stated on the static page | Browser app | No public API route; browser-only candidate |
+
+Wallet3 received from every working source today: the
+RGBMap drip (sealed at 49,804 net inside its confirmed
+balance), the wallet2 sweep (123,115 pending), and the
+browser faucet claims (20,000 pending). Its pending_in
+of 143,115 sats is exactly the sweep plus the 20,000 of
+browser claims, so nothing claimed to wallet3 is missing
+from its balance. Remaining today: the Cinexa 50,000
+browser claim to the wallet3 address and further
+10,000 sat browser claims, both Stanley's browser actions.
+RGBMap repeats tomorrow per address.
