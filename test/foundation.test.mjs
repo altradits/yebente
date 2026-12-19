@@ -200,6 +200,15 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // page hints while a resolvable destination is typed.
   assert.match(html, /"\/bridge\/resolve"/, "send resolves LNURL destinations through the bridge");
   assert.match(html, /Lightning address or LNURL\. Enter an amount/, "resolvable destinations are hinted while typing");
+  // LNURL receive probe guards: no fake address ships. The probe
+  // records the defer decision, and Questions answers honestly.
+  assert.match(html, /Can I receive on a Lightning address\?/, "questions cover Lightning address receive");
+  assert.match(html, /Not yet\. Share a Lightning invoice for a Lightning sender, or an on-chain address/, "questions say to share an invoice or on-chain address instead");
+  assert.ok(fs.existsSync(path.join(root, "docs/lnurl-receive-probe.md")), "lnurl receive probe ships");
+  const probe = fs.readFileSync(path.join(root, "docs/lnurl-receive-probe.md"), "utf8");
+  assert.match(probe, /Decision: defer Lightning address receive/, "probe records the defer decision");
+  assert.match(probe, /Why the localhost bridge cannot serve it/, "probe explains why the bridge cannot serve receive");
+  assert.doesNotMatch(probe, /\u2014/, "probe carries no em-dash");
   // Payload loop guards: one parser routes camera, photo, paste and
   // typing; expired invoices stop at review, not at the daemon.
   assert.match(html, /function parsePayload/, "destinations parse through one payload parser");
