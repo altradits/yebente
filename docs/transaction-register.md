@@ -346,3 +346,17 @@ One unpaid invoice was created for the echo check:
 
 PENDING, none paid. Copy buttons returned the full daemon
 values for the entry and transaction references.
+
+Restoration checks (2026-12-19, local EAT): at Stanley's request
+the pre-font feature branch (PR #32: logo, sats/BTC tap toggle,
+send preview and confirmation, activity chips with export, URI
+normalization and balance guard) was merged into the batch 4
+branch and re-verified live. Tap toggle read 1,000 sats and
+0.00001 BTC on wallet 1, 74,779 sats and 0.00074779 BTC on
+wallet 2. One unpaid invoice was created for the preview check:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:22:14 | Wallet 1 | restore-check | `3fb04b608ad44f623bb0593489e619bd463c9e3ddbd1921995edeffc47507340` |
+
+PENDING, quoted only, none paid.
