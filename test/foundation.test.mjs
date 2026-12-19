@@ -732,13 +732,13 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
   const enExpect = {
     receive: "Receive", send: "Send", activity: "Activity", questions: "Questions", fees: "Fees",
     connectTitle: "Connect your wallet", connectAgain: "Connect",
-    createInvoice: "Create", onchainAddress: "On-chain", reviewPayment: "Review",
+    onchainAddress: "On-chain", reviewPayment: "Review",
   };
   for (const [key, text] of Object.entries(enExpect)) assert.equal(valueOf(enSlice, key), text, `EN ${key} is unchanged`);
   assert.match(html, /data-i18n="receive">Receive</, "static EN chrome still ships as the default");
-  assert.match(html, /data-i18n="createInvoice">Create</, "create invoice button ships in EN by default");
+  assert.match(html, /data-i18n="railLightning">Lightning</, "lightning receive button ships in EN by default");
   // Core labels are actually translated in SW and AM.
-  for (const key of ["receive", "send", "activity", "questions", "fees", "connectTitle", "connectAgain", "createInvoice", "onchainAddress", "reviewPayment"]) {
+  for (const key of ["receive", "send", "activity", "questions", "fees", "connectTitle", "connectAgain", "onchainAddress", "reviewPayment"]) {
     // SW keeps the "On-chain" loanword, same as EN.
     if (key !== "onchainAddress") assert.notEqual(valueOf(swSlice, key), valueOf(enSlice, key), `SW ${key} differs from EN`);
     assert.notEqual(valueOf(amSlice, key), valueOf(enSlice, key), `AM ${key} differs from EN`);

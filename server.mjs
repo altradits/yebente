@@ -58,7 +58,7 @@ const SPIKE_CSP = process.env.YEBENTE_SPIKE_CSP === "1" ? (() => {
     `style-src ${["'self'", ...styleHashes, "https://fonts.googleapis.com"].join(" ")}`,
     "img-src 'self' data:",
     "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
-    "connect-src 'self'",
+    "connect-src 'self' https://blockchain.info https://open.er-api.com",
   ].join("; ");
 })() : null;
 const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
