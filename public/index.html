@@ -328,6 +328,7 @@
           <button type="button" class="mini-btn ghost" id="recvLnurlCopy" data-i18n="copyAddress">Copy</button>
         </div>
       </div>
+      <p class="err" id="recvErr" role="alert" hidden></p>
       <div class="row-btns sticky-bar">
         <div class="mode-choice">
           <button type="button" class="mini-btn big-choice" id="recvCreate" data-i18n="railLightning">Lightning</button>
@@ -338,7 +339,6 @@
           <span class="mode-fee" data-i18n="feeOnSeal">fee on seal</span>
         </div>
       </div>
-      <p class="err" id="recvErr" role="alert" hidden></p>
     </section>
   </section>
   <section class="screen" id="screen-send" hidden>
@@ -1572,7 +1572,8 @@
     document.getElementById("recvCopyRow").hidden = false;
     loadQr(qrText || text);
   }
-  function setRecvMode(mode) {
+function setRecvMode(mode) {
+    showErr(recvErr, "");
     S.recvMode = mode;
     var bolt = mode === "lightning";
 document.getElementById("recvQrSymbol").setAttribute("aria-label", bolt ? t("onchainAddress") : t("railLightning"));
@@ -1773,10 +1774,10 @@ document.getElementById("recvQrSymbol").addEventListener("click", function () {
         } else loadBoardAddress(null);
       } else {
         setRecvMode("lightning");
-        recvAmtToSats().then(function (a) {
-          if (a > 0) document.getElementById("recvCreate").click();
-          else document.getElementById("recvAmt").focus();
-        }).catch(function () { document.getElementById("recvAmt").focus(); });
+recvAmtToSats().then(function (a) {
+          if (a > 0) clickCreateWhenReady(0);
+          else { showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc") : t("enterAmountSats")); document.getElementById("recvAmt").focus(); }
+        }).catch(function () { showErr(recvErr, t("rateUnavailable")); document.getElementById("recvAmt").focus(); });
       }
     });
     document.getElementById("recvCreate").addEventListener("click", async function () {
