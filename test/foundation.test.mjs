@@ -560,6 +560,10 @@ const a = process.argv.slice(2).join(" ");
 if (a.includes("getinfo")) console.log(JSON.stringify({ wallet_state: "WALLET_STATE_READY", network: "signet", block_height: 335711 }));
 else if (a.includes("balance") && a.includes("w3dir")) console.log(JSON.stringify({ confirmed_sat: "30303", pending_in_sat: "0", pending_out_sat: "0" }));
 else if (a.includes("balance")) console.log(JSON.stringify({ confirmed_sat: "56745", pending_in_sat: "0", pending_out_sat: "0" }));
+else if (a.includes("recv") && a.includes("w3dir")) console.log(JSON.stringify({ invoice: { invoice: "lntbs1w3fakeinvoice000000000000000000000000000000000000", payment_hash: "w3hash" } }));
+else if (a.includes("recv")) console.log(JSON.stringify({ invoice: { invoice: "lntbs1fakeinvoice0000000000000000000000000000000000000000", payment_hash: "abc" } }));
+else if (a.includes("send") && a.includes("w3dir")) console.log(JSON.stringify({ status: "COMPLETE", amount_sat: -30303, fee_sat: 0, settlement: "IN_ARK" }));
+else if (a.includes("send")) console.log(JSON.stringify({ status: "COMPLETE", amount_sat: -1000, fee_sat: 0, settlement: "IN_ARK" }));
 else console.log("{}");
 `);
   fs.chmodSync(fake, 0o755);
@@ -604,6 +608,15 @@ else console.log("{}");
     assert.equal(bal3.confirmed_sat, "30303", "third wallet balance comes through its own data dir");
     const bal1 = await (await fetch(`${base}/bridge/wallet1/balance`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(bal1.confirmed_sat, "56745", "default wallets keep working beside the extra one");
+
+    const inv3 = await (await fetch(`${base}/bridge/wallet3/recv`, { method: "POST", headers: H, body: JSON.stringify({ amt: 1000 }) })).json();
+    assert.match(inv3.invoice.invoice, /w3fake/, "third wallet mints through its own data dir");
+    const payInvoice = "lntbs1fakeinvoice0000000000000000000000000000000000000000";
+    const sent3 = await (await fetch(`${base}/bridge/wallet3/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: payInvoice }) })).json();
+    assert.equal(sent3.status, "COMPLETE", "third wallet send completes");
+    assert.equal(sent3.amount_sat, -30303, "third wallet send routed through its own data dir");
+    const sent1 = await (await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: payInvoice }) })).json();
+    assert.equal(sent1.amount_sat, -1000, "default wallet send keeps its own routing beside the extra one");
 
     for (const badId of ["wallet9", "constructor", "WALLET3"]) {
       const r = await fetch(`${base}/bridge/${badId}/balance`, { method: "POST", headers: H, body: "{}" });

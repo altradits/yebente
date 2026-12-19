@@ -687,3 +687,28 @@ Balances confirmed before and after: wallet 1 from 1,000 to
 2,000 sats, wallet 2 from 1,000 to 0 sats. The scratch
 bridge was stopped after the proof. The live bridge on
 port 8765 was not used for this proof.
+
+Three-wallet bridge proof (2026-12-19, issue #43):
+a scratch third signet wallet ran on RPC port 10069
+(gateway 10071) beside the shared daemons on 10049 and
+10059. A scratch bridge on port 8770 served all three
+wallets. The shared bridge on port 8765 was not used.
+`/bridge/status` listed wallet1, wallet2 and wallet3,
+all `WALLET_STATE_READY` at height 335893. Labels were
+"Lightning invoice", "On-chain address" and "Savings".
+Confirmed balances before: wallet 1 held 2,000 sats,
+wallet 2 held 0 sats, wallet 3 held 0 sats.
+
+| Amount | Direction | Via | Payment hash |
+|---|---|---|---|
+| 1,000 sats | W1 → W3 | Bridge recv on W3, send from W1 | `93fac9fb...9784` |
+
+The invoice was minted on wallet 3 with `recv --offchain`
+(memo "three-wallet proof", invoice `lntbs10u1p4jvlnqpp5...spuy68qt`)
+and paid from wallet 1 through the bridge send path.
+The send completed in Ark with a fee of 0 sats.
+Wallet 3 activity shows the matching receive as COMPLETE.
+Balances after: wallet 1 held 1,000 sats, wallet 2 held
+0 sats, wallet 3 held 1,000 sats. Wallet 2 did not move.
+The scratch bridge and the third daemon were stopped
+after the proof.
