@@ -15,6 +15,24 @@ Mainnet work waits for the v0.3 exit proof and the v0.4 pilot design.
   `@lightninglabs/wavelength-react`, `@lightninglabs/wavelength-react-native`
 - Wallet site: https://wavelength.money
 
+## 0. One-command local start (recommended)
+
+For the two-wallet Signet setup this repo proves with, one script
+starts both daemons and the bridge detached, with logs:
+
+```sh
+sh scripts/local-signet.sh           # start (safe to re-run)
+sh scripts/local-signet.sh status    # what is listening
+sh scripts/local-signet.sh stop      # stop what the script started
+```
+
+It reuses daemons already listening, creates wallet password
+files only when they are missing (never overwrites them), unlocks
+both wallets, and serves the page at http://localhost:8765/.
+Wallet data and logs live in ~/.yebente-signet/. The sections
+below remain the manual fallback and the reference for what the
+script does.
+
 Interfaces, newest first for our purposes: CLI (`wavecli`) for the spike,
 REST/JSON for scripts, gRPC for backends, SDKs for the eventual wallet
 UI, and the built-in MCP server for AI agents (last section).

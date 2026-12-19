@@ -140,6 +140,28 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /Mining fees are not capped/, "mining fee warning explains the cap");
   assert.match(html, /addRow\("Fee", fmtAmt\(fee\)\)/, "activity detail fee follows the unit");
   assert.match(html, /id="recvBoardNote"/, "boarding receive warns of the operator fee");
+  // Revenue loop guards: cap-aware service fee math, waive
+  // threshold, itemized confirmation, honest collection
+  // failure, and the design note itself (docs/revenue.md).
+  assert.match(html, /function serviceFeeSat/, "service fee follows the 1% cap math");
+  assert.match(html, /SERVICE_WAIVE_SAT/, "small service fees are waived, not collected at a loss");
+  assert.match(html, /id="cfService"/, "confirmation itemizes the service fee");
+  assert.match(html, /Service fee was not collected/, "failed collection is reported, not hidden");
+  assert.ok(fs.existsSync(path.join(root, "docs/revenue.md")), "revenue design note ships");
+  assert.ok(fs.existsSync(path.join(root, "docs/revenue-ledger.md")), "break-even ledger ships");
+  assert.ok(fs.existsSync(path.join(root, "scripts/local-signet.sh")), "one-command local start ships");
+  assert.match(fs.readFileSync(path.join(root, "scripts/local-signet.sh"), "utf8"), /BRIDGE_W1_RPC/, "startup script wires the bridge to wallet 1");
+  assert.match(html, /id="activityMore"/, "activity shows more than the first 20 rows on request");
+  assert.match(html, /S\.txShown/, "activity window grows with Show more");
+  // Inclusion loop guards: amount inputs follow the unit, QR
+  // photos decode, first-run card and text size persist,
+  // questions are answered on the page itself.
+  assert.match(html, /function parseAmtInput/, "amount inputs parse in the chosen unit");
+  assert.match(html, /id="scanFile"/, "QR photo import ships");
+  assert.match(html, /yebente-started/, "first-run card dismisses for good");
+  assert.match(html, /yebente-text/, "text size choice is remembered");
+  assert.match(html, /prefers-reduced-motion/, "reduced motion is respected");
+  assert.match(html, /id="questionsHeading"/, "questions section ships");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // YeBente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.

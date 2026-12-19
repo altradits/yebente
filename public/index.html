@@ -126,6 +126,12 @@
   .tx-details dt { color: var(--lilac); }
   .tx-details dd { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem; text-align: right; word-break: break-all; }
 
+  .listing details { border-top: 1px solid var(--line); padding: 0.55rem 0; }
+  .listing summary { cursor: pointer; font-weight: 600; }
+  .listing details p { color: var(--lilac); font-size: 0.92rem; line-height: 1.5; margin: 0.4rem 0 0.2rem; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
   /* Fees: flat rows */
   .fees .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
   .fees .row:first-child { border-top: 0; padding-top: 0.1rem; }
@@ -183,8 +189,21 @@
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
+        <button type="button" class="eye-btn" id="textToggle" aria-label="Text size 100 percent. Change text size" title="Text size">A</button>
       </div>
       <p class="wallet-status" id="balanceTag" aria-live="polite">No local wallet connected</p>
+    </section>
+
+    <section class="panel" id="startCard" aria-labelledby="startTitle" hidden>
+      <h2 class="panel-title" id="startTitle">Start here</h2>
+      <ol class="steps">
+        <li>Receive: create an invoice and let someone pay it, or use a boarding address for test funds.</li>
+        <li>Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.</li>
+        <li>Your keys stay on this device. Tap the balance to switch between sats and BTC.</li>
+      </ol>
+      <div class="row-btns">
+        <button type="button" class="mini-btn ghost" id="startDismiss">Got it</button>
+      </div>
     </section>
 
     <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" hidden>
@@ -226,7 +245,7 @@
       <h2 class="panel-title" id="recvTitle">Receive</h2>
       <div class="field">
         <label for="recvAmt">Amount</label>
-        <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix">sats</span></div>
+        <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix" id="recvAmtSuffix">sats</span></div>
         <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
@@ -258,6 +277,8 @@
       <h2 class="panel-title" id="sendTitle">Send</h2>
       <div class="row-btns" style="margin-top: 0;">
         <button type="button" class="mini-btn ghost" id="scanBtn">Scan invoice QR</button>
+        <button type="button" class="mini-btn ghost" id="scanFileBtn">QR photo</button>
+        <input type="file" id="scanFile" accept="image/*" hidden>
         <button type="button" class="mini-btn ghost" id="sendPaste">Paste</button>
         <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden>Light</button>
         <label class="zoom-wrap" id="scanZoomWrap" hidden>Zoom <input id="scanZoom" type="range"></label>
@@ -272,7 +293,7 @@
       <p class="mini-status" id="sendInvInfo" hidden></p>
       <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt">Amount</label>
-        <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix">sats</span></div>
+        <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix" id="sendAmtSuffix">sats</span></div>
         <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
@@ -301,6 +322,7 @@
         <dl class="confirm-rows">
           <div><dt>Amount</dt><dd id="cfAmount">—</dd></div>
           <div><dt id="cfFeeLabel">Network fee</dt><dd id="cfFee">—</dd></div>
+          <div><dt>YeBente service fee</dt><dd id="cfService">—</dd></div>
           <div><dt>Total</dt><dd id="cfTotal">—</dd></div>
         </dl>
         <p class="mini-status" id="cfRail" hidden></p>
@@ -334,6 +356,33 @@
         <span id="activityEmptyText">Your first testnet receipt will appear here in stage v0.2.</span>
       </div>
       <ul class="activity-list" id="activityList" hidden></ul>
+      <div class="row-btns" id="activityMoreRow" hidden>
+        <button type="button" class="mini-btn ghost" id="activityMore">Show more</button>
+      </div>
+    </section>
+
+    <section class="listing" aria-labelledby="questionsHeading">
+      <h2 id="questionsHeading">Questions</h2>
+      <details>
+        <summary>What does sending cost?</summary>
+        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The YeBente service fee is at most 0.75%, collected only when it is 300 sats or more. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
+      </details>
+      <details>
+        <summary>Who holds my keys?</summary>
+        <p>You do. The wallet and its keys stay on this device. This page talks only to a local bridge on your machine and can never move coins by itself.</p>
+      </details>
+      <details>
+        <summary>How do coins become shillings?</summary>
+        <p>This wallet sends and receives Bitcoin only. Turning Bitcoin into shillings is a separate step that does not exist in this build yet. The setup guide shows the testnet exit drill.</p>
+      </details>
+      <details>
+        <summary>Is this real money?</summary>
+        <p>No. This is a private pilot on test networks with test coins. Real coins arrive only when the pilot opens, and the page will say so.</p>
+      </details>
+      <details>
+        <summary>Where do I get help?</summary>
+        <p>The setup guide in the project repository explains every step. For support beyond the guide, use the contact routes on altradits.com.</p>
+      </details>
     </section>
 
     <section class="listing" aria-labelledby="feesHeading">
@@ -342,7 +391,7 @@
       <div class="fees">
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
-        <div class="row"><span class="k">YeBente service fee</span><span class="v plain">up to 0.75%</span></div>
+        <div class="row"><span class="k">YeBente service fee</span><span class="v plain" id="feesServiceVal">up to 0.75%</span></div>
         <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
       </div>
     </section>
@@ -350,7 +399,7 @@
 
   <footer>
     <p>Built for a small private circle in Ethiopia and Kenya. Not a public launch. Users own their keys.</p>
-    <p>Follow the stages in the <a href="https://github.com/altradits/yebente">project repository</a> · <a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md">setup guide</a>.</p>
+    <p>Follow the stages in the <a href="https://github.com/altradits/yebente">project repository</a> · <a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md">setup guide</a>. Support this work on <a href="https://altradits.com/">altradits.com</a>.</p>
   </footer>
 </div>
 
@@ -358,7 +407,7 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [] };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20 };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
@@ -377,6 +426,37 @@
     var x = Number(sats);
     return (Number.isInteger(x) ? fmt(x) : String(x)) + (x === 1 ? " sat" : " sats");
   }
+  function btcInputText(satVal) {
+    var s = (Number(satVal) / 100000000).toFixed(8);
+    return s.indexOf(".") !== -1 ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
+  }
+  function parseAmtInput(el) {
+    var raw = String((el && el.value) || "").trim();
+    if (!raw) return 0;
+    if (S.unit === "btc") {
+      var b = Number(raw);
+      return isFinite(b) ? Math.round(b * 100000000) : 0;
+    }
+    var n = Number(raw);
+    return Number.isInteger(n) ? n : 0;
+  }
+  function setAmtInput(el, satVal) {
+    if (!el) return;
+    el.value = S.unit === "btc" ? btcInputText(satVal) : String(satVal);
+  }
+  function syncAmtInputs() {
+    var btc = S.unit === "btc";
+    [["recvAmt", "recvAmtSuffix"], ["sendAmt", "sendAmtSuffix"]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      var suf = document.getElementById(pair[1]);
+      if (!el) return;
+      el.step = btc ? "any" : "1";
+      el.inputMode = btc ? "decimal" : "numeric";
+      el.placeholder = btc ? "0.0001" : (pair[0] === "recvAmt" ? "7000" : "10000");
+      if (suf) suf.textContent = btc ? "BTC" : "sats";
+    });
+  }
+  syncAmtInputs();
   function applyBalance() {
     var text;
     if (S.hidden) text = "••••••";
@@ -387,8 +467,15 @@
     balanceEl.setAttribute("aria-label", "Balance " + text + ". Switch between sats and bitcoin");
   }
   balanceEl.addEventListener("click", function () {
+    var recvEl0 = document.getElementById("recvAmt");
+    var sendEl0 = document.getElementById("sendAmt");
+    var recvSat0 = parseAmtInput(recvEl0);
+    var sendSat0 = parseAmtInput(sendEl0);
     S.unit = S.unit === "sats" ? "btc" : "sats";
     try { localStorage.setItem("yebente-unit", S.unit); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
+    if (recvEl0 && recvEl0.value) setAmtInput(recvEl0, recvSat0);
+    if (sendEl0 && sendEl0.value) setAmtInput(sendEl0, sendSat0);
+    syncAmtInputs();
     applyBalance();
     renderActivity();
     if (lastEchoAmt) setRecvEcho(lastEchoAmt, lastEchoMemo);
@@ -401,6 +488,34 @@
     eye.setAttribute("aria-label", S.hidden ? "Show digits" : "Hide digits");
     eye.setAttribute("aria-expanded", S.hidden ? "false" : "true");
     eye.title = S.hidden ? "Show digits" : "Hide digits";
+  });
+  try {
+    if (!localStorage.getItem("yebente-started")) {
+      var startCard = document.getElementById("startCard");
+      if (startCard) startCard.hidden = false;
+    }
+  } catch (e) { /* Storage unavailable: card stays hidden. */ }
+  var startDismiss = document.getElementById("startDismiss");
+  if (startDismiss) startDismiss.addEventListener("click", function () {
+    try { localStorage.setItem("yebente-started", "1"); } catch (e) { /* Dismiss lasts this visit. */ }
+    document.getElementById("startCard").hidden = true;
+  });
+  var TEXT_SIZES = [100, 115, 130];
+  var textIdx = 0;
+  try {
+    var savedText = Number(localStorage.getItem("yebente-text") || 0);
+    if (TEXT_SIZES.indexOf(savedText) !== -1) textIdx = TEXT_SIZES.indexOf(savedText);
+  } catch (e) { /* Default size. */ }
+  var textToggle = document.getElementById("textToggle");
+  function applyTextSize() {
+    document.documentElement.style.fontSize = TEXT_SIZES[textIdx] + "%";
+    if (textToggle) textToggle.setAttribute("aria-label", "Text size " + TEXT_SIZES[textIdx] + " percent. Change text size");
+  }
+  applyTextSize();
+  if (textToggle) textToggle.addEventListener("click", function () {
+    textIdx = (textIdx + 1) % TEXT_SIZES.length;
+    try { localStorage.setItem("yebente-text", String(TEXT_SIZES[textIdx])); } catch (e) { /* Size lasts this visit. */ }
+    applyTextSize();
   });
   function showErr(el, msg) { el.textContent = msg || ""; el.hidden = !msg; }
   function busy(btn, on, label) { btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); if (label) btn.textContent = label; }
@@ -469,6 +584,8 @@
   function renderActivity() {
     var ul = document.getElementById("activityList");
     var empty = document.getElementById("activityEmpty");
+    var moreRow = document.getElementById("activityMoreRow");
+    if (moreRow) moreRow.hidden = true;
     ul.innerHTML = "";
     var list = S.txEntries.filter(txMatches);
     if (!S.txEntries.length) {
@@ -483,7 +600,7 @@
     }
     empty.hidden = true; ul.hidden = false;
     var lastDay = "";
-    list.slice(0, 20).forEach(function (e) {
+    list.slice(0, S.txShown).forEach(function (e) {
       var tsMs = e.created_at_unix ? Number(e.created_at_unix) * 1000 : (e.created_at || e.timestamp || null);
       var day = tsMs ? dayLabel(tsMs) : "";
       if (day && day !== lastDay) {
@@ -579,6 +696,7 @@
       });
       ul.appendChild(li);
     });
+    if (moreRow) moreRow.hidden = !(list.length > S.txShown);
   }
   function renderRecent() {
     var listEl = document.getElementById("recentList");
@@ -612,12 +730,14 @@
   async function loadActivity() {
     var data = await api("/bridge/" + S.wallet + "/activity", {});
     S.txEntries = entries(data);
+    S.txShown = 20;
     renderActivity();
     renderRecent();
   }
   document.querySelectorAll(".tx-chip").forEach(function (chip) {
     chip.addEventListener("click", function () {
       S.txFilter = chip.getAttribute("data-filter") || "all";
+      S.txShown = 20;
       document.querySelectorAll(".tx-chip").forEach(function (c) {
         var on = c === chip;
         c.classList.toggle("active", on);
@@ -628,6 +748,11 @@
   });
   document.getElementById("activitySearch").addEventListener("input", function () {
     S.txQuery = this.value.trim().toLowerCase();
+    S.txShown = 20;
+    renderActivity();
+  });
+  document.getElementById("activityMore").addEventListener("click", function () {
+    S.txShown += 20;
     renderActivity();
   });
   document.getElementById("activityRefresh").addEventListener("click", async function () {
@@ -860,8 +985,8 @@
 
     document.getElementById("recvCreate").addEventListener("click", async function () {
       var btn = this;
-      var amt = Number(document.getElementById("recvAmt").value);
-      if (!Number.isInteger(amt) || !(amt > 0)) return showErr(recvErr, "Enter a whole amount in sats.");
+      var amt = parseAmtInput(document.getElementById("recvAmt"));
+      if (!(amt > 0)) return showErr(recvErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats.");
       showErr(recvErr, "");
       busy(btn, true, "Creating…");
       try {
@@ -896,13 +1021,13 @@
 
     var recvAmtEl = document.getElementById("recvAmt");
     function syncQuick() {
-      document.querySelectorAll(".quick-chip").forEach(function (c) {
-        c.classList.toggle("active", c.getAttribute("data-amt") === recvAmtEl.value);
+      document.querySelectorAll("#recvQuick .quick-chip").forEach(function (c) {
+        c.classList.toggle("active", parseAmtInput(recvAmtEl) === Number(c.getAttribute("data-amt")));
       });
     }
-    document.querySelectorAll(".quick-chip").forEach(function (c) {
+    document.querySelectorAll("#recvQuick .quick-chip").forEach(function (c) {
       c.addEventListener("click", function () {
-        recvAmtEl.value = c.getAttribute("data-amt");
+        setAmtInput(recvAmtEl, Number(c.getAttribute("data-amt")));
         syncQuick();
       });
     });
@@ -996,6 +1121,8 @@
     document.getElementById("sendInv").addEventListener("input", updateSendInvInfo);
     document.addEventListener("ye-unit", function () {
       updateSendInvInfo();
+      syncQuick();
+      syncSendQuick();
       if (lastConfirm && !sendConfirmEl.hidden) renderConfirm(lastConfirm.p, lastConfirm.amtVal);
     });
     document.getElementById("sendPaste").addEventListener("click", async function () {
@@ -1011,19 +1138,19 @@
     var sendAmtEl = document.getElementById("sendAmt");
     function syncSendQuick() {
       document.querySelectorAll("#sendQuick .quick-chip").forEach(function (c) {
-        c.classList.toggle("active", c.getAttribute("data-amt") === sendAmtEl.value);
+        c.classList.toggle("active", parseAmtInput(sendAmtEl) === Number(c.getAttribute("data-amt")));
       });
     }
     document.querySelectorAll("#sendQuick .quick-chip").forEach(function (c) {
       c.addEventListener("click", function () {
-        sendAmtEl.value = c.getAttribute("data-amt");
+        setAmtInput(sendAmtEl, Number(c.getAttribute("data-amt")));
         syncSendQuick();
       });
     });
     sendAmtEl.addEventListener("input", syncSendQuick);
     document.getElementById("sendMax").addEventListener("click", function () {
       if (S.confirmed === null) return showErr(sendErr, "Balance is not known yet. Wait for the wallet to connect.");
-      sendAmtEl.value = S.confirmed;
+      setAmtInput(sendAmtEl, S.confirmed);
       syncSendQuick();
       showErr(sendErr, "");
     });
@@ -1041,6 +1168,26 @@
       if (s.indexOf("LIGHTNING") !== -1 || s.indexOf("OFFCHAIN") !== -1) return "Lightning";
       return s ? s.replace(/_/g, " ").toLowerCase() : "";
     }
+    // Service fee (docs/revenue.md): 0.75% of the amount, capped
+    // so rail fee plus service fee stays at or under 1%.
+    // Collected only when a service address is set on this
+    // device, and only at or above the waive threshold,
+    // because the separate collection payment
+    // pays its own mining fee. No service address ships in code.
+    var SERVICE_BPS = 75;
+    var SERVICE_WAIVE_SAT = 300;
+    function serviceAddress() {
+      try { return (localStorage.getItem("yebente-service-addr") || "").trim(); } catch (e) { return ""; }
+    }
+    function serviceFeeSat(amount, railSat) {
+      var amt = Math.abs(Math.floor(Number(amount) || 0));
+      var byRate = Math.floor(amt * SERVICE_BPS / 10000);
+      var byCap = Math.floor(amt / 100) - Math.floor(Number(railSat) || 0);
+      if (byCap < 0) byCap = 0;
+      return Math.min(byRate, byCap);
+    }
+    var feesSvc = document.getElementById("feesServiceVal");
+    if (feesSvc && serviceAddress()) feesSvc.textContent = "0.75% on on-chain sends";
     function hideConfirm() { pendingSend = null; sendConfirmEl.hidden = true; }
     function renderConfirm(p, amtVal) {
       lastConfirm = { p: p, amtVal: amtVal };
@@ -1050,10 +1197,20 @@
       document.getElementById("cfAmount").textContent = fmtAmt(Math.abs(amount));
       document.getElementById("cfFeeLabel").textContent = sendMode.checked ? "Mining fee" : "Network fee";
       document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : "Not quoted yet";
+      var svcRailSat = feeKnown && !sendMode.checked ? fee : 0;
+      var svc = serviceFeeSat(amount, svcRailSat);
+      var svcAddr = serviceAddress();
+      var svcCollect = !!svcAddr && svc >= SERVICE_WAIVE_SAT;
+      lastConfirm.svcSat = svc;
+      lastConfirm.svcCollect = svcCollect;
+      lastConfirm.svcAddr = svcAddr;
+      var svcEl = document.getElementById("cfService");
+      if (!svcAddr) svcEl.textContent = "Not collected yet";
+      else if (svc < SERVICE_WAIVE_SAT) svcEl.textContent = "Waived (" + fmtAmt(svc) + ")";
+      else svcEl.textContent = fmtAmt(svc);
       var totalKnown = !!(p && p.total_outflow_known === true && p.expected_total_outflow_sat !== undefined);
-      document.getElementById("cfTotal").textContent = totalKnown
-        ? fmtAmt(Number(p.expected_total_outflow_sat))
-        : (feeKnown ? fmtAmt(Math.abs(amount) + fee) : "—");
+      var baseTotal = totalKnown ? Number(p.expected_total_outflow_sat) : (feeKnown ? Math.abs(amount) + fee : null);
+      document.getElementById("cfTotal").textContent = baseTotal === null ? "—" : fmtAmt(baseTotal + (svcCollect ? svc : 0));
       var bits = [];
       var rail = railLabel(p && p.rail);
       if (rail) bits.push(rail);
@@ -1064,6 +1221,7 @@
           ? "Mining fee above 1% of this amount. Mining fees are not capped."
           : "Fee above the 1% cap shown in Fees.");
       }
+      if (svcCollect) bits.push("Service fee is sent separately and pays its own mining fee.");
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;
@@ -1152,8 +1310,8 @@
       if (!dest) return showErr(sendErr, onchain ? "Paste an on-chain address first." : "Paste a Lightning invoice first.");
       var amtVal = 0;
       if (onchain) {
-        amtVal = Number(document.getElementById("sendAmt").value);
-        if (!Number.isInteger(amtVal) || !(amtVal > 0)) return showErr(sendErr, "Enter a whole amount in sats.");
+        amtVal = parseAmtInput(document.getElementById("sendAmt"));
+        if (!(amtVal > 0)) return showErr(sendErr, S.unit === "btc" ? "Enter an amount in BTC above zero." : "Enter a whole amount in sats.");
         if (S.confirmed !== null && amtVal > S.confirmed) return showErr(sendErr, "Amount is more than the confirmed balance.");
       }
       showErr(sendErr, "");
@@ -1180,10 +1338,20 @@
       var onchain = payload.onchain === true;
       showErr(sendErr, "");
       busy(btn, true, onchain ? "Exiting…" : "Paying…");
+      var lc = lastConfirm || {};
       try {
         var d = await api("/bridge/" + S.wallet + "/send", payload);
         var amt = Math.abs(Number(d.amount_sat || payload.amt || 0));
-        sendResult.textContent = (onchain ? "On-chain exit queued · " : "Paid ") + fmtAmt(amt) + " · fee " + fmtAmt(Number(d.fee_sat || 0)) + " · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        var resultText = (onchain ? "On-chain exit queued · " : "Paid ") + fmtAmt(amt) + " · fee " + fmtAmt(Number(d.fee_sat || 0)) + " · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        if (lc.svcCollect) {
+          try {
+            var d2 = await api("/bridge/" + S.wallet + "/send", { onchain: true, address: lc.svcAddr, amt: lc.svcSat });
+            resultText += " · Service fee " + fmtAmt(lc.svcSat) + " sent (fee " + fmtAmt(Number(d2.fee_sat || 0)) + ")";
+          } catch (e2) {
+            resultText += " · Service fee was not collected: " + e2.message;
+          }
+        }
+        sendResult.textContent = resultText;
         sendResult.hidden = false;
         hideConfirm();
         await refreshWallet();
@@ -1356,6 +1524,45 @@
         stopScan();
       }
     });
+
+    var scanFileBtn = document.getElementById("scanFileBtn");
+    var scanFile = document.getElementById("scanFile");
+    if (scanFileBtn && scanFile) {
+      scanFileBtn.addEventListener("click", function () { scanFile.click(); });
+      scanFile.addEventListener("change", async function () {
+        var file = scanFile.files && scanFile.files[0];
+        scanFile.value = "";
+        if (!file) return;
+        if (!("BarcodeDetector" in window)) return showErr(sendErr, "QR photo reading is not supported on this browser. Paste the invoice instead.");
+        try {
+          var detector = new BarcodeDetector({ formats: ["qr_code"] });
+          var codes = [];
+          try {
+            var bmp = await createImageBitmap(file);
+            codes = await detector.detect(bmp);
+          } catch (e1) { codes = []; }
+          if (!codes || !codes[0]) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            await new Promise(function (res, rej) { img.onload = res; img.onerror = rej; img.src = url; });
+            var cv = document.createElement("canvas");
+            cv.width = img.naturalWidth;
+            cv.height = img.naturalHeight;
+            cv.getContext("2d").drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            codes = await detector.detect(cv);
+          }
+          if (codes && codes[0] && codes[0].rawValue) {
+            document.getElementById("sendInv").value = codes[0].rawValue;
+            updateSendInvInfo();
+            showErr(sendErr, "");
+            document.getElementById("sendAmt").focus();
+          } else {
+            showErr(sendErr, "No QR code found in that photo. Try a clearer photo or paste the invoice.");
+          }
+        } catch (e) { showErr(sendErr, "Could not read that photo. Paste the invoice instead."); }
+      });
+    }
 
     await refreshWallet();
     return true;
