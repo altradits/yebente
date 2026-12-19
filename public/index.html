@@ -365,7 +365,7 @@
       <h2 id="questionsHeading">Questions</h2>
       <details>
         <summary>What does sending cost?</summary>
-        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The YeBente service fee is at most 0.75%, collected only when it is 300 sats or more. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
+        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The YeBente service fee is 0.25% and is collected on every send, in batches as the balance grows. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
       </details>
       <details>
         <summary>Who holds my keys?</summary>
@@ -391,7 +391,8 @@
       <div class="fees">
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
-        <div class="row"><span class="k">YeBente service fee</span><span class="v plain" id="feesServiceVal">up to 0.75%</span></div>
+        <div class="row"><span class="k">YeBente service fee</span><span class="v plain" id="feesServiceVal">0.25% on every send</span></div>
+        <div class="row"><span class="k">Service balance</span><span class="v plain" id="feesAccrued">0 sats</span></div>
         <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
       </div>
     </section>
@@ -1123,6 +1124,7 @@
       updateSendInvInfo();
       syncQuick();
       syncSendQuick();
+      updateAccruedEl();
       if (lastConfirm && !sendConfirmEl.hidden) renderConfirm(lastConfirm.p, lastConfirm.amtVal);
     });
     document.getElementById("sendPaste").addEventListener("click", async function () {
@@ -1168,26 +1170,44 @@
       if (s.indexOf("LIGHTNING") !== -1 || s.indexOf("OFFCHAIN") !== -1) return "Lightning";
       return s ? s.replace(/_/g, " ").toLowerCase() : "";
     }
-    // Service fee (docs/revenue.md): 0.75% of the amount, capped
-    // so rail fee plus service fee stays at or under 1%.
-    // Collected only when a service address is set on this
-    // device, and only at or above the waive threshold,
-    // because the separate collection payment
-    // pays its own mining fee. No service address ships in code.
-    var SERVICE_BPS = 75;
-    var SERVICE_WAIVE_SAT = 300;
+    // Service fee (docs/revenue.md): 0.25% pilot rate (benchmarked
+    // against Phoenix, Breez, and Muun on 2026-12-19), capped
+    // so rail fee plus service fee stays at or under 1%, with a
+    // 1 sat minimum inside the cap. Every send accrues its fee
+    // on this device; the accrued balance is collected to the
+    // service address in bulk once it reaches the collection
+    // threshold, because one mining fee per tiny fee would cost
+    // far more than the fee. The default service address is
+    // Stanley's public receiving address; a device override
+    // (used by Signet tests) takes precedence.
+    var SERVICE_BPS = 25;
+    var SERVICE_COLLECT_AT = 1000;
+    var DEFAULT_SERVICE_ADDR = "bc1qqlhxnwea0p4uvja4kqup8xtn87th5cemrk6496";
     function serviceAddress() {
-      try { return (localStorage.getItem("yebente-service-addr") || "").trim(); } catch (e) { return ""; }
+      var override = "";
+      try { override = (localStorage.getItem("yebente-service-addr") || "").trim(); } catch (e) { /* the default applies */ }
+      return override || DEFAULT_SERVICE_ADDR;
     }
+    function serviceAccrued() {
+      try { return Math.max(0, Math.floor(Number(localStorage.getItem("yebente-svc-accrued") || 0) || 0)); } catch (e) { return 0; }
+    }
+    function setServiceAccrued(v) {
+      try { localStorage.setItem("yebente-svc-accrued", String(Math.max(0, Math.floor(Number(v) || 0)))); } catch (e) { /* Accrual lasts this visit. */ }
+      updateAccruedEl();
+    }
+    function updateAccruedEl() {
+      var el = document.getElementById("feesAccrued");
+      if (el) el.textContent = fmtAmt(serviceAccrued());
+    }
+    updateAccruedEl();
     function serviceFeeSat(amount, railSat) {
       var amt = Math.abs(Math.floor(Number(amount) || 0));
       var byRate = Math.floor(amt * SERVICE_BPS / 10000);
+      if (amt > 0 && byRate < 1) byRate = 1;
       var byCap = Math.floor(amt / 100) - Math.floor(Number(railSat) || 0);
       if (byCap < 0) byCap = 0;
       return Math.min(byRate, byCap);
     }
-    var feesSvc = document.getElementById("feesServiceVal");
-    if (feesSvc && serviceAddress()) feesSvc.textContent = "0.75% on on-chain sends";
     function hideConfirm() { pendingSend = null; sendConfirmEl.hidden = true; }
     function renderConfirm(p, amtVal) {
       lastConfirm = { p: p, amtVal: amtVal };
@@ -1200,17 +1220,16 @@
       var svcRailSat = feeKnown && !sendMode.checked ? fee : 0;
       var svc = serviceFeeSat(amount, svcRailSat);
       var svcAddr = serviceAddress();
-      var svcCollect = !!svcAddr && svc >= SERVICE_WAIVE_SAT;
+      var svcAfter = serviceAccrued() + svc;
+      var svcBulk = svcAfter >= SERVICE_COLLECT_AT;
       lastConfirm.svcSat = svc;
-      lastConfirm.svcCollect = svcCollect;
+      lastConfirm.svcAfter = svcAfter;
+      lastConfirm.svcBulk = svcBulk;
       lastConfirm.svcAddr = svcAddr;
-      var svcEl = document.getElementById("cfService");
-      if (!svcAddr) svcEl.textContent = "Not collected yet";
-      else if (svc < SERVICE_WAIVE_SAT) svcEl.textContent = "Waived (" + fmtAmt(svc) + ")";
-      else svcEl.textContent = fmtAmt(svc);
+      document.getElementById("cfService").textContent = fmtAmt(svc);
       var totalKnown = !!(p && p.total_outflow_known === true && p.expected_total_outflow_sat !== undefined);
       var baseTotal = totalKnown ? Number(p.expected_total_outflow_sat) : (feeKnown ? Math.abs(amount) + fee : null);
-      document.getElementById("cfTotal").textContent = baseTotal === null ? "—" : fmtAmt(baseTotal + (svcCollect ? svc : 0));
+      document.getElementById("cfTotal").textContent = baseTotal === null ? "—" : fmtAmt(baseTotal);
       var bits = [];
       var rail = railLabel(p && p.rail);
       if (rail) bits.push(rail);
@@ -1221,7 +1240,9 @@
           ? "Mining fee above 1% of this amount. Mining fees are not capped."
           : "Fee above the 1% cap shown in Fees.");
       }
-      if (svcCollect) bits.push("Service fee is sent separately and pays its own mining fee.");
+      if (svc > 0) bits.push(svcBulk
+        ? "Accumulated service fees are collected after this send."
+        : "Service fee is added to your service balance.");
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;
@@ -1343,13 +1364,17 @@
         var d = await api("/bridge/" + S.wallet + "/send", payload);
         var amt = Math.abs(Number(d.amount_sat || payload.amt || 0));
         var resultText = (onchain ? "On-chain exit queued · " : "Paid ") + fmtAmt(amt) + " · fee " + fmtAmt(Number(d.fee_sat || 0)) + " · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
-        if (lc.svcCollect) {
+        if (lc.svcSat > 0) setServiceAccrued(lc.svcAfter || serviceAccrued() + lc.svcSat);
+        if (lc.svcBulk) {
           try {
-            var d2 = await api("/bridge/" + S.wallet + "/send", { onchain: true, address: lc.svcAddr, amt: lc.svcSat });
-            resultText += " · Service fee " + fmtAmt(lc.svcSat) + " sent (fee " + fmtAmt(Number(d2.fee_sat || 0)) + ")";
+            var d2 = await api("/bridge/" + S.wallet + "/send", { onchain: true, address: lc.svcAddr, amt: lc.svcAfter });
+            setServiceAccrued(0);
+            resultText += " · Service fees " + fmtAmt(lc.svcAfter) + " collected (fee " + fmtAmt(Number(d2.fee_sat || 0)) + ")";
           } catch (e2) {
-            resultText += " · Service fee was not collected: " + e2.message;
+            resultText += " · Service fees were not collected yet: " + e2.message;
           }
+        } else if (lc.svcSat > 0) {
+          resultText += " · Service fee " + fmtAmt(lc.svcSat) + " added to your service balance";
         }
         sendResult.textContent = resultText;
         sendResult.hidden = false;

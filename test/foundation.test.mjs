@@ -144,9 +144,11 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // threshold, itemized confirmation, honest collection
   // failure, and the design note itself (docs/revenue.md).
   assert.match(html, /function serviceFeeSat/, "service fee follows the 1% cap math");
-  assert.match(html, /SERVICE_WAIVE_SAT/, "small service fees are waived, not collected at a loss");
+  assert.match(html, /SERVICE_COLLECT_AT/, "service fees collect in bulk above the threshold");
+  assert.match(html, /bc1qqlhxnwea0p4uvja4kqup8xtn87th5cemrk6496/, "default service address is Stanley's");
+  assert.match(html, /yebente-svc-accrued/, "every send accrues its service fee on the device");
   assert.match(html, /id="cfService"/, "confirmation itemizes the service fee");
-  assert.match(html, /Service fee was not collected/, "failed collection is reported, not hidden");
+  assert.match(html, /Service fees were not collected yet/, "failed collection is reported, not hidden");
   assert.ok(fs.existsSync(path.join(root, "docs/revenue.md")), "revenue design note ships");
   assert.ok(fs.existsSync(path.join(root, "docs/revenue-ledger.md")), "break-even ledger ships");
   assert.ok(fs.existsSync(path.join(root, "scripts/local-signet.sh")), "one-command local start ships");

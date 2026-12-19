@@ -59,9 +59,9 @@ Full setup, daily routine, and troubleshooting: [docs/signet-quickstart.md](docs
 The total cost a client pays YeBente is capped at **1%**, in sats, itemized before sending:
 
 - Wavelength rail fee: 0.25% as quoted today, paid to the rail.
-- YeBente service fee: the remainder, up to 0.75%. This is the wallet's revenue.
+- YeBente service fee: 0.25% at pilot, inside the cap. This is the wallet's revenue.
 
-0.25% + 0.75% = 1.00%. If the rail fee moves, the service fee adjusts so the total stays at or under 1%. No hidden spread, no second charge after the fact. How the service fee is collected in practice is pilot-stage design work (see the fee issue in this repo). There is no developer revenue sharing built into Wavelength today, and this model does not need it.
+0.25% rail as quoted + 0.25% service at pilot = 0.50% typical total, never above the 1% cap. If the rail fee moves, the service fee adjusts so the total stays at or under 1%. No hidden spread, no second charge after the fact. Every send accrues its fee on the device and balances collect in bulk to the service address (see docs/revenue.md). There is no developer revenue sharing built into Wavelength today, and this model does not need it.
 
 ## Trust, in one paragraph
 

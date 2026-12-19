@@ -38,10 +38,11 @@ this plainly, in sats, before any send.
 
 Client cost rule: the total a client pays is capped at 1% of the
 transaction. The rail fee is one itemized part. The YeBente service
-fee is the remainder, up to 0.75%, and is the wallet's revenue. If
+fee runs at a benchmarked pilot rate of 0.25% inside that cap
+(maximum remainder 0.75%), and is the wallet's revenue. If
 the rail fee changes, the service fee adjusts to hold the total at
-or under 1%. No hidden spread. How the service fee is collected is
-pilot-stage design (see VERSIONS.md v0.4); the cap and itemization
+or under 1%. No hidden spread. Collection is accrual plus
+bulk payment (see docs/revenue.md); the cap and itemization
 are foundation rules.
 
 The cap covers the rail fee and the YeBente service fee on
@@ -52,7 +53,7 @@ or YeBente. Five different costs are easy to confuse:
 | Cost | When | How priced | Signet observation |
 |---|---|---|---|
 | Rail fee | wallet-network send | percent of amount (0.25% quoted) | 0 sats quoted, 2026-12-19 |
-| Service fee | wallet-network send | remainder inside the cap, up to 0.75% | not collected yet; pilot-stage design |
+| Service fee | every send | 0.25% pilot rate inside the 1% cap, 1 sat minimum, accrued and collected in bulk | see docs/revenue.md and docs/revenue-ledger.md |
 | Mining fee | on-chain send (cooperative exit) | fixed per transaction: size times fee rate, quoted in preview | 313 sats at 1,000 and at 50,000 sats |
 | Boarding fee | on-chain receive | operator fee at round seal, deducted from the received VTXO | 221 sats on 50,000 (0.44%) |
 | Unroll funding | unilateral exit | fee UTXO sized to the whole closure tree at the current fee rate | 62,938 sats required for a 40,000 sat VTXO at 13 sat/vB |
@@ -80,8 +81,9 @@ Fee review loop (run with each wallet loop):
    never moves funds.
 5. Revenue check: quote the service fee at a small and a large
    amount on both rails, verify rail plus service stays at or
-   under 1%, verify the waive threshold, and confirm a build
-   with no service address set collects nothing. One deliberate
+   under 1%, verify a 100 sat send accrues its 1 sat minimum,
+   and confirm bulk collection fires only at the threshold
+   balance. One deliberate
    Signet send may collect the fee to prove the path; record
    it like any other transaction, and update the break-even
    ledger in docs/revenue-ledger.md.
@@ -89,11 +91,10 @@ Fee review loop (run with each wallet loop):
 The competitor revenue study, the chosen service-fee
 mechanism with exact sats math, and the resources still needed
 before charging turns on are designed in docs/revenue.md. In
-short: quote rail plus service at or under 1% on every send,
-collect only on on-chain sends at or above the waive
-threshold, and only to a service address configured on the
-device. No address ships in code, so unconfigured builds
-collect nothing.
+short: quote rail plus service at or under 1% on every send
+(1 sat minimum inside the cap), accrue every fee on the
+device, and collect in bulk to the shipped default service
+address once the balance reaches the threshold.
 
 ## What was removed in the foundation, and why
 
