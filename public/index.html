@@ -214,7 +214,7 @@
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .big-choice { flex: 1; padding: 1rem 0.75rem; font-size: 1.05rem; min-height: 52px; }
   .mode-btn { flex: 1; padding: 0.95rem 0.5rem; min-height: 52px; }
-  .screen input, .screen textarea { scroll-margin-top: 5rem; }
+  .screen input, .screen textarea { scroll-margin-top: 5rem; scroll-margin-bottom: 7.5rem; }
   .amount-wrap input { font-size: 1.35rem; }
   .icon-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--ivory); font: inherit; font-size: 1.1rem; cursor: pointer; }
   .icon-btn:hover { background: rgba(248, 240, 231, 0.06); }
@@ -2721,13 +2721,28 @@ document.getElementById("recvShare").addEventListener("click", async function ()
   document.addEventListener("focusin", function (e) {
     var t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) {
-      setTimeout(function () { try { t.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (err) {} }, 350);
+      setTimeout(function () { try { t.scrollIntoView({ block: "center" }); } catch (err) {} }, 350);
     }
   });
   // Viewport height follows the keyboard so sticky actions ride above it.
+var yeVvScrollTimer = null, yeVvScrollTimer2 = null;
+  function yeEnsureFocusedVisible() {
+    var ae = document.activeElement;
+    if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) return;
+    try { ae.scrollIntoView({ block: "center" }); } catch (err) {}
+    var scrEl = ae.closest ? ae.closest(".screen") : null;
+    if (scrEl) {
+      var ir = ae.getBoundingClientRect(), sr = scrEl.getBoundingClientRect();
+      scrEl.scrollTop = Math.max(0, scrEl.scrollTop + (ir.top + ir.height / 2) - (sr.top + sr.height / 2));
+    }
+  }
   function yeFitVvh() {
     var vv = window.visualViewport;
     document.documentElement.style.setProperty("--vvh", (vv ? vv.height : window.innerHeight) + "px");
+    if (yeVvScrollTimer) clearTimeout(yeVvScrollTimer);
+    if (yeVvScrollTimer2) clearTimeout(yeVvScrollTimer2);
+    yeVvScrollTimer = setTimeout(yeEnsureFocusedVisible, 120);
+    yeVvScrollTimer2 = setTimeout(yeEnsureFocusedVisible, 450);
   }
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", yeFitVvh); window.visualViewport.addEventListener("scroll", yeFitVvh); }
   window.addEventListener("resize", yeFitVvh);
