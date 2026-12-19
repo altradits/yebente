@@ -395,3 +395,19 @@ wallet 2. One unpaid invoice was created for the preview check:
 | 06:22:14 | Wallet 1 | restore-check | `3fb04b608ad44f623bb0593489e619bd463c9e3ddbd1921995edeffc47507340` |
 
 PENDING, quoted only, none paid.
+
+Consolidation checks (2026-12-19, local EAT): the font branch
+(#33), batch 2 (#34), and batch 3 (#35) were merged into this
+branch in turn and re-verified live on the combined page. Font
+loaded from the server (200), unit choice survived reload in
+both units, readout matched an independent decode, preview
+confirmation still quoted, Max filled the confirmed balance,
+address book saved, wallet choice survived reload. Two unpaid
+invoices were created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:29:43 | Wallet 1 | consol-check | `28d343bf7e10459f193b22346566e696fd817e4db59bb87f8dd5e116e3ae5f37` |
+| 06:29:49 | Wallet 1 | consol-decode | `92a164de84fc66cb45247e0438564a81eb804c72d68d76891558b4a77e5f7e7e` |
+
+All PENDING, none paid.

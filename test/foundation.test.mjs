@@ -112,6 +112,9 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /Copy full/, "copy buttons are labelled by what they copy");
   assert.match(html, /id="recvEcho"/, "receive amount echo ships");
   assert.match(html, /Created invoice for/, "receive echo states the created amount");
+  // Batch 5 guards: remembered balance unit, send Max button.
+  assert.match(html, /yebente-unit/, "balance unit choice is remembered on this device");
+  assert.match(html, /id="sendMax"/, "send Max button ships");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // YeBente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.
