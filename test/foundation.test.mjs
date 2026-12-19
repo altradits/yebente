@@ -99,6 +99,13 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /id="addrBookList"/, "address book list ships");
   assert.match(html, /localStorage/, "address book persists on this device");
   assert.match(html, /Saved on this device only/, "address book storage is stated plainly");
+  // Batch 3 guards: pasted-invoice info decoded in the page, send
+  // quick amounts and paste button, remembered wallet choice.
+  assert.match(html, /id="sendInvInfo"/, "pasted invoice info line ships");
+  assert.match(html, /decodeInvoiceInfo/, "pasted invoice is decoded in the page");
+  assert.match(html, /id="sendQuick"/, "send quick amounts ship");
+  assert.match(html, /id="sendPaste"/, "paste button ships");
+  assert.match(html, /yebente-wallet/, "wallet choice is remembered on this device");
   // Batch 4 guards: full references copyable from activity details,
   // and the receive amount echo.
   assert.match(html, /ref-copy/, "activity details carry copy buttons for full references");

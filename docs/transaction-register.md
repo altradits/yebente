@@ -355,6 +355,21 @@ lifetime field reads 3600 on both. The page shows timestamp plus
 expiry (about 300 seconds from the quote): that is quote
 validity, not the invoice expiry a payer sees.
 
+Batch 3 checks (2026-12-19, local EAT): Send gained a pasted
+invoice readout (amount, memo, expiry decoded in the page),
+quick amounts for on-chain sends, a Paste button, and a
+remembered wallet choice. No payment ran. Two unpaid invoices
+were created for the readout checks:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:18:12 | Wallet 1 | decode-check | `12cd8eb93c73f8f483a2c1d03ed7930ba4947752ebefc4f323e1740ccb0181ec` |
+| 06:18:15 | Wallet 2 | paste-check | `8d7b6e7de9e13dc932d1c1810d775c241da67ae94bc0efa4388c7793cdfefa9c` |
+
+All PENDING, none paid. The readout matched an independent
+decode of the same invoice strings (amount 7,000 and 5,000 sats,
+memos, expiry 07:18).
+
 Batch 4 checks (2026-12-19, local EAT): activity details gained
 copy buttons for the full address, transaction, VTXO, and entry
 references, and Receive gained an amount echo. No payment ran.
