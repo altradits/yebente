@@ -34,7 +34,8 @@ failure modes listed. No mainnet work until this passes.
 
 Circle only: named friends and testers, tiny amounts. Total client
 cost capped at 1%, itemized in sats before every send: the rail fee
-(0.25% as quoted today) plus the Ye₿ente service fee (up to 0.75%),
+(0.25% as quoted today) plus the Ye₿ente service fee (0.25% at pilot,
+inside the cap; maximum remainder 0.75%),
 which is the wallet's revenue. Collection mechanism designed in the
 fee issue before this stage opens. Browser security headers for the
 web wallet reviewed and tested (cross-origin isolation, content

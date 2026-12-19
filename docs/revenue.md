@@ -179,8 +179,13 @@ Collection rules:
    so the 500 sat preset spends a larger share on mining.
 3. The pilot gate itself: Gate #3 (a unilateral sweep landing)
    and the v0.4 private pilot scope (issue #7 milestone).
-   Until then the mechanism is proven on Signet and inert in
-   shipped builds.
+   Until then the accrual mechanism is proven on Signet and
+   inert in shipped builds for mainnet charging. Bulk
+   collection at the 0.25% pilot rate is not yet collected:
+   two earn-loop collections of 1,001 and 1,002 sats were
+   refused because live VTXOs covered only 1,000 sats, and
+   proof is pending Signet boarding seals (see
+   docs/fee-design-closeout.md and docs/revenue-ledger.md).
 
 Signet cost of the live proof: one deliberate 50,000 sat
 on-chain send plus its 375 sat service payment, faucet funds
@@ -198,8 +203,9 @@ Run with the fee review loop in docs/architecture.md:
 3. Verify small sends: a 100 sat send accrues its 1 sat
    minimum inside the cap, and bulk collection fires only
    once the accrued balance reaches the threshold.
-4. Verify an unconfigured build collects nothing on either
-   rail.
+4. Verify the shipped default service address is present, and
+   on a testnet wallet that accrual is held, not dropped, with
+   the confirmation saying so.
 5. When collection runs, verify both entries appear in
    Activity with their real fees, and record them in
    docs/transaction-register.md like any other transaction.

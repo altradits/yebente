@@ -712,3 +712,158 @@ Balances after: wallet 1 held 1,000 sats, wallet 2 held
 0 sats, wallet 3 held 1,000 sats. Wallet 2 did not move.
 The scratch bridge and the third daemon were stopped
 after the proof.
+
+Faucet claims and consolidation to a fresh wallet (2026-12-19):
+Stanley directed a clean start: consolidate both existing
+wallets through wallet2 into one new wallet, delete the old
+wallets only after every amount has moved, and do not spend
+from the new wallet until the full target amount is received.
+A fresh third wallet was created (datadir
+`~/.yebente-signet/w3`, daemon RPC 10069, password file beside
+the other wallet password files, 24 words saved to a protected
+file by path only). Word capture needed `--timeout 0` with
+`--print-mnemonic-json`: the default 30 second client deadline
+fires before the create response returns, and the mnemonic
+arrives as a 24 item JSON list. Three earlier attempts were
+discarded empty before any funding touched them.
+
+RGBMap faucet claims (50,000 sats per address per day):
+
+| Wallet | Boarding address (short) | Faucet txid (short) | Sats |
+|---|---|---|---|
+| wallet1 | `tb1pwmhz...mj8jv0` | `e73d0673...3690a` | 50,000 |
+| wallet2 | `tb1pq4nt...q7n4zk` | `6b1a5287...4fb3` | 50,000 |
+| wallet3 | `tb1pctpj...7az2ma` | `06f5a077...16bd` | 50,000 |
+
+Challenge faucet claim by Stanley in his browser:
+10000 sats to wallet3 from bitcoinsignetfaucet.com
+(Turnstile captcha; txid to verify on chain). The Cinexa
+captcha faucet pays 50,000 sats per claim and also needs a
+browser claim per address.
+
+Consolidation of existing confirmed funds, in two legs
+through wallet2, in Ark at 0 sats fee both times:
+
+| Amount | Direction | Via | Result |
+|---|---|---|---|
+| 1,000 sats | W1 → W2 | invoice minted on W2, paid from W1 | COMPLETE, fee 0 |
+| 1,000 sats | W2 → W3 | invoice minted on W3, paid from W2 | COMPLETE, fee 0 |
+
+UTXO pool sweeps (wallet-sweep, 13 sat/vB quoted):
+
+| Wallet | Inputs | Fee | Net | Destination | Txids (short) |
+|---|---|---|---|---|---|
+| wallet1 | 93,477 sats (3 UTXOs) | 2,938 sats | 90,539 sats | wallet2 boarding address | `80a3a492...9b2f0d70` |
+| wallet2 | 126,053 sats (3 UTXOs) | 2,938 sats | 123,115 sats | wallet3 boarding address | `03b90c77...a86` |
+
+Balances after the transfers: wallet1 confirmed 0,
+pending in 51,375 sats (old deposits 1,000 and 375 plus the
+50,000 faucet drip, all unsealed). Wallet2 confirmed 0,
+pending in 100,000 sats (old 50,000 deposit plus today's
+50,000 drip; the wallet1 sweep lands as a further boarding
+deposit once it confirms), pending out 71,886 sats (the
+pending exits). Wallet3 confirmed 1,000 sats, pending in
+50,000 sats (today's drip; the wallet2 sweep and Stanley's
+10,000 sat claim land as boarding deposits once confirmed).
+
+Deletion gate: the old wallets are not deleted yet. Each
+still holds unsealed boarding deposits that would be lost
+with the datadir (wallet1 words were never exported, so the
+datadir is the only copy). Deletion follows once every
+pending deposit has sealed, forwarded wallet1 to wallet2 to
+wallet3, and balances verify at zero. Wallet3 funds stay
+untouched until the full target amount is received. Repeat
+faucet claims to all three boarding addresses daily until
+the target is met, then forward and delete in that order.
+
+Later on 2026-12-19 both sweep transactions confirmed.
+Wallet1's pending deposits then sealed (50,000 drip plus the
+older 1,000 and 375 deposits, 51,375 in, confirmed 50,787
+after boarding fees). Wallet2's deposits sealed as well.
+Forwarding continued in the same order, in Ark at 0 sats fee
+on both legs:
+
+| Amount | Direction | Result |
+|---|---|---|
+| 50,787 sats | W1 → W2 | COMPLETE, fee 0 |
+| 100,591 sats | W2 → W3 | COMPLETE, fee 0 |
+
+Wallet2's confirmed 100,591 was its newly sealed deposits
+plus the 50,787 received from wallet1. Wallet3 activity
+shows the matching receives COMPLETE. Wallet3 balances then
+read confirmed 151,395 sats (the 1,000 and 100,591 receives
+plus its own sealed 50,000 drip at 49,804 net) and pending
+in 143,115 sats (wallet2 sweep net 123,115, Stanley's
+10,000 browser claim, and a further 10,000 deposit observed
+beyond the reported claim, consistent with a second claim
+from the same faucet). Wallet3 total held or incoming:
+294,510 sats, untouched.
+
+Wallet1 verified at confirmed 0 and pending in 0 after the
+forwards, with its UTXO pool already swept to wallet2.
+Its daemon was stopped and the datadir and password file
+were deleted on 2026-12-19, per Stanley's sequence. Wallet1
+history remains recorded in this register and the earlier
+entries; its words were never exported, which is why
+deletion waited for the zero verification.
+
+Wallet2 is not deleted yet. After forwarding it holds
+confirmed 0, pending in 170,539 sats (wallet1's swept pool
+netting 90,539 as a boarding deposit into wallet2, plus
+further unsealed deposits) and pending out 71,886 sats from
+the old pending exits. When those seal, wallet2 forwards
+the sealed amount to wallet3, verifies at zero, and is
+then deleted the same way. Daily faucet claims continue
+to wallet2 and wallet3 boarding addresses until both old
+wallets are gone and wallet3 holds the full target.
+
+Other faucet sources checked 2026-12-19 (all signet, all free):
+
+| Source | Pays | Access | State today |
+|---|---|---|---|
+| RGBMap `faucet.rgbmap.org` | 50,000 per address per day | API, no captcha | Claimed to all three wallets |
+| Cinexa `cinexa.net/signet-faucet` | 50,000 per claim, 1 per address per day | Browser captcha | Open: Stanley browser claim to wallet3 boarding address still available today |
+| Bitcoin Signet Faucet `bitcoinsignetfaucet.com` | up to 10,000 per claim, several per day | Browser Turnstile | Stanley claimed to wallet3 (20,000 observed in deposits); further claims open today |
+| Lightning Signet Faucet | 1,000 per claim by invoice | Proof of work API, no captcha | Backend down (`dispatcher_unavailable` on `/api/status`); retry in later rounds |
+| signetfaucet.com / alt mirror | 1,000 to 10,000 per request (guide figure) | Web form | Origin down today (HTTP 522); retry in later rounds |
+| mempool.space signet faucet page | not stated on the static page | Browser app | No public API route; browser-only candidate |
+
+Wallet3 received from every working source today: the
+RGBMap drip (sealed at 49,804 net inside its confirmed
+balance), the wallet2 sweep (123,115 pending), and the
+browser faucet claims (20,000 pending). Its pending_in
+of 143,115 sats is exactly the sweep plus the 20,000 of
+browser claims, so nothing claimed to wallet3 is missing
+from its balance. Remaining today: the Cinexa 50,000
+browser claim to the wallet3 address and further
+10,000 sat browser claims, both Stanley's browser actions.
+RGBMap repeats tomorrow per address.
+
+Seals and the wallet2 forward (2026-12-19 evening): both
+sweep transactions confirmed on Signet. Wallet3's pending
+deposits then sealed in full: confirmed 293,922 sats,
+pending 0 (294,510 held or incoming less 588 sats of
+boarding fees). Wallet2's deposits partially sealed:
+confirmed 119,755 sats with one 50,000 sat deposit still
+pending. The confirmed amount was forwarded wallet2 to
+wallet3 in Ark at 0 sats fee, COMPLETE. Wallet3 then read
+confirmed 413,677 sats, pending 0, untouched: above the
+300,000 sat target before the bridge wallet forwards land.
+
+A Bitcoin Core signet wallet (`cinexa-bridge`, dedicated
+datadir, SegWit addresses) was created as a bridge because
+the Cinexa faucet validator rejects taproot boarding
+addresses while accepting SegWit. RGBMap paid 50,000 sats
+to each of two bridge addresses (the fifth network payout
+of the day, reaching its per-network daily limit of five),
+and Stanley claimed Cinexa 50,000 sats to each bridge
+address in his browser. Those four UTXOs forward to
+wallet3's boarding address once the Core node finishes
+syncing and each UTXO holds a confirmation.
+
+Wallet2 deletion gate updated: confirmed 0 after the
+forward, pending in 50,000 sats (one unsealed deposit),
+pending out 71,886 sats (the old pending exits). Forward
+the sealed remainder, wait for the exits to settle, verify
+all three balances at zero, then delete wallet2 the same
+way wallet1 was deleted.
