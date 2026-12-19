@@ -249,6 +249,7 @@
       </div>
       <div id="recvQrBox" role="img" aria-label="Invoice QR code" hidden></div>
       <p class="mini-status" id="recvEcho" hidden></p>
+      <p class="mini-status" id="recvBoardNote" hidden>On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.</p>
       <p class="mini-status" id="recvExpiry" hidden></p>
       <p class="err" id="recvErr" role="alert" hidden></p>
     </section>
@@ -299,7 +300,7 @@
       <div class="confirm-box" id="sendConfirm" hidden role="group" aria-label="Confirm payment">
         <dl class="confirm-rows">
           <div><dt>Amount</dt><dd id="cfAmount">—</dd></div>
-          <div><dt>Fee</dt><dd id="cfFee">—</dd></div>
+          <div><dt id="cfFeeLabel">Network fee</dt><dd id="cfFee">—</dd></div>
           <div><dt>Total</dt><dd id="cfTotal">—</dd></div>
         </dl>
         <p class="mini-status" id="cfRail" hidden></p>
@@ -337,11 +338,12 @@
 
     <section class="listing" aria-labelledby="feesHeading">
       <h2 id="feesHeading">Fees</h2>
-      <p class="section-note">Total cost shown in sats before sending. Uses <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol"> Wavelength.</p>
+      <p class="section-note">Total cost shown in sats before sending. Uses <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol"> Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</p>
       <div class="fees">
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
         <div class="row"><span class="k">YeBente service fee</span><span class="v plain">up to 0.75%</span></div>
+        <div class="row"><span class="k">On-chain mining fee</span><span class="v plain">Quoted before sending, not capped</span></div>
       </div>
     </section>
   </main>
@@ -556,7 +558,7 @@
         dl.appendChild(dt); dl.appendChild(dd);
       };
       addRow("Status", st);
-      addRow("Fee", fmt(fee) + (fee === 1 ? " sat" : " sats"));
+      addRow("Fee", fmtAmt(fee));
       if (e.note) addRow("Note", String(e.note));
       if (e.failure_reason) addRow("Reason", String(e.failure_reason));
       var addr = (e.request && e.request.onchain_address && e.request.onchain_address.address) || e.counterparty || "";
@@ -868,6 +870,7 @@
         var inv = findInvoice(d);
         if (!inv) throw new Error("No invoice came back from the wallet.");
         setRecvOut("Invoice", inv);
+        document.getElementById("recvBoardNote").hidden = true;
         setRecvEcho(amt, memo);
         setRecvExpiry(inv);
         await refreshWallet();
@@ -884,6 +887,7 @@
         var addr = findAddress(d) || d.address || "";
         if (!addr) throw new Error("No boarding address came back from the wallet.");
         setRecvOut("Boarding address", addr);
+        document.getElementById("recvBoardNote").hidden = false;
         setRecvEcho(null, "");
         setRecvExpiry(null);
       } catch (e) { showErr(recvErr, e.message); }
@@ -1044,6 +1048,7 @@
       var feeKnown = !!(p && p.fee_known === true);
       var fee = feeKnown ? Number(p.expected_fee_sat || 0) : 0;
       document.getElementById("cfAmount").textContent = fmtAmt(Math.abs(amount));
+      document.getElementById("cfFeeLabel").textContent = sendMode.checked ? "Mining fee" : "Network fee";
       document.getElementById("cfFee").textContent = feeKnown ? fmtAmt(fee) : "Not quoted yet";
       var totalKnown = !!(p && p.total_outflow_known === true && p.expected_total_outflow_sat !== undefined);
       document.getElementById("cfTotal").textContent = totalKnown
@@ -1054,7 +1059,11 @@
       if (rail) bits.push(rail);
       if (p && p.invoice_description) bits.push(String(p.invoice_description));
       if (p && p.warning) bits.push(String(p.warning));
-      if (feeKnown && amount > 0 && fee * 100 > Math.abs(amount)) bits.push("Fee above the 1% cap shown in Fees.");
+      if (feeKnown && amount > 0 && fee * 100 > Math.abs(amount)) {
+        bits.push(sendMode.checked
+          ? "Mining fee above 1% of this amount. Mining fees are not capped."
+          : "Fee above the 1% cap shown in Fees.");
+      }
       var railEl = document.getElementById("cfRail");
       railEl.textContent = bits.join(" · ");
       railEl.hidden = !bits.length;
@@ -1174,7 +1183,7 @@
       try {
         var d = await api("/bridge/" + S.wallet + "/send", payload);
         var amt = Math.abs(Number(d.amount_sat || payload.amt || 0));
-        sendResult.textContent = (onchain ? "On-chain exit queued · " : "Paid ") + fmt(amt) + " sats · fee " + fmt(d.fee_sat || 0) + " sats · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
+        sendResult.textContent = (onchain ? "On-chain exit queued · " : "Paid ") + fmtAmt(amt) + " · fee " + fmtAmt(Number(d.fee_sat || 0)) + " · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
         sendResult.hidden = false;
         hideConfirm();
         await refreshWallet();
