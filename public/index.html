@@ -133,6 +133,10 @@
 
   footer { text-align: center; font-size: 0.85rem; color: var(--lilac); line-height: 1.6; margin-top: 2rem; padding: 1.4rem 0 2.2rem; border-top: 1px solid var(--line); }
   footer p { margin: 0.4rem 0; }
+  .quick-row { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .55rem; }
+  .quick-chip { min-height: 40px; padding: 0 .95rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .quick-chip.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, .55); }
+  .mini-status { margin-top: .6rem; color: var(--lilac); font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -220,6 +224,7 @@
       <h2 class="panel-title" id="sendTitle">Send</h2>
       <div class="row-btns" style="margin-top: 0;">
         <button type="button" class="mini-btn ghost" id="scanBtn">Scan invoice QR</button>
+        <button type="button" class="mini-btn ghost" id="sendPaste">Paste</button>
         <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden>Light</button>
         <label class="zoom-wrap" id="scanZoomWrap" hidden>Zoom <input id="scanZoom" type="range"></label>
       </div>
@@ -230,9 +235,16 @@
         <label for="sendInv" id="sendLabel">Lightning invoice</label>
         <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
       </div>
+      <p class="mini-status" id="sendInvInfo" hidden></p>
       <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt">Amount</label>
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix">sats</span></div>
+        <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts">
+          <button type="button" class="quick-chip" data-amt="1000">1,000</button>
+          <button type="button" class="quick-chip" data-amt="5000">5,000</button>
+          <button type="button" class="quick-chip" data-amt="10000">10,000</button>
+          <button type="button" class="quick-chip" data-amt="50000">50,000</button>
+        </div>
       </div>
       <div class="row-btns">
         <button type="button" class="mini-btn wide" id="sendPay">Pay invoice</button>
@@ -502,6 +514,7 @@
           x.setAttribute("aria-pressed", on ? "true" : "false");
         });
         S.wallet = b.getAttribute("data-wallet");
+        try { localStorage.setItem("yebente-wallet", S.wallet); } catch (e) { /* Restricted storage: the choice lasts this visit. */ }
         stopScan();
         sendResult.hidden = true;
         showErr(recvErr, ""); showErr(sendErr, "");
@@ -511,6 +524,11 @@
         });
       });
     });
+    try {
+      if (localStorage.getItem("yebente-wallet") === "wallet2") {
+        document.querySelector('[data-wallet="wallet2"]').click();
+      }
+    } catch (e) { /* Storage unavailable: wallet 1 stays the default. */ }
     rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) { sendPanel.hidden = true; stopScan(); document.getElementById("recvAmt").focus(); } });
     sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) { recvPanel.hidden = true; document.getElementById("sendInv").focus(); } else stopScan(); });
 
@@ -568,6 +586,102 @@
       setTimeout(function () { btn.textContent = "Copy"; }, 1500);
     });
 
+    // Pasted-invoice readout: amount from the invoice prefix, memo
+    // and expiry from its tagged fields (timestamp plus field 6, the
+    // same walk Receive uses). Display only: the daemon quote at send
+    // time stays the authority, and a malformed walk shows nothing.
+    function decodeInvoiceInfo(inv) {
+      var out = { amountText: "", description: "", expiryUnix: 0 };
+      var s = String(inv || "").trim().toLowerCase().replace(/^(lightning|bitcoin):/, "");
+      if (s.indexOf("ln") !== 0) return out;
+      var sep = s.lastIndexOf("1");
+      if (sep < 1) return out;
+      var m = s.slice(0, sep).match(/^ln([a-z]+)([0-9]*)([munp]?)$/);
+      if (m && m[2]) {
+        var digits = parseInt(m[2], 10);
+        var tenths = { "": 1000000000, m: 1000000, u: 1000, n: 1, p: 0.1 }[m[3]];
+        var satTenths = Math.round(digits * tenths);
+        if (isFinite(satTenths) && Number.isSafeInteger(satTenths)) {
+          out.amountText = (satTenths % 10 === 0 ? fmt(satTenths / 10) : String(satTenths / 10)) + " sats";
+        }
+      }
+      var CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      var data = s.slice(sep + 1);
+      if (data.length < 140) return out;
+      var words = new Array(data.length);
+      for (var i = 0; i < data.length; i++) {
+        var v = CS.indexOf(data[i]);
+        if (v < 0) return out;
+        words[i] = v;
+      }
+      var body = words.slice(0, words.length - 110); // drop checksum (6) and signature (104)
+      if (body.length < 10) return out;
+      var ts = 0;
+      for (var t = 0; t < 7; t++) ts = ts * 32 + body[t];
+      var j = 7, exp = 0, sawHash = false, desc = "";
+      while (j < body.length) {
+        if (j + 2 >= body.length) return out;
+        var tag = body[j], len = body[j + 1] * 32 + body[j + 2];
+        if (j + 3 + len > body.length) return out;
+        if (tag === 1 && len === 52) sawHash = true;
+        if (tag === 6 && len >= 1 && len <= 8) {
+          var n = 0;
+          for (var k = 0; k < len; k++) n = n * 32 + body[j + 3 + k];
+          exp = n;
+        }
+        if (tag === 13 && len > 0) {
+          var acc = 0, bits = 0, bytes = [];
+          for (var q = 0; q < len; q++) {
+            acc = (acc << 5) | body[j + 3 + q];
+            bits += 5;
+            if (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 255); }
+          }
+          try { desc = new TextDecoder().decode(new Uint8Array(bytes)); } catch (e) { desc = ""; }
+        }
+        j += 3 + len;
+      }
+      if (sawHash) {
+        out.description = desc;
+        if (exp && exp <= 30 * 86400) out.expiryUnix = ts + exp;
+      }
+      return out;
+    }
+    function updateSendInvInfo() {
+      var el = document.getElementById("sendInvInfo");
+      if (sendMode.checked) { el.hidden = true; el.textContent = ""; return; }
+      var info = decodeInvoiceInfo(document.getElementById("sendInv").value);
+      var bits = [];
+      if (info.amountText) bits.push(info.amountText);
+      if (info.description) bits.push(info.description.slice(0, 80));
+      if (info.expiryUnix) bits.push("Expires " + new Date(info.expiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+      el.textContent = bits.join(" · ");
+      el.hidden = !bits.length;
+    }
+    document.getElementById("sendInv").addEventListener("input", updateSendInvInfo);
+    document.getElementById("sendPaste").addEventListener("click", async function () {
+      try {
+        var text = await navigator.clipboard.readText();
+        var dest = String(text || "").trim();
+        if (!dest) return showErr(sendErr, "Clipboard is empty. Copy an invoice first.");
+        document.getElementById("sendInv").value = dest;
+        showErr(sendErr, "");
+        updateSendInvInfo();
+      } catch (e) { showErr(sendErr, "Clipboard read was refused. Paste manually instead."); }
+    });
+    var sendAmtEl = document.getElementById("sendAmt");
+    function syncSendQuick() {
+      document.querySelectorAll("#sendQuick .quick-chip").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-amt") === sendAmtEl.value);
+      });
+    }
+    document.querySelectorAll("#sendQuick .quick-chip").forEach(function (c) {
+      c.addEventListener("click", function () {
+        sendAmtEl.value = c.getAttribute("data-amt");
+        syncSendQuick();
+      });
+    });
+    sendAmtEl.addEventListener("input", syncSendQuick);
+
     var sendMode = document.getElementById("sendModeOnchain");
     sendMode.addEventListener("change", function () {
       var on = sendMode.checked;
@@ -575,6 +689,7 @@
       document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
       document.getElementById("sendAmtRow").hidden = !on;
       document.getElementById("sendPay").textContent = on ? "Send on-chain" : "Pay invoice";
+      updateSendInvInfo();
     });
     document.getElementById("sendPay").addEventListener("click", async function () {
       var btn = this;
@@ -745,6 +860,7 @@
               useEnhanced = !useEnhanced;
               if (codes && codes[0] && codes[0].rawValue) {
                 document.getElementById("sendInv").value = codes[0].rawValue;
+                updateSendInvInfo();
                 showErr(sendErr, "");
                 stopScan();
                 return;

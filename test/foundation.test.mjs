@@ -77,6 +77,13 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /"Fee "/, "activity subline shows the fee");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
+  // Batch 3 guards: pasted-invoice info decoded in the page, send
+  // quick amounts and paste button, remembered wallet choice.
+  assert.match(html, /id="sendInvInfo"/, "pasted invoice info line ships");
+  assert.match(html, /decodeInvoiceInfo/, "pasted invoice is decoded in the page");
+  assert.match(html, /id="sendQuick"/, "send quick amounts ship");
+  assert.match(html, /id="sendPaste"/, "paste button ships");
+  assert.match(html, /yebente-wallet/, "wallet choice is remembered on this device");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 
