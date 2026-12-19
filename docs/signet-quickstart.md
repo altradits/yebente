@@ -128,7 +128,8 @@ Bridge rules, written down because they are the security model:
   the page it just served. Wrong host or missing token gets refused.
 - Passwords never enter the browser. Wallet sign-in from the page
   reads a per-wallet server-side password file
-  (`BRIDGE_W1_PASSWORD_FILE`, `BRIDGE_W2_PASSWORD_FILE`, with
+  (`BRIDGE_W1_PASSWORD_FILE`, `BRIDGE_W2_PASSWORD_FILE`, and
+  `BRIDGE_<ID>_PASSWORD_FILE` for each extra wallet, with
   `BRIDGE_PASSWORD_FILE` as a shared fallback; mode 0600, created by
   the operator). The server holds no keys and no funds. It passes
   requests to your local `wavecli` binary.
@@ -138,6 +139,26 @@ Env knobs: `WAVE_CLI`, `BRIDGE_W1_DATADIR`, `BRIDGE_W1_RPC`,
 `BRIDGE_W2_DATADIR` (default `/tmp/.waved2`), `BRIDGE_W2_RPC`
 (default `127.0.0.1:10039`), `BRIDGE_W1_PASSWORD_FILE`,
 `BRIDGE_W2_PASSWORD_FILE`.
+
+More than two wallets: set `BRIDGE_WALLETS` to a comma-separated
+list of extra wallet ids. Each id uses lowercase letters, digits,
+`_` or `-`. The ids `wallet1` and `wallet2` always exist, so an
+extra list must not repeat them. A bad list stops the server at
+startup. For each extra id, set `BRIDGE_<ID>_DATADIR` and
+`BRIDGE_<ID>_RPC` to point at its daemon, and
+`BRIDGE_<ID>_PASSWORD_FILE` for page sign-in. `<ID>` is the id
+uppercased, with `-` changed to `_`. A datadir or RPC left unset
+uses the `wavecli` defaults. Example for a third wallet:
+
+```sh
+BRIDGE_WALLETS=wallet3 BRIDGE_WALLET3_DATADIR=/tmp/.waved3 BRIDGE_WALLET3_RPC=127.0.0.1:10069 BRIDGE_WALLET3_PASSWORD_FILE=$HOME/.yebente-signet/wallet3.pass YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli PORT=8765 node server.mjs
+```
+
+The bridge status lists every configured wallet. The page builds
+its wallet switcher from that list. An unknown wallet id gets a
+404. Start each extra daemon yourself, in its own data dir and on
+its own RPC port, before starting the bridge. The one-command
+script still starts the two default daemons only.
 
 ## Your credentials, your machine
 
