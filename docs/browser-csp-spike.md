@@ -97,3 +97,104 @@ script and the inline style block. Enforcement stays blocked on the
 two `style-src` items above, hosted parity, and the unexercised
 flows. This spike does not approve issue #42. Recommendation: keep
 the flag off in production until enforcement is decided here.
+
+## Enforcement preparation (2026-12-19, follow-up probe)
+
+This section records the preparation slice for issue #42. It fixes
+the two measured `style-src` violations, adds hosted parity in
+report-only form, and exercises three flows past page load. No
+enforced header was switched on anywhere. The policy stays
+report-only on both transports, and the enforcement flip stays
+Stanley's decision.
+
+Fixes:
+
+1. The one inline style attribute (`style="margin-top: 0;"` on the
+   Send panel button row) became a class. The page style block now
+   defines `.row-btns.flush` with the same margin, and the element
+   carries `row-btns flush`. Layout is unchanged: the two-class
+   rule outranks the base one-class rule the same way the inline
+   attribute did. The page carries no style attribute now.
+2. `style-src` now lists `https://fonts.googleapis.com`, for the
+   Google Fonts stylesheet. `script-src` stays hash-only. There is
+   no `unsafe-inline` and no `unsafe-eval` in either policy.
+
+Hosted parity:
+
+- `vercel.json` now serves the same report-only policy on the page
+  routes (`/` and `/index.html`), with hashes computed from the
+  current `public/index.html`. The script hash is unchanged. The
+  style hash changed because the style block gained one rule.
+- A drift guard test recomputes both hashes from the page and
+  asserts the hosted values match exactly, asserts no enforced
+  `Content-Security-Policy` header exists in `vercel.json`, and
+  asserts neither policy carries `unsafe-inline` or `unsafe-eval`.
+  A page edit that changes an inline block without updating the
+  pinned header fails the test suite.
+- The self-hosted spike still recomputes hashes at startup, so the
+  two transports now carry the same policy shape: startup-computed
+  on the server, pinned and test-checked on the hosted side.
+
+Current policy, both transports:
+
+```text
+Content-Security-Policy-Report-Only: default-src 'self'; script-src 'sha256-rLvINb4XVexMUHQ+GtS7pzUFnc8ypZk9xpsEaB6Iqxk='; style-src 'self' 'sha256-3eFkDn8Xwo2sjQ0ZSkf6lshm+pRJcICXSp7VNPezK74=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'
+```
+
+Flow probe (2026-12-19, headless Chrome via CDP, own spike server
+on port 8768 with `YEBENTE_SPIKE_CSP=1` and the usual bridge
+environment; the shared bridge on port 8765 answered health checks
+before and after and was not touched; the spike server stopped
+after the probe):
+
+- Page load: 0 CSP violations. Both earlier `style-src` violations
+  are gone. The fonts stylesheet loads under the new `style-src`,
+  and no style attribute remains to report.
+- QR photo import, primary path: 0 CSP violations. A real QR PNG
+  went through the file input, the bitmap decode path read it, and
+  the payload landed in the Send box.
+- QR photo import, fallback path: 1 `img-src` violation. With the
+  bitmap path forced to fail in the harness, the page fallback
+  loads the photo through a `blob:` object URL into an image
+  element. The current `img-src 'self' data:` does not list
+  `blob:`. Report-only logging let the load proceed and the QR
+  still decoded. Under an enforced policy this fallback would
+  break. This was the expected suspect from the code read, and it
+  is now measured.
+- Paste flow: 0 CSP violations. The Paste button handler ran and
+  showed its refusal message, so the flow code executed. The
+  clipboard read itself was refused by the headless browser even
+  with a CDP permission grant, so a successful clipboard read was
+  not observed in this probe. The handler is DOM-only after the
+  read and loads nothing.
+- CSV download: 0 CSP violations. The Export CSV button built the
+  blob and clicked its download anchor. An anchor download is not
+  an image, script, or style load, so the policy does not reach it.
+
+Remaining enforcement blockers:
+
+1. The QR photo fallback needs a decision: list `blob:` in
+   `img-src`, or drop the fallback and rely on the bitmap path
+   with the existing paste message. Listing `blob:` widens the
+   policy for every image on the page, so dropping the fallback
+   is the narrower read. Either way, this needs a zero-violation
+   re-probe of the fallback before enforcement.
+2. The paste flow still needs one successful clipboard read under
+   report-only, on a desktop browser with a real focus and grant
+   path. The headless refusal above is a probe limit, not a
+   policy finding.
+3. Camera scan and clipboard copy were not exercised in this
+   probe. They load nothing new by code read, but the full Signet
+   loop soak still owes one report-only pass over them.
+4. Enforcement itself: serve the policy as
+   `Content-Security-Policy` on both transports after the items
+   above reach zero, combined with the COOP and COEP headers from
+   docs/browser-spike.md. That flip is Stanley's decision.
+
+Verdict: keep issue #42 open. The two `style-src` fixes and hosted
+report-only parity are done and test-guarded, and page load, QR
+photo primary, paste, and CSV measured zero CSP violations. The
+QR fallback `img-src` blocker, the unobserved successful paste
+read, and the unexercised camera and copy flows keep enforcement
+blocked. Recommendation: keep every CSP header report-only until
+Stanley decides the fallback question and the flip.

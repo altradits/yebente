@@ -152,6 +152,7 @@ test("CSP spike flag serves a report-only policy pinning the inline blocks by ha
     assert.doesNotMatch(directives["script-src"], /unsafe-inline/, "script-src has no unsafe-inline escape hatch");
     assert.doesNotMatch(directives["script-src"], /unsafe-eval/, "script-src has no unsafe-eval escape hatch");
     assert.ok(directives["style-src"].includes("'self'"), "style-src keeps self");
+    assert.ok(directives["style-src"].includes("https://fonts.googleapis.com"), "style-src lists the fonts stylesheet host");
     for (const h of styleHashes) assert.ok(directives["style-src"].includes(h), `style-src pins ${h.slice(0, 20)}... computed from the current page`);
     assert.doesNotMatch(directives["style-src"], /unsafe-inline/, "style-src has no unsafe-inline escape hatch");
     assert.equal(directives["img-src"], "'self' data:", "img-src is self pictures plus inline data");
@@ -165,6 +166,31 @@ test("CSP spike flag serves a report-only policy pinning the inline blocks by ha
     const health = await fetch(`http://127.0.0.1:${cspPort}/healthz`);
     assert.equal(health.headers.get("content-security-policy-report-only"), null, "health responses carry no CSP header");
   } finally { spike.kill("SIGTERM"); }
+});
+
+test("hosted report-only CSP matches the page hashes (drift guard)", () => {
+  const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  assert.doesNotMatch(html, /\sstyle="/i, "page carries no inline style attribute");
+  const scriptHashes = expectedInlineHashes(html, "script");
+  const styleHashes = expectedInlineHashes(html, "style");
+  const expected = [
+    "default-src 'self'",
+    `script-src ${scriptHashes.length ? scriptHashes.join(" ") : "'none'"}`,
+    `style-src ${["'self'", ...styleHashes, "https://fonts.googleapis.com"].join(" ")}`,
+    "img-src 'self' data:",
+    "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+    "connect-src 'self'",
+  ].join("; ");
+  const v = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const flat = (v.headers || []).flatMap((h) => (h.headers || []).map((x) => ({ source: h.source, key: x.key, value: x.value })));
+  assert.ok(!flat.some((h) => h.key === "Content-Security-Policy"), "hosted transport carries no enforced CSP");
+  const csp = flat.filter((h) => h.key === "Content-Security-Policy-Report-Only");
+  assert.ok(csp.length > 0, "hosted page routes carry the report-only CSP");
+  for (const h of csp) {
+    assert.equal(h.value, expected, `hosted report-only CSP for ${h.source} matches the current page hashes`);
+    assert.doesNotMatch(h.value, /unsafe-inline/, "hosted policy has no unsafe-inline escape hatch");
+    assert.doesNotMatch(h.value, /unsafe-eval/, "hosted policy has no unsafe-eval escape hatch");
+  }
 });
 
 test("browser spike doc records the isolation findings", () => {

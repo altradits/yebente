@@ -89,6 +89,7 @@
   .amount-wrap input::-webkit-outer-spin-button, .amount-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .amount-wrap input { -moz-appearance: textfield; appearance: textfield; }
   .row-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+  .row-btns.flush { margin-top: 0; }
   .mini-btn { min-height: 44px; padding: 0 1.15rem; border-radius: 12px; border: 0; background: var(--purple); color: var(--ivory); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
   .mini-btn:hover { background: var(--purple-hover); }
   .mini-btn.ghost { background: transparent; color: var(--ivory); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
@@ -286,7 +287,7 @@
 
     <section class="panel" id="sendPanel" aria-labelledby="sendTitle" hidden>
       <h2 class="panel-title" id="sendTitle" data-i18n="send">Send</h2>
-      <div class="row-btns" style="margin-top: 0;">
+      <div class="row-btns flush">
         <button type="button" class="mini-btn ghost" id="scanBtn" data-i18n="scanInvoiceQr">Scan invoice QR</button>
         <button type="button" class="mini-btn ghost" id="scanFileBtn" data-i18n="qrPhoto">QR photo</button>
         <input type="file" id="scanFile" accept="image/*" hidden>
