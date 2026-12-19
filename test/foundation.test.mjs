@@ -231,6 +231,14 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(probe, /Decision: defer Lightning address receive/, "probe records the defer decision");
   assert.match(probe, /Why the localhost bridge cannot serve it/, "probe explains why the bridge cannot serve receive");
   assert.doesNotMatch(probe, /\u2014/, "probe carries no em-dash");
+  // USDT watch guards (issue #9): dated probe only, no stablecoin ships.
+  assert.ok(fs.existsSync(path.join(root, "docs/usdt-watch.md")), "usdt watch note ships");
+  const usdtWatch = fs.readFileSync(path.join(root, "docs/usdt-watch.md"), "utf8");
+  assert.match(usdtWatch, /2026-12-19/, "usdt watch is dated");
+  assert.match(usdtWatch, /v0\.3\.0-rc1/, "usdt watch records the release candidate");
+  assert.match(usdtWatch, /regtest only/, "usdt watch records the regtest limit");
+  assert.match(usdtWatch, /keep the Ethiopia ramp \(#8\) BTC only/, "usdt watch keeps #8 BTC only");
+  assert.doesNotMatch(usdtWatch, /\u2014/, "usdt watch carries no em-dash");
   // Payload loop guards: one parser routes camera, photo, paste and
   // typing; expired invoices stop at review, not at the daemon.
   assert.match(html, /function parsePayload/, "destinations parse through one payload parser");
