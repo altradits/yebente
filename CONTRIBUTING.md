@@ -1,4 +1,4 @@
-# Contributing to YeBente Wavelength
+# Contributing to Ye₿ente Wavelength
 
 This wallet will handle real Bitcoin for people who are new to it. It is run the way Bitcoin Core is run: anyone may propose a change, every change is reviewed in the open before it is merged, and only reviewed merges by the maintainer reach a release. Today there is one maintainer (Stanley Thuita, @altradits).
 
@@ -37,7 +37,7 @@ That preview is the same landing, symbol, and headers the tests exercise, so wha
 - **Tests:** every bug fix comes with a test that fails without the fix. Every new behaviour has a test. `npm test` before pushing, every time.
 - **Dependencies:** as few as possible, exact versions only, pinned by lockfile. A new dependency needs its own justification in the PR.
 - **Money in sats only.** Every price, fee, and limit in code, copy, and UI is denominated in sats. No fiat symbols anywhere.
-- **Client cost capped at 1%.** The total a client pays per transaction (rail fee plus YeBente service fee) never exceeds 1%, itemized in sats before sending. No hidden spread. See VERSIONS.md v0.4.
+- **Client cost capped at 1%.** The total a client pays per transaction (rail fee plus Ye₿ente service fee) never exceeds 1%, itemized in sats before sending. No hidden spread. See VERSIONS.md v0.4.
 - **Honest language.** Public text uses short sentences and no em-dashes. This project uses Wavelength. It is not a Lightning Labs product or partner program, and copy must never imply otherwise.
 - **Never commit** secrets, seed phrases, keys, or anything from a real wallet. Testnet material is disposable, but seeds and keys still never enter git.
 

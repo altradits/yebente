@@ -1,18 +1,20 @@
-# Revenue design: how YeBente earns
+# Revenue design: how Ye₿ente earns
 
 Issue #7 owns this note. Its rule stands: the total client cost
-caps at 1% per transaction (Wavelength rail fee plus YeBente
+caps at 1% per transaction (Wavelength rail fee plus Ye₿ente
 service fee), itemized in sats before sending, no hidden spread.
-This note records the competitor study, the chosen collection
-mechanism with exact sats math, and the resources still needed
-before charging can turn on. Until those resources land, no
-build charges anyone: no service address ships in code.
+This note records the competitor study and the chosen
+collection mechanism with exact sats math. On 2026-12-19
+Stanley set the default service address and the rule that
+every transaction must earn, however small. The mechanism
+below follows that rule: nothing is waived, every send
+accrues its fee, and balances collect in bulk.
 
 ## How other wallets earn (studied 2026-12-19)
 
 Every wallet below earns only where it operates something in
 the payment path, or from donations. A pure client with no
-server has nothing in the path to charge from. YeBente is a
+server has nothing in the path to charge from. Ye₿ente is a
 pure client by design: keys and wallet stay on the user device,
 the bridge is localhost only, and Wavelength is the only
 external service. That constraint decides what is possible.
@@ -59,14 +61,17 @@ ships it (requested, unavailable today), or a separate-fee
 design. This build implements the fourth, sized so it can be
 switched off and replaced by the second or third later.
 
-## Chosen mechanism: service fee on on-chain sends
+## Chosen mechanism: service fee on every send
 
-Rate: 0.75% of the amount, capped so the rail fee plus the
-service fee stays at or under 1% of the amount.
+Pilot rate: 0.25% of the amount, inside the 1% hard cap so
+the rail fee plus the service fee stays at or under 1% of the
+amount. The rate term rounds up to a 1 sat minimum before the
+cap term applies, so even a 100 sat send with no rail fee
+accrues 1 sat.
 
 Exact math, in sats:
 
-    serviceSat = min(floor(amount * 75 / 10000),
+    serviceSat = min(max(1, floor(amount * 25 / 10000)),
                      max(0, floor(amount / 100) - railSat))
 
 `railSat` is the preview network fee on the invoice rail. On
@@ -74,43 +79,73 @@ the on-chain rail it is 0 in the preview: the mining fee there
 is not the rail fee, and it stays outside the cap (see the fee
 map in docs/architecture.md).
 
+Why 0.25% (benchmarked 2026-12-19): Phoenix sends at 0.4% plus
+4 sats, charges 1% plus mining when new liquidity is needed,
+and 1,000 sats for the first channel. Breez rails run about
+0.1% to 0.25% plus fixed sats per swap. Muun bundles a swap
+margin into every Lightning payment, so its fees spike
+whenever mining fees spike. Ye₿ente's technology removes the
+channel, liquidity, and per-payment mining layers:
+wallet-network transfers settle off-chain with no mining fee,
+receives need no new liquidity, and no node runs. The pilot
+rate is therefore half the old remainder ceiling: with the
+rail fee quoted at 0.25% the wallet-network total is 0.5%,
+and at the 0 rail fee observed on Signet it is 0.25%. The 1%
+hard cap stays as the outer guard if the rail fee moves.
+Users are compensated by avoiding the 1,000 sat channel fee,
+receive-liquidity fees, and swap mining spikes, not only by
+the headline rate.
+
 Sample sends:
 
 | Send | Network fee | Service fee | Collected? |
 |---|---|---|---|
-| 7,000 sats by invoice | 0 | 52 | Waived (52 sats). Below the 300 sat threshold, on either rail. |
-| 1,000 sats on-chain | mining 313 (outside cap) | 7 | Waived. Below the 300 sat threshold. |
-| 50,000 sats on-chain | mining 313 (outside cap) | 375 | Yes, when a service address is configured: a second on-chain payment of 375 sats after the main send. |
-| 50,000 sats by invoice | 0 | 375 | Yes, same separate on-chain payment after the invoice payment, when configured. |
-| 50,000 sats by invoice if the rail fee were 250 (0.5%) | 250 | 250 | The cap binds (min(375, 500 - 250)), then waived as below 300. |
+| 100 sats, either rail, no rail fee | 0 | 1 | Accrued. The 1 sat minimum inside the cap. |
+| 7,000 sats by invoice | 0 | 17 | Accrued to the service balance. |
+| 1,000 sats on-chain | mining 313 (outside cap) | 2 | Accrued to the service balance. |
+| 50,000 sats on-chain | mining 313 (outside cap) | 125 | Accrued; collected in bulk with all prior accrual at 1,000 sats total. |
+| 50,000 sats by invoice | 0 | 125 | Accrued; same bulk collection. |
+| 50,000 sats by invoice if the rail fee were 250 (0.5%) | 250 | 125 | Accrued. The pilot rate stands: min(125, 500 - 250). |
 
 Collection rules:
 
-- Collection is a separate on-chain payment to the service
-  address, made only after the main send succeeds, on either
-  rail. An invoice amount is exact, so the fee cannot ride
-  inside it, and on-chain sends through wavecli carry one
-  output per payment, so the fee always travels as its own
-  payment. It pays its own mining fee (313 sats at the Signet
-  quote on 2026-12-19), which is why service fees under 300
-  sats are waived: collecting less than the mining cost
-  destroys value for the user. The confirmation says the fee
-  is sent separately and pays its own mining fee, and the
+- Every send accrues its service fee to a balance kept on the
+  device, shown in Fees as Service balance. Nothing is waived.
+  Accrual exists because collecting each fee as its own
+  payment would pay a full mining fee per transaction (313
+  sats at the Signet quote on 2026-12-19, more than most small
+  fees), and sub-dust fees cannot move on-chain at all.
+- When the accrued balance reaches 1,000 sats, the next
+  successful send collects the whole balance to the service
+  address as one on-chain payment after the main send, on
+  either rail. It pays its own mining fee; the confirmation
+  names the accumulated total and quotes that mining fee
+  before you confirm (when the daemon quotes it), and the
   break-even ledger (docs/revenue-ledger.md) records that cost
   next to every collection so the threshold stays honest.
-- The service address is a device setting
-  (`yebente-service-addr` in local storage). No address ships
-  in code. Unset means nothing is collected, and the Fees
-  panel and confirmation say so plainly.
+- The service address defaults in code to Stanley's public
+  receiving address (provided 2026-12-19). A device override
+  (`yebente-service-addr`) exists for Signet tests. There is
+  no off switch: accrual always has somewhere to go. On a
+  testnet wallet the default mainnet address cannot collect:
+  accrual is held and the confirmation says so, instead of
+  failing a collection payment on every send.
 - Failure wording is exact: if the main send succeeds and the
-  collection fails, the result line appends "Service fee was
-  not collected: <reason>". The main payment is never rolled
-  back (Bitcoin payments cannot be), and Activity shows
-  whatever actually happened.
+  bulk collection fails, the result line appends "Service
+  fees were not collected yet: <reason>". The balance stays
+  accrued and retries on the next send. The main payment is
+  never rolled back (Bitcoin payments cannot be), and
+  Activity shows whatever actually happened.
+- Unilateral exit earns the same way once it has a page flow:
+  the service fee accrues on the recovered amount at
+  initiation and joins the bulk balance. The CLI exit drill
+  earns nothing because it bypasses the app. Path costs and
+  the technology still needed are mapped in
+  docs/transaction-paths.md.
 
 ## Rejected for now
 
-- Skimming receives (the old Phoenix receive fee): YeBente
+- Skimming receives (the old Phoenix receive fee): Ye₿ente
   does not route or intermediate receives.
 - A second in-Ark (Lightning) fee payment after invoice sends:
   it needs a hosted invoice service, and Lightning invoices
@@ -129,12 +164,13 @@ Collection rules:
 
 ## Resources needed before charging turns on
 
-1. From Stanley: the mainnet service receiving address (his
-   own wallet). The Signet proof used wallet 1 onboarding
-   addresses, configured on the test device only.
-2. From Stanley: approve the 300 sat waive threshold, or set
-   another number. It should track the collection payment's
-   mining fee; 313 sats was the Signet quote on 2026-12-19.
+1. Done 2026-12-19: Stanley provided the mainnet service
+   receiving address. It ships as the code default. Signet
+   proofs override it on the test device only.
+2. From Stanley: approve the 1,000 sat bulk-collection
+   threshold, or set another number. It should stay
+   comfortably above the collection payment's mining fee;
+   313 sats was the Signet quote on 2026-12-19.
 3. The pilot gate itself: Gate #3 (a unilateral sweep landing)
    and the v0.4 private pilot scope (issue #7 milestone).
    Until then the mechanism is proven on Signet and inert in
@@ -153,8 +189,9 @@ Run with the fee review loop in docs/architecture.md:
 2. Verify rail plus service stays at or under 1% in the
    confirmation math, including the case where the rail fee
    quote moves.
-3. Verify the waive threshold: below it the confirmation reads
-   "Waived", at or above it the fee collects.
+3. Verify small sends: a 100 sat send accrues its 1 sat
+   minimum inside the cap, and bulk collection fires only
+   once the accrued balance reaches the threshold.
 4. Verify an unconfigured build collects nothing on either
    rail.
 5. When collection runs, verify both entries appear in
