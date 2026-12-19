@@ -75,7 +75,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // brand purple primary. Guards against drifting back to the placeholder look.
   assert.match(html, /#120e16/i, "demo dark canvas");
   assert.match(html, /#763698/i, "demo brand purple");
-  assert.match(html, /Current Balance/, "demo balance label");
+  assert.doesNotMatch(html, /Current Balance/, "balance label removed: digits carry the meaning");
   // No mock figures: the balance element shows a dash until the local
   // bridge serves a real wallet balance through the server (v0.2).
   assert.doesNotMatch(html, /10,000 sats/, "no mock balance figure");
@@ -110,7 +110,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /rel="icon"[^>]*favicon\.png/, "page ships the Ye₿ente favicon");
   assert.match(html, /id="sendConfirm"/, "send confirmation step ships");
   assert.match(html, /id="sendConfirmBtn"/, "send confirmation button ships");
-  assert.match(html, /Switch between sats and bitcoin/, "balance offers a sats/BTC unit toggle");
+  assert.match(html, /Switch amount format/, "balance offers a unit toggle labeled by the Bitcoin symbol");
   assert.match(html, /data-filter=/, "activity filter chips ship");
   assert.match(html, /id="activityExport"/, "activity CSV export ships");
   assert.match(html, /id="activityRefresh"/, "activity refresh ships");
@@ -218,7 +218,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /bridge asks the endpoint for an invoice/, "questions explain how LNURL sending resolves");
   assert.match(html, /What if camera scanning does not work/, "questions answer camera-unsupported fallback");
   assert.match(html, /Use QR photo, Paste, or type the invoice yourself/, "questions name the paste fallback for camera scanning");
-  assert.match(html, /collected in bulk once at least 1,000 sats has accrued by default/, "questions state the service fee bulk collection threshold");
+  assert.match(html, /collected in bulk once at least 1,000 ₿ has accrued by default/, "questions state the service fee bulk collection threshold");
   assert.ok(fs.existsSync(path.join(root, "docs/transaction-paths.md")), "transaction paths map ships");
   // LNURL send guards: destinations resolve through the bridge, and the
   // page hints while a resolvable destination is typed.
@@ -747,10 +747,11 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
     assert.notEqual(valueOf(amSlice, key), valueOf(enSlice, key), `AM ${key} differs from EN`);
   }
   assert.notEqual(valueOf(amSlice, "wallet1"), valueOf(enSlice, "wallet1"), "AM wallet labels are translated");
-  // Brand and sats stay untranslated; prices stay in sats only.
+  // Brand stays untranslated; amounts carry the Bitcoin symbol only
+  // (no unit words in any language, Stanley direction 2026-12-19).
   for (const [name, slice] of [["EN", enSlice], ["SW", swSlice], ["AM", amSlice]]) {
     assert.ok(valueOf(slice, "serviceFeeYe").includes("Ye₿ente"), `${name} keeps the Ye₿ente brand`);
-    assert.ok(valueOf(slice, "feesNote1").includes("sats"), `${name} keeps the word sats`);
+    assert.doesNotMatch(valueOf(slice, "feesNote1"), /sats|BTC/, `${name} fees note carries no unit word`);
   }
   assert.doesNotMatch(block, /[$£€]/, "no fiat symbols in the dictionaries");
   assert.doesNotMatch(block, /—/, "no em-dashes in translated chrome");

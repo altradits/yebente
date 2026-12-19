@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ye₿ente Wavelength: self-custodial Bitcoin wallet</title>
-<meta name="description" content="Ye₿ente Wavelength wallet, stage v0.2 on Signet. Self-custodial: your keys stay on your device and no funds are held here. Private pilot for Ethiopia and Kenya.">
+<meta name="description" content="Ye₿ente Wavelength wallet, stage v0.2 on Signet. Self-custodial: your keys stay on your device and no funds are held here.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -186,7 +186,7 @@
       <span class="wordmark">Ye<span class="btc">₿</span>ente</span>
     </div>
     <div class="header-tools">
-      <span class="pill" data-i18n="privatePilot">Private pilot</span>
+      
       <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
         <button type="button" data-lang="sw" aria-pressed="false" aria-label="Kiswahili">SW</button>
@@ -196,10 +196,9 @@
   </header>
 
   <main class="wallet">
-    <section class="balance-block" aria-labelledby="balanceLabel">
-      <p class="balance-label" id="balanceLabel" data-i18n="currentBalance">Current Balance</p>
-      <div class="balance-row">
-        <button type="button" class="balance" id="balance" aria-label="Balance — sats. Switch between sats and bitcoin" title="Switch units" data-i18n-title="switchUnitsTitle">— sats</button>
+    <section class="balance-block">
+            <div class="balance-row">
+        <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">— ₿</button>
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits" data-i18n-aria="hideDigits" data-i18n-title="hideDigits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -213,7 +212,7 @@
       <ol class="steps">
         <li data-i18n="startStep1">Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.</li>
         <li data-i18n="startStep2">Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.</li>
-        <li data-i18n="startStep3">Your keys stay on this device. Tap the balance to switch between sats and BTC.</li>
+        <li data-i18n="startStep3">Your keys stay on this device. Tap the balance to change the amount format.</li>
       </ol>
       <div class="row-btns">
         <button type="button" class="mini-btn ghost" id="startDismiss" data-i18n="gotIt">Got it</button>
@@ -256,7 +255,7 @@
       <h2 class="panel-title" id="recvTitle" data-i18n="receive">Receive</h2>
       <div class="field">
         <label for="recvAmt" data-i18n="amount">Amount</label>
-        <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix" id="recvAmtSuffix">sats</span></div>
+        <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix" id="recvAmtSuffix">₿</span></div>
         <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
@@ -312,7 +311,7 @@
       <p class="mini-status" id="sendInvInfo" hidden></p>
       <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt" data-i18n="amount">Amount</label>
-        <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix" id="sendAmtSuffix">sats</span></div>
+        <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix" id="sendAmtSuffix">₿</span></div>
         <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmounts">
           <button type="button" class="quick-chip" data-amt="1000">1,000</button>
           <button type="button" class="quick-chip" data-amt="5000">5,000</button>
@@ -384,11 +383,11 @@
       <h2 id="questionsHeading" data-i18n="questions">Questions</h2>
       <details>
         <summary data-i18n="q1">What does sending cost?</summary>
-        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Ye₿ente service fee is 0.25% on every send. It is collected in bulk once at least 1,000 sats has accrued by default. Smaller amounts stay in your service balance until that threshold is reached. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
+        <p>The confirmation shows every cost before you send. Wallet-network sends quote the rail fee, 0.25% as quoted today. On-chain sends also pay the Bitcoin mining fee for the network. The Ye₿ente service fee is 0.25% on every send. It is collected in bulk once at least 1,000 ₿ has accrued by default. Smaller amounts stay in your service balance until that threshold is reached. Rail plus service never passes 1% of the amount. Mining fees are separate and are not capped.</p>
       </details>
       <details>
         <summary data-i18n="qLnurl">Can I send to a Lightning address or LNURL?</summary>
-        <p>Yes. Paste or scan a Lightning address, an LNURL code, or an LNURL link in Send. Enter an amount in sats, then choose Review payment. The bridge asks the endpoint for an invoice, and the confirmation shows every cost before you pay. If the endpoint cannot be reached, the page says so and nothing is sent.</p>
+        <p>Yes. Paste or scan a Lightning address, an LNURL code, or an LNURL link in Send. Enter an amount, then choose Review payment. The bridge asks the endpoint for an invoice, and the confirmation shows every cost before you pay. If the endpoint cannot be reached, the page says so and nothing is sent.</p>
       </details>
       <details>
         <summary data-i18n="qCamera">What if camera scanning does not work?</summary>
@@ -416,7 +415,7 @@
       </details>
       <details>
         <summary data-i18n="q5">Is this real money?</summary>
-        <p>No. This is a private pilot on test networks with test coins. Real coins arrive only when the pilot opens, and the page will say so.</p>
+        <p>No. This runs on test networks with test coins. Real coins arrive only when the pilot opens, and the page will say so.</p>
       </details>
       <details>
         <summary data-i18n="q6">Where do I get help?</summary>
@@ -426,14 +425,14 @@
 
     <section class="listing" aria-labelledby="feesHeading">
       <h2 id="feesHeading" data-i18n="fees">Fees</h2>
-      <p class="section-note"><span data-i18n="feesNote1">Total cost shown in sats before sending. Uses</span> <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol" data-i18n-alt="wavelengthSymbol"> <span data-i18n="feesNote2">Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</span></p>
+      <p class="section-note"><span data-i18n="feesNote1">Total cost shown before sending. Uses</span> <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol" data-i18n-alt="wavelengthSymbol"> <span data-i18n="feesNote2">Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</span></p>
       <div class="fees">
         <div class="row"><span class="k" data-i18n="feesTotalClientCost">Total client cost</span><span class="v" data-i18n="cappedAt1">capped at 1%</span></div>
         <div class="row"><span class="k" data-i18n="wavelengthRailFee">Wavelength rail fee</span><span class="v plain" data-i18n="railFeeValue">0.25% as quoted today</span></div>
         <div class="row"><span class="k" data-i18n="serviceFeeYe">Ye₿ente service fee</span><span class="v plain" id="feesServiceVal" data-i18n="serviceFeeValue">0.25% on every send</span></div>
-        <div class="row"><span class="k" data-i18n="serviceBalance">Service balance</span><span class="v plain" id="feesAccrued">0 sats of 1,000 sats</span></div>
-        <div class="row"><span class="k" data-i18n="bulkCollection">Bulk collection</span><span class="v plain" id="feesCollectAt">Service fees collect in bulk at 1,000 sats</span></div>
-        <div class="row"><span class="k"><label for="collectAtSelect" data-i18n="collectAt">Collect at</label></span><span class="v plain"><select id="collectAtSelect" aria-label="Service fee collection threshold in sats" data-i18n-aria="svcThresholdAria"><option value="500">500 sats</option><option value="1000" selected>1,000 sats</option><option value="5000">5,000 sats</option></select></span></div>
+        <div class="row"><span class="k" data-i18n="serviceBalance">Service balance</span><span class="v plain" id="feesAccrued">0 ₿ of 1,000 ₿</span></div>
+        <div class="row"><span class="k" data-i18n="bulkCollection">Bulk collection</span><span class="v plain" id="feesCollectAt">Service fees collect in bulk at 1,000 ₿</span></div>
+        <div class="row"><span class="k"><label for="collectAtSelect" data-i18n="collectAt">Collect at</label></span><span class="v plain"><select id="collectAtSelect" aria-label="Service fee collection threshold" data-i18n-aria="svcThresholdAria"><option value="500">500 ₿</option><option value="1000" selected>1,000 ₿</option><option value="5000">5,000 ₿</option></select></span></div>
         <div class="row"><span class="k" data-i18n="onchainMiningFee">On-chain mining fee</span><span class="v plain" data-i18n="miningFeeValue">Quoted before sending, not capped</span></div>
       </div>
     </section>
@@ -456,12 +455,10 @@
       activity: "Activity",
       questions: "Questions",
       fees: "Fees",
-      currentBalance: "Current Balance",
-      privatePilot: "Private pilot",
       startTitle: "Start here",
       startStep1: "Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.",
       startStep2: "Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.",
-      startStep3: "Your keys stay on this device. Tap the balance to switch between sats and BTC.",
+      startStep3: "Your keys stay on this device. Tap the balance to change the amount format.",
       gotIt: "Got it",
       wallet1: "Wallet 1",
       wallet2: "Wallet 2",
@@ -521,7 +518,7 @@
       q4: "What does getting coins out cost?",
       q5: "Is this real money?",
       q6: "Where do I get help?",
-      feesNote1: "Total cost shown in sats before sending. Uses",
+      feesNote1: "Total cost shown before sending. Uses",
       feesNote2: "Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.",
       feesTotalClientCost: "Total client cost",
       cappedAt1: "capped at 1%",
@@ -555,7 +552,7 @@
       qLnRecv: "Can I receive on a Lightning address?",
       bulkCollection: "Bulk collection",
       collectAt: "Collect at",
-      svcThresholdAria: "Service fee collection threshold in sats",
+      svcThresholdAria: "Service fee collection threshold",
       walletLocked: "Wallet locked · unlock to continue",
       walletUnreachable: "Wallet unreachable",
       connectFirstTitle: "Connect the local wallet first",
@@ -593,8 +590,8 @@
       busyExiting: "Exiting…",
       walletUnlocked: "Wallet unlocked.",
       renameWalletPrompt: "Name this wallet. Leave empty to use the bridge label.",
-      enterAmountSats: "Enter a whole amount in sats.",
-      enterAmountBtc: "Enter an amount in BTC above zero.",
+      enterAmountSats: "Enter a whole amount.",
+      enterAmountBtc: "Enter an amount above zero.",
       noInvoiceBack: "No invoice came back from the wallet.",
       noBoardingBack: "No boarding address came back from the wallet.",
       copyFailedText: "Copy failed here. Select the text and copy it manually.",
@@ -632,7 +629,7 @@
       errChecksum: "That invoice did not pass its checksum. Ask the sender for a fresh one",
       errUnreadable: "That invoice could not be read. Ask the sender for a fresh one",
       balanceWord: "Balance",
-      switchUnitsSentence: "Switch between sats and bitcoin"
+      switchUnitsSentence: "Switch amount format"
     },
     sw: {
       receive: "Pokea",
@@ -640,12 +637,10 @@
       activity: "Shughuli",
       questions: "Maswali",
       fees: "Ada",
-      currentBalance: "Salio la Sasa",
-      privatePilot: "Jaribio la faragha",
       startTitle: "Anza hapa",
       startStep1: "Pokea: tengeneza ankara ya Lightning kwa watumaji wa Wavelength au Lightning, au shiriki anwani ya on-chain kwa wallet za kawaida za bitcoin.",
       startStep2: "Tuma: changa msimbo wa QR, tumia picha ya QR, bandika, au chagua anwani ya karibuni. Kagua ada kabla ya kuthibitisha.",
-      startStep3: "Funguo zako hubaki kwenye kifaa hiki. Gusa salio kubadilisha kati ya sats na BTC.",
+      startStep3: "Funguo zako hubaki kwenye kifaa hiki. Gusa salio kubadilisha umbo la kiasi.",
       gotIt: "Sawa",
       wallet1: "Wallet 1",
       wallet2: "Wallet 2",
@@ -705,7 +700,7 @@
       q4: "Kutoa sarafu nje kunagharimu kiasi gani?",
       q5: "Hii ni pesa halisi?",
       q6: "Nitapata msaada wapi?",
-      feesNote1: "Gharama ya jumla inaonyeshwa kwa sats kabla ya kutuma. Inatumia",
+      feesNote1: "Gharama ya jumla inaonyeshwa kabla ya kutuma. Inatumia",
       feesNote2: "Wavelength. Ada za uchimbaji wa on-chain ni tofauti. Zinawekwa kwa kila muamala, zinatajwa kabla ya kutuma, na hazina kikomo.",
       feesTotalClientCost: "Gharama ya jumla ya mteja",
       cappedAt1: "imewekewa kikomo cha 1%",
@@ -739,7 +734,7 @@
       qLnRecv: "Je, naweza kupokea kwa anwani ya Lightning?",
       bulkCollection: "Mkusanyiko kwa wingi",
       collectAt: "Kusanya kwa",
-      svcThresholdAria: "Kiwango cha ukusanyaji wa ada ya huduma kwa sats",
+      svcThresholdAria: "Kiwango cha ukusanyaji wa ada ya huduma",
       walletLocked: "Wallet imefungwa · fungua ili kuendelea",
       walletUnreachable: "Wallet haifikiki",
       connectFirstTitle: "Unganisha wallet ya karibu kwanza",
@@ -777,8 +772,8 @@
       busyExiting: "Inatoka…",
       walletUnlocked: "Wallet imefunguliwa.",
       renameWalletPrompt: "Ipe wallet hii jina. Acha tupu kutumia lebo ya bridge.",
-      enterAmountSats: "Ingiza kiasi kizima kwa sats.",
-      enterAmountBtc: "Ingiza kiasi kwa BTC kilicho juu ya sifuri.",
+      enterAmountSats: "Ingiza kiasi kizima.",
+      enterAmountBtc: "Ingiza kiasi kilicho juu ya sifuri.",
       noInvoiceBack: "Hakuna ankara iliyorejeshwa kutoka wallet.",
       noBoardingBack: "Hakuna anwani ya kupanda iliyorejeshwa kutoka wallet.",
       copyFailedText: "Imeshindwa kunakili hapa. Chagua maandishi na unakili mwenyewe.",
@@ -816,7 +811,7 @@
       errChecksum: "Ankara hiyo haikupita ukaguzi wake wa checksum. Omba mtumaji ankara mpya",
       errUnreadable: "Ankara hiyo haikusomeka. Omba mtumaji ankara mpya",
       balanceWord: "Salio",
-      switchUnitsSentence: "Badilisha kati ya sats na bitcoin"
+      switchUnitsSentence: "Badilisha umbo la kiasi"
     },
     am: {
       receive: "ተቀበል",
@@ -824,12 +819,10 @@
       activity: "እንቅስቃሴ",
       questions: "ጥያቄዎች",
       fees: "ክፍያ",
-      currentBalance: "የአሁኑ ሂሳብ ቀሪ",
-      privatePilot: "የግል ሙከራ",
       startTitle: "እዚህ ጀምር",
       startStep1: "ተቀበል፦ ለ Wavelength ወይም Lightning ላኪዎች የ Lightning ደረሰኝ ያዘጋጁ፤ ለመደበኛ የቢትኮይን ዌሌቶች ደግሞ የኦን-ቼይን አድራሻ ያጋሩ።",
       startStep2: "ላክ፦ የ QR ኮድን ቃኝ፤ ወይም የ QR ፎቶ፤ ወይም ለጥፍ፤ ወይም የቅርብ ጊዜ አድራሻን ምረጥ። ከማረጋገጥዎ በፊት ክፍያውን ተመልከት።",
-      startStep3: "ቁልፎችዎ በመሳሪያዎ ላይ ይቆያሉ። በ sats እና በ BTC መካከል ለመቀየር ሂሳብ ቀሪውን መታ ያድርጉ።",
+      startStep3: "ቁልፎችዎ በመሳሪያዎ ላይ ይቆያሉ። የመጠን ቅርጸት ለመቀየር ሂሳብ ቀሪውን ይመቱ።",
       gotIt: "ተረድተናል",
       wallet1: "ዌሌት 1",
       wallet2: "ዌሌት 2",
@@ -889,7 +882,7 @@
       q4: "ሳንቲሞችን ማውጣት ስንት ይጠይቃል?",
       q5: "ይህ እውነተኛ ገንዘብ ነው?",
       q6: "እርዳታ ከየት አገኛለሁ?",
-      feesNote1: "ጠቅላላ ወጪ ከመላኩ በፊት በ sats ይታያል። የሚጠቀመው",
+      feesNote1: "ጠቅላላ ወጪ ከመላኩ በፊት ይታያል። የሚጠቀመው",
       feesNote2: "Wavelength። የኦን-ቼይን የማዕድን ክፍያዎች ለየብቻ ናቸው። ለእያንዳንዱ ግብይት ይቀመጣሉ፤ ከመላኩ በፊት ይገለጻሉ፤ ወሰን የላቸውም።",
       feesTotalClientCost: "ጠቅላላ የደንበኛ ወጪ",
       cappedAt1: "በ1% የተገደበ",
@@ -923,7 +916,7 @@
       qLnRecv: "በ Lightning አድራሻ መቀበል እችላለሁ?",
       bulkCollection: "በጅምላ መሰብሰብ",
       collectAt: "የመሰብሰቢያ መጠን",
-      svcThresholdAria: "የአገልግሎት ክፍያ የመሰብሰቢያ ደረጃ በ sats",
+      svcThresholdAria: "የአገልግሎት ክፍያ የመሰብሰቢያ ደረጃ",
       walletLocked: "ዌሌቱ ተቆልፏል · ለመቀጠል ክፈት",
       walletUnreachable: "ዌሌቱን መድረስ አልተቻለም",
       connectFirstTitle: "በመጀመሪያ የአካባቢ ዌሌቱን ያገናኙ",
@@ -961,8 +954,8 @@
       busyExiting: "በመውጣት ላይ…",
       walletUnlocked: "ዌሌቱ ተከፍቷል።",
       renameWalletPrompt: "ለዚህ ዌሌት ስም ሰጥ። ባዶ ከሆነ የድልድይ መለያ ይጠቅማል።",
-      enterAmountSats: "ሙሉ መጠንን በ sats ያስገቡ።",
-      enterAmountBtc: "ከዜሮ በላይ በBTC መጠን ያስገቡ።",
+      enterAmountSats: "ሙሉ መጠን ያስገቡ።",
+      enterAmountBtc: "ከዜሮ በላይ መጠን ያስገቡ።",
       noInvoiceBack: "ከዌሌቱ ምንም ደረሰኝ አልመጣም።",
       noBoardingBack: "ከዌሌቱ የሚገባበት አድራሻ አልመጣም።",
       copyFailedText: "እዚህ ላይ መቅዳት አልተሳካም። ጽሑፉን ምረጥና እራስዎ ቅዱ።",
@@ -1000,7 +993,7 @@
       errChecksum: "ይህ ደረሰኝ የ checksum ፍተሻውን አልተሳካም። ከላኪው አዲስ ደረሰኝ ጠይቅ",
       errUnreadable: "ይህ ደረሰኝ ማንበብ አልተቻለም። ከላኪው አዲስ ደረሰኝ ጠይቅ",
       balanceWord: "ሂሳብ ቀሪ",
-      switchUnitsSentence: "በ sats እና በ bitcoin መካከል ቀይር"
+      switchUnitsSentence: "የመጠን ቅርጸት ቀይር"
     }
   };
   var LANGS = ["en", "sw", "am"];
@@ -1077,9 +1070,9 @@
     return x.toFixed(8).replace(/\.?0+$/, "") || "0";
   }
   function fmtAmt(sats) {
-    if (S.unit === "btc") return fmtBtc(sats) + " BTC";
+    if (S.unit === "btc") return fmtBtc(sats) + " ₿";
     var x = Number(sats);
-    return (Number.isInteger(x) ? fmt(x) : String(x)) + (x === 1 ? " sat" : " sats");
+    return (Number.isInteger(x) ? fmt(x) : String(x)) + " ₿";
   }
   function btcInputText(satVal) {
     var s = (Number(satVal) / 100000000).toFixed(8);
@@ -1108,16 +1101,16 @@
       el.step = btc ? "any" : "1";
       el.inputMode = btc ? "decimal" : "numeric";
       el.placeholder = btc ? "0.0001" : (pair[0] === "recvAmt" ? "7000" : "10000");
-      if (suf) suf.textContent = btc ? "BTC" : "sats";
+      if (suf) suf.textContent = "₿";
     });
   }
   syncAmtInputs();
   function applyBalance() {
     var text;
     if (S.hidden) text = "••••••";
-    else if (S.confirmed === null) text = "— " + (S.unit === "btc" ? "BTC" : "sats");
-    else if (S.unit === "btc") text = fmtBtc(S.confirmed) + " BTC";
-    else text = fmt(S.confirmed) + " sats";
+    else if (S.confirmed === null) text = "— ₿";
+    else if (S.unit === "btc") text = fmtBtc(S.confirmed) + " ₿";
+    else text = fmt(S.confirmed) + " ₿";
     balanceEl.textContent = text;
     balanceEl.setAttribute("aria-label", t("balanceWord") + " " + text + ". " + t("switchUnitsSentence"));
   }
@@ -1485,7 +1478,7 @@
     S.confirmed = Number(bal.confirmed_sat || 0);
     var pin = Number(bal.pending_in_sat || 0);
     var pout = Number(bal.pending_out_sat || 0);
-    var bits = ["Signet · " + walletLabel(S.wallet)];
+    var bits = [walletLabel(S.wallet)];
     if (pin > 0) bits.push(fmt(pin) + " " + t("pendingIn"));
     if (pout > 0) bits.push(fmt(pout) + " " + t("pendingOut"));
     tagEl.textContent = bits.join(" · ");
@@ -1784,7 +1777,7 @@
         var satTenths = Math.round(digits * tenths);
         if (isFinite(satTenths) && Number.isSafeInteger(satTenths)) {
           out.amountSat = satTenths / 10;
-          out.amountText = (satTenths % 10 === 0 ? fmt(satTenths / 10) : String(satTenths / 10)) + " sats";
+          out.amountText = (satTenths % 10 === 0 ? fmt(satTenths / 10) : String(satTenths / 10)) + " ₿";
         }
       }
       var CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
