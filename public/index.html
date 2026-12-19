@@ -49,14 +49,15 @@
   .lang-switcher button.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, 0.55); }
 
   /* Balance: the single focal point */
-  .balance-block { text-align: center; padding: 2.2rem 0 1.5rem; }
+  .balance-block { position: relative; overflow: hidden; text-align: center; padding: 2.2rem 0 1.5rem; }
+  .balance-symbol-shadow { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(11rem, 52vw, 17rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.08; pointer-events: none; user-select: none; z-index: 0; }
   .balance-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--lilac); }
-  .balance-row { display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
+  .balance-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
   .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
   .eye-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--lilac); cursor: pointer; }
   .eye-btn:hover { color: var(--ivory); background: rgba(248, 240, 231, 0.06); }
   .eye-btn svg { width: 20px; height: 20px; }
-  .wallet-status { margin: 0.55rem 0 0; font-size: 0.85rem; color: var(--lilac); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
+  .wallet-status { position: relative; z-index: 1; margin: 0.55rem 0 0; font-size: 0.85rem; color: var(--lilac); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
   .wallet-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lilac); flex: 0 0 auto; }
   .wallet-status.ready::before { background: #7fc97f; }
 
@@ -224,6 +225,7 @@
   <main class="wallet">
   <section class="screen" id="screen-home">
     <section class="balance-block">
+      <span class="balance-symbol-shadow" aria-hidden="true">₿</span>
             <div class="balance-row">
         <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">— ₿</button>
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits" data-i18n-aria="hideDigits" data-i18n-title="hideDigits">
@@ -507,7 +509,6 @@
       activity: "Activity",
       questions: "Questions",
       fees: "Fees",
-      wallet1: "Wallet 1",
       unlockWallet: "Unlock",
       connectTitle: "Connect your wallet",
       connectText: "Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here.",
@@ -631,7 +632,6 @@
       busyPaying: "Paying…",
       busyExiting: "Exiting…",
       walletUnlocked: "Wallet unlocked.",
-      renameWalletPrompt: "Name this wallet. Leave empty to use the bridge label.",
       enterAmountSats: "Enter a whole amount.",
       enterAmountBtc: "Enter an amount above zero.",
       noInvoiceBack: "No invoice came back from the wallet.",
@@ -691,7 +691,6 @@
       activity: "Shughuli",
       questions: "Maswali",
       fees: "Ada",
-      wallet1: "Wallet 1",
       unlockWallet: "Fungua",
       connectTitle: "Unganisha wallet yako",
       connectText: "Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa.",
@@ -815,7 +814,6 @@
       busyPaying: "Inalipa…",
       busyExiting: "Inatoka…",
       walletUnlocked: "Wallet imefunguliwa.",
-      renameWalletPrompt: "Ipe wallet hii jina. Acha tupu kutumia lebo ya bridge.",
       enterAmountSats: "Ingiza kiasi kizima.",
       enterAmountBtc: "Ingiza kiasi kilicho juu ya sifuri.",
       noInvoiceBack: "Hakuna ankara iliyorejeshwa kutoka wallet.",
@@ -875,7 +873,6 @@
       activity: "እንቅስቃሴ",
       questions: "ጥያቄዎች",
       fees: "ክፍያ",
-      wallet1: "ዌሌት 1",
       unlockWallet: "ክፈት",
       connectTitle: "ዌሌትዎን ያገናኙ",
       connectText: "ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም።",
@@ -999,7 +996,6 @@
       busyPaying: "በመክፈል ላይ…",
       busyExiting: "በመውጣት ላይ…",
       walletUnlocked: "ዌሌቱ ተከፍቷል።",
-      renameWalletPrompt: "ለዚህ ዌሌት ስም ሰጥ። ባዶ ከሆነ የድልድይ መለያ ይጠቅማል።",
       enterAmountSats: "ሙሉ መጠን ያስገቡ።",
       enterAmountBtc: "ከዜሮ በላይ መጠን ያስገቡ።",
       noInvoiceBack: "ከዌሌቱ ምንም ደረሰኝ አልመጣም።",
@@ -1084,7 +1080,6 @@
       renderActivity();
       if (typeof renderRecent === "function") renderRecent();
       if (typeof applyBalance === "function") applyBalance();
-      document.querySelectorAll("#walletSwitcher button").forEach(function (b) { b.textContent = walletLabel(b.getAttribute("data-wallet")); });
       if (typeof eye !== "undefined" && eye) { eye.setAttribute("aria-label", S.hidden ? t("showDigits") : t("hideDigits")); eye.title = S.hidden ? t("showDigits") : t("hideDigits"); }
       if (typeof tagEl !== "undefined" && tagEl && S.walletUiMode && S.walletUiMode !== "ready") tagEl.textContent = S.walletUiMode === "locked" ? t("walletLocked") : t("walletUnreachable");
     }
@@ -1102,24 +1097,13 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "", walletLabels: {} };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "" };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
     eye.setAttribute("aria-label", t("showDigits"));
     eye.setAttribute("aria-expanded", "false");
     eye.title = t("showDigits");
-  }
-  // Device-local switcher labels: walletN reads as Wallet N, any other
-  // configured id labels itself. Labels never leave this device.
-  function walletLabel(id) {
-    try {
-      var custom = localStorage.getItem("yebente-wlabel-" + id);
-      if (custom && custom.trim()) return custom.trim().slice(0, 32);
-    } catch (e) { /* Storage unavailable: bridge label or Wallet N below. */ }
-    if (S.walletLabels && S.walletLabels[id]) return S.walletLabels[id];
-    var m = /^wallet(\d+)$/.exec(String(id || ""));
-    if (m) { var wk = "wallet" + m[1]; var wv = t(wk); return wv !== wk ? wv : "Wallet " + m[1]; } return String(id || "");
   }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function fmtBtc(sats) {
@@ -1536,7 +1520,7 @@
     S.confirmed = Number(bal.confirmed_sat || 0);
     var pin = Number(bal.pending_in_sat || 0);
     var pout = Number(bal.pending_out_sat || 0);
-    var bits = [walletLabel(S.wallet)];
+    var bits = [];
     if (pin > 0) bits.push(fmt(pin) + " " + t("pendingIn"));
     if (pout > 0) bits.push(fmt(pout) + " " + t("pendingOut"));
     tagEl.textContent = bits.join(" · ");
@@ -1657,18 +1641,17 @@
     var sendPanel = document.getElementById("sendPanel");
     var rb = document.getElementById("recvBtn");
     var sb = document.getElementById("sendBtn");
-    document.getElementById("walletSwitcher").hidden = false;
-    // The switcher is built from the bridge status list, so every wallet
-    // the operator configured gets a button. No bridge, no switcher.
+    // No wallet name is shown anywhere. The switcher exists only when
+    // more than one wallet is configured, and its buttons carry no
+    // visible text: position and the active state distinguish them.
     var switcher = document.getElementById("walletSwitcher");
+    switcher.hidden = (st.wallets || []).length < 2;
     switcher.innerHTML = "";
     (st.wallets || []).forEach(function (w) {
-      S.walletLabels[w.id] = w.label || "";
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("data-wallet", w.id);
-      b.title = w.id;
-      b.textContent = walletLabel(w.id);
+      b.setAttribute("aria-label", w.label || w.id);
       var on = w.id === S.wallet;
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1684,19 +1667,6 @@
 
     document.querySelectorAll("#walletSwitcher button").forEach(function (b) {
       b.addEventListener("click", function () {
-        if (S.wallet === b.getAttribute("data-wallet")) {
-          var renameId = b.getAttribute("data-wallet");
-          var currentName = "";
-          try { currentName = localStorage.getItem("yebente-wlabel-" + renameId) || ""; } catch (e) { /* Storage unavailable. */ }
-          var asked = window.prompt(t("renameWalletPrompt"), currentName || walletLabel(renameId));
-          if (asked === null) return;
-          try {
-            if (asked.trim()) localStorage.setItem("yebente-wlabel-" + renameId, asked.trim().slice(0, 32));
-            else localStorage.removeItem("yebente-wlabel-" + renameId);
-          } catch (e) { /* Storage unavailable: the name lasts this visit only. */ }
-          b.textContent = walletLabel(renameId);
-          return;
-        }
         document.querySelectorAll("#walletSwitcher button").forEach(function (x) {
           var on = x === b;
           x.classList.toggle("active", on);
