@@ -76,6 +76,7 @@
   .btn:active:enabled { transform: scale(0.99); }
 
   /* Flat sections separated by hairlines */
+  [hidden] { display: none !important; }
   .panel, .listing { border-top: 1px solid var(--line); margin-top: 1.8rem; padding-top: 1.4rem; }
   .panel-title, .listing h2 { margin: 0 0 1rem; font-size: 1rem; font-weight: 700; }
   .section-note { margin: -0.4rem 0 1rem; font-size: 0.85rem; color: var(--lilac); }
@@ -198,7 +199,7 @@
   #recvPanel .field:has(#recvMemo) input { flex: 1; min-width: 0; }
   #recvEcho:not([hidden]), #recvExpiry:not([hidden]) { display: inline; }
   #recvExpiry { margin-left: 0.5rem; }
-  .recv-qr-wrap.ln-qr #recvQrBox svg { width: min(74vw, 320px, 27vh); }
+  .recv-qr-wrap.ln-qr #recvQrBox svg { width: min(74vw, 320px, 26vh); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .big-choice { flex: 1; padding: 1rem 0.75rem; font-size: 1.05rem; min-height: 52px; }
   .mode-btn { flex: 1; padding: 0.95rem 0.5rem; min-height: 52px; }
@@ -216,12 +217,9 @@
   .menu-item { display: flex; align-items: center; width: 100%; min-height: 52px; padding: 1.05rem 0.25rem; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ivory); font: inherit; font-size: 1.12rem; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
   .menu-foot { margin-top: auto; font-size: 0.85rem; color: var(--lilac); }
   .menu-note { line-height: 1.5; }
-  .recv-mode-top { display: flex; gap: 0.6rem; justify-content: center; margin: 0.1rem 0 0.6rem; }
-  .mode-symbol { width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--lilac); font-size: 1.25rem; cursor: pointer; }
-  .mode-symbol.active { background: var(--purple); color: var(--ivory); border-color: transparent; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
-  #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; pointer-events: none; }
-  #recvOut { cursor: pointer; }
+  #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+  #recvOut { cursor: pointer; background: var(--field); border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; line-height: 1.4; padding: 0.6rem 0.75rem; word-break: break-all; }
   .mode-choice { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
   .mode-fee { font-size: 0.72rem; color: var(--lilac); text-align: center; }
   .amount-wrap { display: flex; gap: 0.5rem; align-items: stretch; }
@@ -282,19 +280,15 @@
   <section class="screen" id="screen-receive" hidden>
     <div class="screen-bar">
       <button type="button" class="back-btn" data-go="home" data-from="receive" data-i18n="back">Back</button>
-      <h2 class="panel-title" id="recvTitle" data-i18n="receive">Receive</h2>
+      <h2 class="panel-title visually-hidden" id="recvTitle" data-i18n="receive">Receive</h2>
     </div>
     <section class="panel" id="recvPanel" aria-labelledby="recvTitle" hidden>
-      <div class="recv-mode-top" role="group" aria-label="Receive type">
-        <button type="button" class="mode-symbol active" id="recvModeBtc" aria-label="On-chain" data-i18n-aria="onchainAddress">₿</button>
-        <button type="button" class="mode-symbol" id="recvModeBolt" aria-label="Lightning" data-i18n-aria="railLightning">⚡</button>
-      </div>
       <div class="recv-qr-wrap" id="recvQrWrap" hidden>
         <div id="recvQrBox" role="img" aria-label="Invoice QR code" data-i18n-aria="invoiceQr"></div>
-        <span id="recvQrSymbol" aria-hidden="true">₿</span>
+        <button type="button" id="recvQrSymbol" aria-label="Lightning" data-i18n-aria="railLightning">₿</button>
       </div>
-      <label for="recvOut" id="recvOutLabel" class="visually-hidden" hidden>Invoice</label>
-      <textarea id="recvOut" rows="2" readonly hidden></textarea>
+      <span id="recvOutLabel" class="visually-hidden" hidden>Invoice</span>
+      <div id="recvOut" class="recv-address" role="button" tabindex="0" aria-labelledby="recvOutLabel" hidden></div>
       <div class="row-btns" id="recvCopyRow" hidden>
         <button type="button" class="mini-btn ghost" id="recvCopy" data-i18n="copy">Copy</button>
         <button type="button" class="mini-btn ghost" id="recvShare" data-i18n="share">Share</button>
@@ -302,7 +296,7 @@
       <p class="mini-status" id="recvEcho" hidden></p>
       <p class="mini-status" id="recvExpiry" hidden></p>
       <div class="field">
-        <label for="recvAmt" data-i18n="amount">Amount</label>
+        <label for="recvAmt" class="visually-hidden" data-i18n="amount">Amount</label>
         <div class="amount-wrap">
           <input id="recvAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="7000">
           <select id="recvCurrency" aria-label="Currency">
@@ -347,7 +341,7 @@
   <section class="screen" id="screen-send" hidden>
     <div class="screen-bar">
       <button type="button" class="back-btn" data-go="home" data-from="send" data-i18n="back">Back</button>
-      <h2 class="panel-title" id="sendTitle" data-i18n="send">Send</h2>
+      <h2 class="panel-title visually-hidden" id="sendTitle" data-i18n="send">Send</h2>
     </div>
     <section class="panel" id="sendPanel" aria-labelledby="sendTitle" hidden>
       <div class="row-btns flush">
@@ -562,6 +556,7 @@
       amount: "Amount",
       memo: "Memo",
       minReceive: "Minimum 1,000 ₿.",
+      tryLater: "Try again in a bit.",
       optional: "(optional)",
       onchainAddress: "On-chain",
       copy: "Copy",
@@ -741,6 +736,7 @@
       amount: "Kiasi",
       memo: "Maelezo",
       minReceive: "Kiwango cha chini ni 1,000 ₿.",
+      tryLater: "Jaribu tena baadaye.",
       optional: "(hiari)",
       onchainAddress: "On-chain",
       copy: "Nakili",
@@ -920,6 +916,7 @@
       amount: "መጠን",
       memo: "ማስታወሻ",
       minReceive: "ዝቅተኛው መጠን 1,000 ₿.",
+      tryLater: "ትንሽ ቆይተህ እንደገና ሞክር።",
       optional: "(አማራጭ)",
       onchainAddress: "ኦን-ቼይን",
       copy: "ቅዳ",
@@ -1567,7 +1564,7 @@
     var out = document.getElementById("recvOut");
     labelEl.textContent = label;
     labelEl.hidden = false;
-    out.value = text;
+    out.textContent = text;
     out.hidden = false;
     document.getElementById("recvCopyRow").hidden = false;
     loadQr(qrText || text);
@@ -1575,12 +1572,10 @@
   function setRecvMode(mode) {
     S.recvMode = mode;
     var bolt = mode === "lightning";
-    document.getElementById("recvModeBolt").classList.toggle("active", bolt);
-    document.getElementById("recvModeBtc").classList.toggle("active", !bolt);
-document.getElementById("recvModeBolt").setAttribute("aria-pressed", bolt ? "true" : "false");
-    document.getElementById("recvModeBtc").setAttribute("aria-pressed", bolt ? "false" : "true");
+document.getElementById("recvQrSymbol").setAttribute("aria-label", bolt ? t("onchainAddress") : t("railLightning"));
     document.getElementById("recvCreate").setAttribute("aria-pressed", bolt ? "true" : "false");
-    document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false" : "true");
+document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false" : "true");
+    document.getElementById("recvQuick").hidden = bolt || S.recvCur !== "sats";
     document.getElementById("recvCreate").classList.toggle("ghost", !bolt);
     document.getElementById("recvBoard").classList.toggle("ghost", bolt);
   }
@@ -1767,18 +1762,19 @@ document.getElementById("recvModeBolt").setAttribute("aria-pressed", bolt ? "tru
       } catch (e) { statusEl.textContent = e.message; }
     });
 
-    document.getElementById("recvModeBtc").addEventListener("click", function () {
-      setRecvMode("onchain");
-      if (S.boardAddr) {
-        recvAmtToSats().then(function (a) { S.boardAmt = a > 0 ? a : 0; loadQr(recvQrTextFor(S.boardAddr)); }).catch(function () {});
-      } else loadBoardAddress(null);
-    });
-    document.getElementById("recvModeBolt").addEventListener("click", function () {
-      setRecvMode("lightning");
-      recvAmtToSats().then(function (a) {
-        if (a > 0) document.getElementById("recvCreate").click();
-        else document.getElementById("recvAmt").focus();
-      }).catch(function () { document.getElementById("recvAmt").focus(); });
+document.getElementById("recvQrSymbol").addEventListener("click", function () {
+      if (S.recvMode === "lightning") {
+        setRecvMode("onchain");
+        if (S.boardAddr) {
+          recvAmtToSats().then(function (a) { S.boardAmt = a > 0 ? a : 0; loadQr(recvQrTextFor(S.boardAddr)); }).catch(function () {});
+        } else loadBoardAddress(null);
+      } else {
+        setRecvMode("lightning");
+        recvAmtToSats().then(function (a) {
+          if (a > 0) document.getElementById("recvCreate").click();
+          else document.getElementById("recvAmt").focus();
+        }).catch(function () { document.getElementById("recvAmt").focus(); });
+      }
     });
     document.getElementById("recvCreate").addEventListener("click", async function () {
       var btn = this;
@@ -1786,7 +1782,7 @@ document.getElementById("recvModeBolt").setAttribute("aria-pressed", bolt ? "tru
       var amt;
       try { amt = await recvAmtToSats(); } catch (e) { return showErr(recvErr, t("rateUnavailable")); }
 if (!(amt > 0)) return showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc") : t("enterAmountSats"));
-      if (amt < 1000) return showErr(recvErr, t("minReceive"));
+if (amt < 1000) return showErr(recvErr, t("minReceive"));
       showErr(recvErr, "");
       busy(btn, true, t("busyCreating"));
       try {
@@ -1798,7 +1794,7 @@ if (!(amt > 0)) return showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc"
         setRecvEcho(amt, memo);
         setRecvExpiry(inv);
         await refreshWallet();
-      } catch (e) { showErr(recvErr, e.message); }
+      } catch (e) { showErr(recvErr, /capacity|admission|credit subsystem/i.test(e.message || "") ? t("tryLater") : e.message); }
       finally { busy(btn, false, t("railLightning")); }
     });
 
@@ -1849,7 +1845,7 @@ var recvDebounce = null;
     }
     function recvCurrencyChanged() {
       S.recvCur = document.getElementById("recvCurrency").value;
-      document.getElementById("recvQuick").hidden = S.recvCur !== "sats";
+      document.getElementById("recvQuick").hidden = S.recvMode === "lightning" || S.recvCur !== "sats";
       recvAmtEl.step = S.recvCur === "sats" ? "1" : "any";
       recvAmtEl.inputMode = S.recvCur === "sats" ? "numeric" : "decimal";
       recvAmtEl.placeholder = S.recvCur === "btc" ? "0.0001" : S.recvCur === "sats" ? "7000" : "0";
@@ -1871,20 +1867,24 @@ var recvDebounce = null;
       var btn = this;
       var out = document.getElementById("recvOut");
       var copied = false;
-      try { await navigator.clipboard.writeText(out.value); copied = true; }
+      try { await navigator.clipboard.writeText(out.textContent); copied = true; }
       catch (e) {
-        try { out.select(); copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+        try { var rng = document.createRange(); rng.selectNodeContents(out); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rng); } catch (e2) { /* selection best effort */ }
+        copied = false;
       }
-      if (!copied) { out.focus(); out.select(); return showErr(recvErr, t("copyFailedText")); }
+      if (!copied) { out.focus(); return showErr(recvErr, t("copyFailedText")); }
       btn.textContent = t("copied");
       setTimeout(function () { btn.textContent = t("copy"); }, 1500);
     });
 
-    document.getElementById("recvOut").addEventListener("click", function () {
+document.getElementById("recvOut").addEventListener("click", function () {
       document.getElementById("recvCopy").click();
     });
+    document.getElementById("recvOut").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("recvCopy").click(); }
+    });
     document.getElementById("recvShare").addEventListener("click", async function () {
-      var text = document.getElementById("recvOut").value;
+      var text = document.getElementById("recvOut").textContent;
       if (!text) return;
       if (navigator.share) { try { await navigator.share({ text: text }); return; } catch (e) { /* fall through to copy */ } }
       try { await navigator.clipboard.writeText(text); } catch (e) { showErr(recvErr, t("copyFailedText")); }

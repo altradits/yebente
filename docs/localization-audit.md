@@ -13,10 +13,10 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 ## Coverage
 
 - Inventoried translatable strings: 208 (176 dictionary strings plus 32 needs-human-review strings).
-- English present: 208 of 208 (100%). English is the source text and the fallback.
-- Swahili present: 176 of 208 (85%).
-- Amharic present: 176 of 208 (85%).
-- Before this slice, on this inventory, 77 of 208 strings had Swahili and Amharic.
+- English present: 209 of 209 (100%). English is the source text and the fallback.
+- Swahili present: 177 of 209 (85%).
+- Amharic present: 177 of 209 (85%).
+- Before this slice, on this inventory, 77 of 209 strings had Swahili and Amharic.
 - Invariant strings (brand, switch labels, figures, code prefixes) are listed at the end and stay out of the count, by design.
 
 ## Dictionary strings
@@ -40,6 +40,7 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | amount | data-i18n | Amount | Kiasi | መጠን | Covered before this slice |
 | memo | data-i18n, t() | Memo | Maelezo | ማስታወሻ | Covered before this slice |
 | minReceive | t() | Minimum 1,000 ₿. | Kiwango cha chini ni 1,000 ₿. | ዝቅተኛው መጠን 1,000 ₿. | Filled in this slice |
+| tryLater | t() | Try again in a bit. | Jaribu tena baadaye. | ትንሽ ቆይተህ እንደገና ሞክር። | Filled in this slice |
 | optional | data-i18n | (optional) | (hiari) | (አማራጭ) | Covered before this slice |
 | onchainAddress | data-i18n, t() | On-chain address | Anwani ya on-chain | የኦን-ቼይን አድራሻ | Covered before this slice |
 | copy | data-i18n, t() | Copy | Nakili | ቅዳ | Covered before this slice |
@@ -247,4 +248,4 @@ Each row below renders in English in every language. The gap action says what a 
 
 ## Verdict
 
-Short UI chrome now reads in English, Swahili, and Amharic: 176 of 208 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
+Short UI chrome now reads in English, Swahili, and Amharic: 177 of 209 inventoried strings (85%) in each of Swahili and Amharic. The 32 needs-human-review rows above (answer paragraphs, footer, title and meta text, amount and time templates, locale formats, and passthrough dynamic text) remain for native review. Issue #41 stays open until that review lands and a fresh device check confirms the four core flows in all three languages.
