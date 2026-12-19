@@ -725,3 +725,36 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
   // the multi-wallet switcher, so their dictionary entries stay unused.
   for (const key of enKeys.filter((k) => k !== "wallet1" && k !== "wallet2")) assert.ok(used.has(key), `${key} is applied on the page`);
 });
+
+test("Gate #3 exit re-probe is recorded in the register and the paths note matches", () => {
+  const registerPath = path.join(root, "docs/transaction-register.md");
+  const register = fs.readFileSync(registerPath, "utf8");
+  const marker = "Gate #3 exit drill re-probe (2026-12-19";
+  const at = register.indexOf(marker);
+  assert.ok(at >= 0, "register carries the dated Gate #3 re-probe section");
+  const section = register.slice(at);
+  // Both live plans verbatim: fee rate, recommended totals, shortfalls.
+  assert.match(section, /13 sat\/vB/, "re-probe records the quoted fee rate");
+  assert.match(section, /113,448/, "re-probe records the wallet 1 live recommended total");
+  assert.match(section, /19,311/, "re-probe records the wallet 1 live shortfall");
+  assert.match(section, /72,168/, "re-probe records the wallet 2 live recommended total");
+  assert.match(section, /EXIT_INFEASIBILITY_REASON_SWEEP_BELOW_DUST/, "re-probe records the live infeasibility verdict verbatim");
+  assert.match(section, /df6621b83b0a1b4a058f9e15cc4873462768ffd4a28be20b903440eb563c2a79:0/, "re-probe names the wallet 1 live VTXO");
+  assert.match(section, /86e6c3c391027978f00dd061b457e2390292b9c3beb57054251189e31a175401:0/, "re-probe names the wallet 2 live VTXO");
+  // Spent historical plans must not read as a flipped gate.
+  assert.match(section, /35,833/, "re-probe records the spent 40,000 sat re-plan quote");
+  assert.match(section, /53,206/, "re-probe records the spent 70,000 sat re-plan quote");
+  assert.match(section, /Gate #3 stays open/, "re-probe keeps Gate #3 open");
+  // The long-pending boarding re-check.
+  assert.match(section, /deposit-tb1ptzfh7s4052en72karzxkzh4w8md72f7558wmdaa4y8089yn6l0msnjscgg/, "re-probe names the wallet 2 boarding deposit");
+  assert.match(section, /ENTRY_STATUS_PENDING/, "re-probe records the boarding still pending");
+  assert.doesNotMatch(section, /—/, "re-probe section carries no em-dashes");
+  assert.doesNotMatch(section, /[$£€]/, "re-probe section prices in sats only");
+  // The paths note carries the same live figures.
+  const paths = fs.readFileSync(path.join(root, "docs/transaction-paths.md"), "utf8");
+  assert.match(paths, /113,448/, "paths note carries the wallet 1 re-probe total");
+  assert.match(paths, /72,168/, "paths note carries the wallet 2 re-probe total");
+  assert.match(paths, /19,311/, "paths note carries the wallet 1 shortfall");
+  assert.match(paths, /Gate #3 stays open/, "paths note keeps Gate #3 open");
+  assert.doesNotMatch(paths, /—/, "paths note carries no em-dashes");
+});

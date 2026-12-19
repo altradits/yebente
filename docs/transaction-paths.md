@@ -16,7 +16,7 @@ sees the price before money moves, in sats.
 | Receive on-chain (boarding address) | Network mining fee to miners | Amount minus the operator boarding fee (221 sats on 50,000 observed, 0.44%) | 0 |
 | Send in wallet network (pay invoice) | Rail fee plus the service fee accrual | Full invoice amount | 0.25% accrued |
 | Send on-chain (cooperative exit to an address) | Mining fee (259 to 313 sats quoted on Signet) plus the service fee accrual | Full amount at the address | 0.25% accrued |
-| Self-help exit (unilateral unroll) | A fee UTXO sized to the whole closure tree at the current fee rate (31,218 to 62,938 sats in observed plans) | Recovered amount minus closure fees | Accrues in the app once the flow ships; the CLI drill earns 0 |
+| Self-help exit (unilateral unroll) | A fee UTXO sized to the whole closure tree at the current fee rate (113,448 sats wallet 1, 72,168 sats wallet 2, 2026-12-19) | Recovered amount minus closure fees | Accrues in the app once the flow ships; the CLI drill earns 0 |
 
 Reverse direction needs no new technology. Receiving on-chain
 puts a VTXO in the wallet; sending it off-chain is the normal
@@ -71,13 +71,19 @@ daemon prices it before anything moves. Fields that decide
 everything: `recommended_total_funding_sat` (the fee UTXO to
 prepare), `funding_shortfall_sat` (what is still missing),
 `can_start`, and `infeasibility_reason`. Live readings on
-2026-12-19 at 13 sat/vB: a wallet 2 outpoint recommended
-31,218 sats of fee funding with zero shortfall yet still
-reported UNECONOMICAL; the register holds a 40,000 sat VTXO
-plan needing 62,938 sats and a 1,000 sat VTXO plan whose
-sweep sits below dust. The lesson: closure cost is fixed by
-tree size and fee rate, not by balance, so small VTXOs can
-cost more to rescue than they hold.
+2026-12-19 at 13 sat/vB (Gate #3 re-probe, read-only plans
+only, register has the full rows): each Signet wallet holds
+one live 1,000 sat VTXO. Wallet 1 plan: recommended 113,448
+sats, shortfall 19,311 sats, `SWEEP_BELOW_DUST`. Wallet 2
+plan: recommended 72,168 sats, shortfall 0, still
+`SWEEP_BELOW_DUST`, both at `can_start: false`. Re-plans of
+the spent 40,000 sat and 70,000 sat drill VTXOs quote lower
+(35,833 and 53,206 sats) with `can_start: true`, but neither
+VTXO is live or held, so no sweep can start from them. The
+lesson stands: closure cost is fixed by tree size and fee
+rate, not by balance, so small VTXOs can cost more to rescue
+than they hold. Gate #3 stays open until a sweep lands on a
+live VTXO.
 
 ## Technology the self-help path still needs
 

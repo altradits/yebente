@@ -582,3 +582,90 @@ Three real invoices were minted for the live cases and none paid:
 | 13:36:38 | Wallet 1 | fail-matrix (over-balance case, unpaid) | `9b56d224cb9ff675953b247dd52fe1f4f366a76f1e208f45728fdb41d40811ea` |
 | 13:38:03 | Wallet 1 | fail-matrix-2 (checksum case source, unpaid) | `89df00aa0269e7898a874484da603350f3bfb0723b339f13215a518b8a491234` |
 | 13:38:52 | Wallet 1 | fail-matrix-2 rerun (unpaid) | `0fc86187e1f7aa6f64f391809ce7f30827ec8d48d6a07206f623340df1b4b7e2` |
+
+Gate #3 exit drill re-probe (2026-12-19, local EAT): read-only
+plans only. No funds moved and no dispatch ran. The commands
+used sit in the `exit plan`, `exit status` and `exit summary`
+family, plus `balance`, `getinfo` and `activity`. Each help
+text was read first: plan previews funding readiness, status
+returns job state, summary lists in-progress exits. The bare
+`exit` command, `send` and `wallet-sweep` never ran. Readback
+at 14:00 local, block height 335,882. Fee rate quoted in
+every plan: 13 sat/vB, unchanged since 2026-12-18.
+
+Balances at readback: wallet 1 confirmed 1,000 sats,
+`pending_in_sat` 1,375, `pending_out_sat` 0. Wallet 2
+confirmed 1,000 sats, `pending_in_sat` 50,000,
+`pending_out_sat` 71,886. Each wallet holds one live
+confirmed VTXO of 1,000 sats. Wallet 1's is the materialized
+output of the ui-check receive,
+`df6621b83b0a1b4a058f9e15cc4873462768ffd4a28be20b903440eb563c2a79:0`.
+Wallet 2's is `86e6c3c391027978f00dd061b457e2390292b9c3beb57054251189e31a175401:0`,
+listed as a materialized output on the 70,000 sat receive.
+`exit summary` lists zero in-progress exits on both wallets.
+
+Live plan, wallet 1 (`df6621b8...:0`): `can_start: false`,
+`infeasibility_reason:
+EXIT_INFEASIBILITY_REASON_SWEEP_BELOW_DUST`,
+`recommended_utxo_amount_sat` 56,724,
+`recommended_total_funding_sat` 113,448,
+`funding_shortfall_sat` 19,311, 2 fee UTXOs required, 3
+usable, `required_confirmations` 1, funding address
+`tb1p24ndcqy0xtnms5xrg3ujx0s6k23qnu4v8qmc23ntvj2dsrxwu3jq44kca4`.
+`exit status` on this outpoint: `found: false`.
+
+Live plan, wallet 2 (`86e6c3c3...:0`): `can_start: false`,
+`infeasibility_reason:
+EXIT_INFEASIBILITY_REASON_SWEEP_BELOW_DUST`,
+`recommended_utxo_amount_sat` 72,168,
+`recommended_total_funding_sat` 72,168,
+`funding_shortfall_sat` 0, 1 fee UTXO required, 3 usable,
+`required_confirmations` 1. No funding address was allocated
+at zero shortfall. `exit status` on this outpoint:
+`found: false`.
+
+Historical re-plans (read-only, for the economics check
+only). Wallet 1's spent 40,000 sat drill VTXO
+`aa868555a7ccfc6ad620576fd441296d892a13d1eabdc1a05bb3b6dedf5db63a:0`
+now plans at recommended 35,833 sats, shortfall 0,
+`can_start: true`, reason
+`EXIT_INFEASIBILITY_REASON_UNSPECIFIED`. On 2026-12-18 the
+same outpoint recommended 62,938 sats and read
+`UNECONOMICAL` at shortfall 0. Wallet 2's 70,000 sat drill
+VTXO `04de1e823c0f1ba33f85a6f82e4406ea3ac893bb93ffcdebb5e40c3990f25346:0`
+now plans at recommended 26,603 sats per fee UTXO, 53,206
+sats total, shortfall 0, `can_start: true`. On 2026-12-18
+it recommended 95,106 sats and read `UNECONOMICAL` at
+shortfall 0. The daemon quotes smaller trees at the same
+13 sat/vB. Neither plan can start a sweep: the 40,000 sat
+VTXO was spent on 2026-12-18 (daemon log: actor terminated,
+final_state Spent, used by the 70,000 sat consolidation),
+and wallet 2's confirmed balance of 1,000 sats shows the
+70,000 sat VTXO is no longer held as a confirmed VTXO.
+`exit status` on both outpoints: `found: false`. A plan on
+a spent outpoint must never be dispatched: the 2026-12-18
+dispatch test returned an actor id and no job ever appeared.
+
+Boarding re-check: wallet 2's long-pending 50,000 sat
+boarding (`deposit-tb1ptzfh7s4052en72karzxkzh4w8md72f7558wmdaa4y8089yn6l0msnjscgg`,
+funding txid
+`b5a25d6698bc71fe5e6a42b0ef2b26a3cdf4cd4c932e930904d2e3989c40037a`,
+confirmed at height 335,854) still reads
+`ENTRY_STATUS_PENDING`, phase `boarding`, fee 0. It has
+not sealed: 28 blocks after its funding confirmation the
+balance still counts it as `pending_in_sat` 50,000. Wallet
+1's two smaller boarding deposits (1,000 sats at height
+335,861 and 375 sats at height 335,854, the lands of wallet
+2's completed exits) also still read `boarding`.
+
+Verdict: feasibility has not flipped for any live VTXO.
+Exact shortfalls today: wallet 1 live VTXO shortfall
+19,311 sats against 113,448 recommended, and wallet 2 live
+VTXO shortfall 0 against 72,168 recommended, both still
+`SWEEP_BELOW_DUST` at `can_start: false`. Funding wallet 2
+fully did not help on 2026-12-18 and does not help now: the
+1,000 sat sweep sits below the tree fees at 13 sat/vB. The
+next drill step needs a live VTXO comfortably above its
+tree fees at plan time. Verify the VTXO is still live
+immediately before any dispatch. Gate #3 stays open until
+a sweep lands.
