@@ -83,7 +83,7 @@ function serveStatic(req, res, pathname) {
 //
 // Additional wallets: set BRIDGE_WALLETS to a comma-separated list of extra
 // wallet ids, for example BRIDGE_WALLETS=wallet3,archive. Each extra id must
-// match [a-z0-9_-]+ and must not repeat wallet1, wallet2, or another extra
+// match [a-z0-9_-]+ and must not repeat wallet1 or another extra
 // id. The server exits at startup on a bad list, so a typo cannot silently
 // drop a wallet. For an extra id (uppercased, "-" becomes "_"), set:
 //   BRIDGE_<ID>_DATADIR         optional --datadir for its wavecli calls
@@ -94,9 +94,8 @@ function serveStatic(req, res, pathname) {
 // BRIDGE_WALLET3_RPC=127.0.0.1:10069
 // BRIDGE_WALLET3_PASSWORD_FILE=/path/to/wallet3.pass
 // An extra wallet with no datadir or RPC set uses the wavecli defaults, the
-// same way wallet1 does. The legacy names stay exactly as before for the
-// default wallets: BRIDGE_W1_DATADIR, BRIDGE_W1_RPC,
-// BRIDGE_W1_PASSWORD_FILE and the BRIDGE_W2_* forms.
+// same way wallet1 does. The default wallet uses the BRIDGE_W1_* names:
+// BRIDGE_W1_DATADIR, BRIDGE_W1_RPC, BRIDGE_W1_PASSWORD_FILE.
 const BRIDGE_ON = process.env.YEBENTE_BRIDGE === "1";
 const WAVE_CLI = process.env.WAVE_CLI || "wavecli";
 const TOKEN = crypto.randomBytes(24).toString("hex");
@@ -108,7 +107,7 @@ function extraWalletIds() {
     const id = part.trim();
     if (!id) continue;
     if (!WALLET_ID_RE.test(id)) throw new Error(`Invalid wallet id "${id}" in BRIDGE_WALLETS: use lowercase letters, digits, _ or -`);
-    if (id === "wallet1" || id === "wallet2" || ids.includes(id)) throw new Error(`Duplicate wallet id "${id}" in BRIDGE_WALLETS: wallet1 and wallet2 always exist`);
+    if (id === "wallet1" || ids.includes(id)) throw new Error(`Duplicate wallet id "${id}" in BRIDGE_WALLETS: wallet1 always exists`);
     ids.push(id);
   }
   return ids;
@@ -119,11 +118,6 @@ function buildWallets() {
     "--network=signet",
     ...(process.env.BRIDGE_W1_DATADIR ? [`--datadir=${process.env.BRIDGE_W1_DATADIR}`] : []),
     ...(process.env.BRIDGE_W1_RPC ? [`--rpcserver=${process.env.BRIDGE_W1_RPC}`] : []),
-  ]);
-  wallets.set("wallet2", [
-    "--network=signet",
-    `--datadir=${process.env.BRIDGE_W2_DATADIR || path.join(fs.realpathSync("/tmp"), ".waved2")}`,
-    `--rpcserver=${process.env.BRIDGE_W2_RPC || "127.0.0.1:10039"}`,
   ]);
   for (const id of extraWalletIds()) {
     const suffix = envSuffix(id);
@@ -138,9 +132,9 @@ function buildWallets() {
   return wallets;
 }
 const WALLETS = buildWallets();
-// Display labels only: ids stay wallet1/wallet2/... for routes, env names
-// and stored choices. BRIDGE_W1_LABEL and BRIDGE_W2_LABEL name the default
-// wallets; BRIDGE_<ID>_LABEL names an extra one. Unset means the page
+// Display labels only: ids stay as configured for routes, env names
+// and stored choices. BRIDGE_W1_LABEL names the default wallet;
+// BRIDGE_<ID>_LABEL names an extra one. Unset means the page
 // falls back to "Wallet N", and a per-device name on the page wins over
 // this label.
 function walletLabels() {
@@ -150,7 +144,6 @@ function walletLabels() {
     return v || null;
   };
   labels.set("wallet1", pick("BRIDGE_W1_LABEL"));
-  labels.set("wallet2", pick("BRIDGE_W2_LABEL"));
   for (const id of extraWalletIds()) labels.set(id, pick(`BRIDGE_${envSuffix(id)}_LABEL`));
   return labels;
 }
@@ -161,11 +154,10 @@ function password(walletId) {
   // sign-in forever when the operator creates the file later.
   if (bridgePasswords.has(walletId)) return bridgePasswords.get(walletId);
   // Per-wallet files first (BRIDGE_W1_PASSWORD_FILE for wallet1,
-  // BRIDGE_W2_PASSWORD_FILE for wallet2, BRIDGE_<ID>_PASSWORD_FILE for an
-  // extra wallet), then the shared BRIDGE_PASSWORD_FILE fallback.
+  // BRIDGE_<ID>_PASSWORD_FILE for an extra wallet), then the shared
+  // BRIDGE_PASSWORD_FILE fallback.
   let perWallet = "";
   if (walletId === "wallet1") perWallet = process.env.BRIDGE_W1_PASSWORD_FILE || "";
-  else if (walletId === "wallet2") perWallet = process.env.BRIDGE_W2_PASSWORD_FILE || "";
   else perWallet = process.env[`BRIDGE_${envSuffix(walletId)}_PASSWORD_FILE`] || "";
   const file = perWallet || process.env.BRIDGE_PASSWORD_FILE || "";
   let pw = "";

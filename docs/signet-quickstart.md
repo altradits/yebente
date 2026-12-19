@@ -17,8 +17,8 @@ Mainnet work waits for the v0.3 exit proof and the v0.4 pilot design.
 
 ## 0. One-command local start (recommended)
 
-For the two-wallet Signet setup this repo proves with, one script
-starts both daemons and the bridge detached, with logs:
+For the one-wallet Signet setup, one script
+starts the daemon and the bridge detached, with logs:
 
 ```sh
 sh scripts/local-signet.sh           # start (safe to re-run)
@@ -28,7 +28,7 @@ sh scripts/local-signet.sh stop      # stop what the script started
 
 It reuses daemons already listening, creates wallet password
 files only when they are missing (never overwrites them), unlocks
-both wallets, and serves the page at http://localhost:8765/.
+the wallet, and serves the page at http://localhost:8765/.
 Wallet data and logs live in ~/.yebente-signet/. The sections
 below remain the manual fallback and the reference for what the
 script does.
@@ -100,22 +100,21 @@ recovery path tried once, results recorded in the PR whatever they are.
 ## Inside the wallet: the local bridge
 
 The same journey through the wallet screens, no terminal commands
-after setup. Run two daemons (wallet 2 in its own data dir):
+after setup. Run the daemon:
 
 ```sh
 waved --network=signet --wallet.type=lwwallet                                    # wallet 1
-waved --network=signet --wallet.type=lwwallet --datadir=/tmp/.waved2 --rpc.listenaddr=127.0.0.1:10039
 ```
 
-Create and unlock both wallets as in section 2. Then start this repo
+Create and unlock the wallet as in section 2. Then start this repo
 with the bridge on:
 
 ```sh
 YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli PORT=8765 node server.mjs
 ```
 
-Open http://localhost:8765. Wallet 1 and Wallet 2 switch at the top
-of the balance card. Boarding address shows the receive address for
+Open http://localhost:8765. The wallet entry sits in the
+hamburger menu. Boarding address shows the receive address for
 faucet funding. Receive creates a Lightning invoice. Send pays a
 pasted invoice and reports amount, fee, and settlement. Activity
 lists each wallet's entries.
@@ -128,7 +127,7 @@ Bridge rules, written down because they are the security model:
   the page it just served. Wrong host or missing token gets refused.
 - Passwords never enter the browser. Wallet sign-in from the page
   reads a per-wallet server-side password file
-  (`BRIDGE_W1_PASSWORD_FILE`, `BRIDGE_W2_PASSWORD_FILE`, and
+  (`BRIDGE_W1_PASSWORD_FILE` and
   `BRIDGE_<ID>_PASSWORD_FILE` for each extra wallet, with
   `BRIDGE_PASSWORD_FILE` as a shared fallback; mode 0600, created by
   the operator). The server holds no keys and no funds. It passes
@@ -136,19 +135,17 @@ Bridge rules, written down because they are the security model:
 - Never run this server with the bridge on a public host.
 
 Env knobs: `WAVE_CLI`, `BRIDGE_W1_DATADIR`, `BRIDGE_W1_RPC`,
-`BRIDGE_W2_DATADIR` (default `/tmp/.waved2`), `BRIDGE_W2_RPC`
-(default `127.0.0.1:10039`), `BRIDGE_W1_PASSWORD_FILE`,
-`BRIDGE_W2_PASSWORD_FILE`.
+`BRIDGE_W1_PASSWORD_FILE`.
 
-More than two wallets: set `BRIDGE_WALLETS` to a comma-separated
+More wallets: set `BRIDGE_WALLETS` to a comma-separated
 list of extra wallet ids. Each id uses lowercase letters, digits,
-`_` or `-`. The ids `wallet1` and `wallet2` always exist, so an
-extra list must not repeat them. A bad list stops the server at
+`_` or `-`. The id `wallet1` always exists, so an
+extra list must not repeat it. A bad list stops the server at
 startup. For each extra id, set `BRIDGE_<ID>_DATADIR` and
 `BRIDGE_<ID>_RPC` to point at its daemon, and
 `BRIDGE_<ID>_PASSWORD_FILE` for page sign-in. `<ID>` is the id
 uppercased, with `-` changed to `_`. A datadir or RPC left unset
-uses the `wavecli` defaults. Example for a third wallet:
+uses the `wavecli` defaults. Example for an extra wallet:
 
 ```sh
 BRIDGE_WALLETS=wallet3 BRIDGE_WALLET3_DATADIR=/tmp/.waved3 BRIDGE_WALLET3_RPC=127.0.0.1:10069 BRIDGE_WALLET3_PASSWORD_FILE=$HOME/.yebente-signet/wallet3.pass YEBENTE_BRIDGE=1 WAVE_CLI=/path/to/wavecli PORT=8765 node server.mjs
@@ -158,7 +155,7 @@ The bridge status lists every configured wallet. The page builds
 its wallet switcher from that list. An unknown wallet id gets a
 404. Start each extra daemon yourself, in its own data dir and on
 its own RPC port, before starting the bridge. The one-command
-script still starts the two default daemons only.
+script still starts the one default daemon only.
 
 ## Your credentials, your machine
 
@@ -174,35 +171,31 @@ Run this once, in your own terminal (values stay on your machine):
 mkdir -p ~/.yebente-signet && chmod 700 ~/.yebente-signet
 umask 077
 openssl rand -hex 32 > ~/.yebente-signet/wallet1.pass
-openssl rand -hex 32 > ~/.yebente-signet/wallet2.pass
-chmod 600 ~/.yebente-signet/wallet1.pass ~/.yebente-signet/wallet2.pass
+chmod 600 ~/.yebente-signet/wallet1.pass
 unset umask
 ```
 
-Start both daemons, one terminal tab each, and keep them open:
+Start the daemon in its own terminal tab, and keep it open:
 
 ```sh
 BIN=/tmp/wavelength-bin/wavelength-darwin-arm64-v0.2.1
 $BIN/waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w1 --rpc.listenaddr=127.0.0.1:10049 --rpc.gateway.listenaddr=127.0.0.1:10051
-$BIN/waved --network=signet --wallet.type=lwwallet --datadir=$HOME/.yebente-signet/w2 --rpc.listenaddr=127.0.0.1:10059 --rpc.gateway.listenaddr=127.0.0.1:10061
-```
+$BIN/```
 
-Create and unlock both wallets (the shell reads the files; values
+Create and unlock the wallet (the shell reads the file; values
 are never printed). `create` may exit 1 with DEADLINE_EXCEEDED while
 creation finishes anyway, so confirm with `getinfo` afterwards:
 
 ```sh
 WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet1.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 create
-WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet2.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 create
 sleep 3
 WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet1.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w1 --rpcserver=127.0.0.1:10049 unlock
-WAVED_WALLET_PASSWORD="$(cat ~/.yebente-signet/wallet2.pass)" $BIN/wavecli --network=signet --datadir=$HOME/.yebente-signet/w2 --rpcserver=127.0.0.1:10059 unlock
 ```
 
-Any other time, the daily routine is: start both daemons, unlock
-both wallets with the two commands above, start the bridge with
-`BRIDGE_W1_PASSWORD_FILE` and `BRIDGE_W2_PASSWORD_FILE` pointing at
-the files, open http://localhost:8765, and operate the wallets from
+Any other time, the daily routine is: start the daemon, unlock
+the wallet with the command above, start the bridge with
+`BRIDGE_W1_PASSWORD_FILE` pointing at
+the file, open http://localhost:8765, and operate the wallet from
 the page. Boarding uses the page's Boarding address button plus a
 signet faucet, then wait for the round to confirm the balance.
 
@@ -230,11 +223,13 @@ Repo rules for MCP: signet wallets only until the v0.4 pilot design
 says otherwise. Never point an agent at a mainnet wallet without the
 pilot's limits, approvals, and kill switch written down first.
 
-## Build process: two wallets from scratch
+## Build process: the 2026-12-18 two-wallet run (historical)
 
 The exact setup behind the operator-owned wallets in
 `~/.yebente-signet`, from empty machine to a paid invoice through
 the page. Dates, ports, and hashes are from the 2026-12-18 run.
+This dated run used two wallets; the current setup above uses
+one wallet by default, with more only through `BRIDGE_WALLETS`.
 
 ### 0. What you need
 
@@ -369,8 +364,9 @@ wallet. Nothing in this routine needs a terminal after sign-in.
   round. The daemon log shows round registration under `ROND`.
 - A send to your own invoice hangs in settling: self-pay deadlock
   (found in the CLI spike). Always pay between two wallets.
-- Bridge answers 401: stale page token after a bridge restart.
-  Reload the page. Bridge answers 403: Host is not localhost.
+- Bridge answers 401 once after a restart: the page fetches a
+  fresh token and retries by itself. Reload only if it persists.
+  Bridge answers 403: Host is not localhost.
 - On-chain send refused with "live VTXOs cover X of Y": in this
   build, live VTXOs must cover the amount plus 2,000 sats. Send
   a smaller amount, or use `--sweep-all` to drain every live

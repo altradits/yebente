@@ -85,7 +85,7 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /function walletLabel/, "switcher labels derive from wallet ids, not a fixed pair");
   assert.match(html, /yebente-wlabel-/, "device wallet names override bridge labels");
   assert.match(html, /Name this wallet\. Leave empty/, "tapping the active wallet renames it");
-  assert.doesNotMatch(html, /data-wallet="wallet2"/, "switcher buttons are built from the bridge status list");
+  assert.doesNotMatch(html, /data-wallet="second"/, "switcher buttons are built from the bridge status list");
   assert.match(html, /recvQrBox/, "invoice QR container ships");
   assert.match(html, /BarcodeDetector/, "camera scan ships with paste fallback");
   assert.match(html, /requestVideoFrameCallback/, "scan runs per video frame");
@@ -293,7 +293,6 @@ test("support operations runbook ships and maps the likely problems", () => {
   assert.match(doc, /Could not reach the local bridge/, "runbook quotes the bridge-down error");
   assert.match(doc, /Wallet locked/, "runbook quotes the locked wallet state");
   assert.match(doc, /BRIDGE_W1_PASSWORD_FILE/, "runbook names the wallet 1 password file setting only");
-  assert.match(doc, /BRIDGE_W2_PASSWORD_FILE/, "runbook names the wallet 2 password file setting only");
   assert.match(doc, /Camera scan needs Chrome or Edge here\. Paste the invoice instead\./, "runbook quotes the camera-unsupported error");
   assert.match(doc, /That invoice has expired\. Ask the sender for a fresh one\./, "runbook quotes the expired invoice error");
   assert.match(doc, /Amount is more than the confirmed balance\./, "runbook quotes the amount-over-balance error");
@@ -368,7 +367,7 @@ else console.log("{}");
   const BP = 18932;
   const srv = spawn("node", ["server.mjs"], {
     cwd: root,
-    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_W1_PASSWORD_FILE: pwFile },
+    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_W1_PASSWORD_FILE: pwFile, BRIDGE_WALLETS: "second", BRIDGE_SECOND_DATADIR: path.join(dir, "seconddir") },
     stdio: "ignore",
   });
   const base = `http://127.0.0.1:${BP}`;
@@ -389,7 +388,7 @@ else console.log("{}");
     assert.equal(status.wallets.length, 2);
     assert.equal(status.wallets[0].ready, true);
 
-    const bal = await (await fetch(`${base}/bridge/wallet2/balance`, { method: "POST", headers: H, body: "{}" })).json();
+    const bal = await (await fetch(`${base}/bridge/second/balance`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(bal.confirmed_sat, "56745");
 
     const inv = await (await fetch(`${base}/bridge/wallet1/recv`, { method: "POST", headers: H, body: JSON.stringify({ amt: 7000 }) })).json();
@@ -401,14 +400,14 @@ else console.log("{}");
     const board = await (await fetch(`${base}/bridge/wallet1/recv`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true }) })).json();
     assert.match(board.address, /^tb1/);
 
-    const badSend = await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: "nope" }) });
+    const badSend = await fetch(`${base}/bridge/second/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: "nope" }) });
     assert.equal(badSend.status, 400, "non-invoice send rejected");
 
-    const sent = await (await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice }) })).json();
+    const sent = await (await fetch(`${base}/bridge/second/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice }) })).json();
     assert.equal(sent.status, "COMPLETE");
     assert.equal(sent.amount_sat, -7000);
 
-    const preview = await (await fetch(`${base}/bridge/wallet2/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice, preview: true }) })).json();
+    const preview = await (await fetch(`${base}/bridge/second/send`, { method: "POST", headers: H, body: JSON.stringify({ invoice: inv.invoice.invoice, preview: true }) })).json();
     assert.equal(preview.dry_run, true, "preview asks the daemon for a dry-run quote");
     assert.equal(preview.preview.expected_total_outflow_sat, "1000", "preview carries the expected total outflow");
 
@@ -425,7 +424,7 @@ else console.log("{}");
 
     const unlocked = await (await fetch(`${base}/bridge/wallet1/unlock`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(unlocked.ok, true, "wallet 1 signs in from its server-side password file");
-    const noFile = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
+    const noFile = await fetch(`${base}/bridge/second/unlock`, { method: "POST", headers: H, body: "{}" });
     assert.equal(noFile.status, 400, "wallet without a password file cannot sign in");
 
     const qr = await (await fetch(`${base}/bridge/qr`, { method: "POST", headers: H, body: JSON.stringify({ text: inv.invoice.invoice }) })).json();
@@ -468,7 +467,7 @@ else console.log("{}");
   const BP = 18933;
   const srv = spawn("node", ["server.mjs"], {
     cwd: root,
-    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_W2_PASSWORD_FILE: pwFile },
+    env: { ...process.env, PORT: String(BP), HOST: "127.0.0.1", YEBENTE_BRIDGE: "1", WAVE_CLI: fake, BRIDGE_WALLETS: "second", BRIDGE_SECOND_PASSWORD_FILE: pwFile },
     stdio: "ignore",
   });
   const base = `http://127.0.0.1:${BP}`;
@@ -479,10 +478,10 @@ else console.log("{}");
     }
     const { token } = await (await fetch(`${base}/bridge/session`)).json();
     const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
-    const early = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
+    const early = await fetch(`${base}/bridge/second/unlock`, { method: "POST", headers: H, body: "{}" });
     assert.equal(early.status, 400, "no password file yet: sign-in unavailable");
     fs.writeFileSync(pwFile, "test-dummy-password\n");
-    const late = await (await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" })).json();
+    const late = await (await fetch(`${base}/bridge/second/unlock`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(late.ok, true, "sign-in works once the password file exists, without a restart");
   } finally {
     srv.kill("SIGTERM");
@@ -586,7 +585,6 @@ else console.log("{}");
       BRIDGE_WALLET3_RPC: "127.0.0.1:10069",
       BRIDGE_WALLET3_PASSWORD_FILE: pw3File,
       BRIDGE_W1_DATADIR: "", BRIDGE_W1_RPC: "", BRIDGE_W1_PASSWORD_FILE: "",
-      BRIDGE_W2_DATADIR: path.join(dir, "w2dir"), BRIDGE_W2_RPC: "", BRIDGE_W2_PASSWORD_FILE: "",
       BRIDGE_PASSWORD_FILE: "",
     },
     stdio: "ignore",
@@ -602,16 +600,15 @@ else console.log("{}");
     const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
 
     const status = await (await fetch(`${base}/bridge/status`, { headers: H })).json();
-    assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1", "wallet2", "wallet3"], "status lists every configured wallet");
+    assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1", "wallet3"], "status lists every configured wallet");
     assert.ok(status.wallets.every((w) => w.ready), "every configured wallet reports ready");
     assert.equal(status.wallets[0].label, "Lightning invoice", "status carries the BRIDGE_W1_LABEL display name");
-    assert.equal(status.wallets[1].label, null, "unset labels stay null");
-    assert.equal(status.wallets[2].label, "Savings", "extra wallet label comes from BRIDGE_<ID>_LABEL");
+    assert.equal(status.wallets[1].label, "Savings", "extra wallet label comes from BRIDGE_<ID>_LABEL");
 
     const bal3 = await (await fetch(`${base}/bridge/wallet3/balance`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(bal3.confirmed_sat, "30303", "third wallet balance comes through its own data dir");
     const bal1 = await (await fetch(`${base}/bridge/wallet1/balance`, { method: "POST", headers: H, body: "{}" })).json();
-    assert.equal(bal1.confirmed_sat, "56745", "default wallets keep working beside the extra one");
+    assert.equal(bal1.confirmed_sat, "56745", "default wallet keeps working beside the extra one");
 
     const inv3 = await (await fetch(`${base}/bridge/wallet3/recv`, { method: "POST", headers: H, body: JSON.stringify({ amt: 1000 }) })).json();
     assert.match(inv3.invoice.invoice, /w3fake/, "third wallet mints through its own data dir");
@@ -631,15 +628,15 @@ else console.log("{}");
 
     const unlocked3 = await (await fetch(`${base}/bridge/wallet3/unlock`, { method: "POST", headers: H, body: "{}" })).json();
     assert.equal(unlocked3.ok, true, "extra wallet signs in from its BRIDGE_<ID>_PASSWORD_FILE");
-    const noFile2 = await fetch(`${base}/bridge/wallet2/unlock`, { method: "POST", headers: H, body: "{}" });
-    assert.equal(noFile2.status, 400, "wallet 2 does not borrow the extra wallet password file");
+    const noFile2 = await fetch(`${base}/bridge/second/unlock`, { method: "POST", headers: H, body: "{}" });
+    assert.equal(noFile2.status, 404, "an unconfigured second is refused beside the extra wallet");
   } finally {
     srv.kill("SIGTERM");
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("bridge defaults stay at two wallets when BRIDGE_WALLETS is unset", async () => {
+test("bridge defaults stay at one wallet when BRIDGE_WALLETS is unset", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ye-bridge-defaults-test-"));
   const fake = path.join(dir, "wavecli-fake.mjs");
   fs.writeFileSync(fake, `#!/usr/bin/env node
@@ -664,7 +661,7 @@ else console.log("{}");
     const { token } = await (await fetch(`${base}/bridge/session`)).json();
     const H = { "x-ye-bridge-token": token, "Content-Type": "application/json" };
     const status = await (await fetch(`${base}/bridge/status`, { headers: H })).json();
-    assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1", "wallet2"], "no new env means exactly the two default wallets");
+    assert.deepEqual(status.wallets.map((w) => w.id), ["wallet1"], "no new env means exactly the one default wallet");
     const bal3 = await fetch(`${base}/bridge/wallet3/balance`, { method: "POST", headers: H, body: "{}" });
     assert.equal(bal3.status, 404, "an unconfigured third wallet is refused by default");
   } finally {
@@ -736,7 +733,7 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
     receive: "Receive", send: "Send", activity: "Activity", questions: "Questions", fees: "Fees",
     connectTitle: "Connect your wallet", connectAgain: "Connect",
     createInvoice: "Create", onchainAddress: "On-chain", reviewPayment: "Review",
-    wallet1: "Wallet 1", wallet2: "Wallet 2",
+    wallet1: "Wallet 1",
   };
   for (const [key, text] of Object.entries(enExpect)) assert.equal(valueOf(enSlice, key), text, `EN ${key} is unchanged`);
   assert.match(html, /data-i18n="receive">Receive</, "static EN chrome still ships as the default");
@@ -762,9 +759,9 @@ test("localization: language switcher and EN/SW/AM dictionaries cover the static
     ...[...html.matchAll(/data-i18n(?:-\w+)?="(\w+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\bt\("(\w+)"\)/g)].map((m) => m[1]),
   ]);
-  // wallet1/wallet2 labels are built dynamically from configured ids by
-  // the multi-wallet switcher, so their dictionary entries stay unused.
-  for (const key of enKeys.filter((k) => k !== "wallet1" && k !== "wallet2")) assert.ok(used.has(key), `${key} is applied on the page`);
+  // The wallet1 label is built dynamically from configured ids by
+  // the wallet switcher, so its dictionary entry stays unused.
+  for (const key of enKeys.filter((k) => k !== "wallet1")) assert.ok(used.has(key), `${key} is applied on the page`);
 });
 
 test("Gate #3 exit re-probe is recorded in the register and the paths note matches", () => {

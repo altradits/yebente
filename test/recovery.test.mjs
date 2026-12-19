@@ -16,7 +16,6 @@ test("recovery guide covers backup, restore, and loss in plain words", () => {
   assert.match(doc, /Where the seed lives/, "guide says where the seed lives");
   assert.match(doc, /data\/signet\/wallet\.db/, "guide names the encrypted wallet database path");
   assert.match(doc, /~\/\.yebente-signet\/w1/, "guide names the wallet 1 data dir");
-  assert.match(doc, /~\/\.yebente-signet\/w2/, "guide names the wallet 2 data dir");
   assert.match(doc, /~\/\.waved/, "guide names the default data dir");
   assert.match(doc, /24 word/, "guide records the words shown once at creation");
   assert.match(doc, /Back up before you fund/, "guide puts backup before funding");
@@ -45,11 +44,9 @@ test("recovery guide uses only help-verified wavecli commands", () => {
   assert.match(doc, /wavecli exit status/, "exit status follows the unroll");
   assert.match(doc, /wavecli wallet-sweep/, "wallet-sweep moves a landed sweep onward");
   assert.match(doc, /~\/\.yebente-signet\/wallet1\.pass/, "wallet 1 password file path is named");
-  assert.match(doc, /~\/\.yebente-signet\/wallet2\.pass/, "wallet 2 password file path is named");
   assert.match(doc, /0600/, "password files are mode 0600");
   assert.match(doc, /0700/, "data folders are mode 0700");
   assert.match(doc, /BRIDGE_W1_PASSWORD_FILE/, "bridge password file setting is named");
-  assert.match(doc, /BRIDGE_W2_PASSWORD_FILE/, "bridge password file setting is named");
   assert.doesNotMatch(doc, /--print-mnemonic-json/, "guide never asks for the machine mnemonic form");
 });
 

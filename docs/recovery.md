@@ -26,7 +26,6 @@ Data dirs in this repo:
 - Default for a new wallet: `~/.waved`, so the wallet database is
   at `~/.waved/data/signet/wallet.db` on Signet.
 - Wallet 1 (operator): `~/.yebente-signet/w1`.
-- Wallet 2 (operator): `~/.yebente-signet/w2`.
 
 The mnemonic on paper is the portable copy of the seed. The
 encrypted database in the data dir is the working copy. Neither
@@ -39,15 +38,14 @@ Passwords live in files only the owner holds. Setting names and
 paths only, never values, in chat, git, issues, or this repo:
 
 - Wallet 1: `~/.yebente-signet/wallet1.pass`, mode 0600.
-- Wallet 2: `~/.yebente-signet/wallet2.pass`, mode 0600.
 - Parent folder `~/.yebente-signet`: mode 0700.
 
-Modes on this machine check out: both password files are
+Modes on this machine check out: the password file is
 `rw-------`. Check yours with `ls -l` on the path. Never print
 the file contents to prove a backup worked.
 
 The bridge reads these files server side through
-`BRIDGE_W1_PASSWORD_FILE` and `BRIDGE_W2_PASSWORD_FILE`. No
+`BRIDGE_W1_PASSWORD_FILE`. No
 password prompt ever appears in the browser.
 
 ## Back up before you fund

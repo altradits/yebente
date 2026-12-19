@@ -118,8 +118,8 @@ page only.
 
 ## Multi-wallet bridge
 
-The localhost bridge serves two wallets by default: `wallet1`
-and `wallet2`. An operator may add more wallets with
+The localhost bridge serves one wallet by default: `wallet1`.
+An operator may add more wallets with
 `BRIDGE_WALLETS`, a comma-separated list of extra ids.
 Each extra wallet takes its own data dir, RPC address and
 password file from `BRIDGE_<ID>_DATADIR`, `BRIDGE_<ID>_RPC`
@@ -127,7 +127,7 @@ and `BRIDGE_<ID>_PASSWORD_FILE`. A bad list stops the
 server at startup. Balances stay isolated per wallet,
 because every bridge call runs `wavecli` with that
 wallet's own arguments. Display labels come from
-`BRIDGE_W1_LABEL`, `BRIDGE_W2_LABEL` and
+`BRIDGE_W1_LABEL` and
 `BRIDGE_<ID>_LABEL`, and a per-device name on the page
 wins over the bridge label. Labels are conveniences on
 one device only. They are never names on chain. The page
