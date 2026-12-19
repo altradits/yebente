@@ -2,9 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Ye₿ente Wavelength: self-custodial Bitcoin wallet</title>
 <meta name="description" content="Ye₿ente Wavelength wallet, stage v0.2 on Signet. Self-custodial: your keys stay on your device and no funds are held here.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="theme-color" content="#120e16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +31,8 @@
   a { color: var(--blush); }
   a:hover { color: var(--ivory); }
   :focus-visible { outline: 2px solid var(--purple-hover); outline-offset: 2px; }
-  .shell { width: min(100% - 2.5rem, 26.5rem); margin: 0 auto; }
+  .shell { width: min(100% - 2.5rem, 26.5rem); margin: 0 auto; height: var(--vvh, 100dvh); display: flex; flex-direction: column; }
+  main.wallet { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
   /* Header */
   .site-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0 0.9rem; border-bottom: 1px solid var(--line); }
@@ -174,6 +181,30 @@
   .tx-search input { width: 100%; box-sizing: border-box; min-height: 48px; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font: inherit; font-size: 16px; padding: 0.7rem 0.9rem; }
   :focus-visible { outline: 2px solid var(--blush); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* App screens: one full-screen step at a time, main holds Receive/Send only */
+  .screen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom) + 1rem); }
+  .screen[hidden] { display: none; }
+  #screen-home .balance-block { padding-top: clamp(3rem, 14dvh, 7rem); }
+  .btn { padding: 1.05rem 1.2rem; font-size: 1.12rem; border-radius: 18px; }
+  .back-btn { background: none; border: 0; color: var(--blush); font: inherit; font-size: 1rem; font-weight: 700; padding: 0.9rem 0 0.4rem; cursor: pointer; min-height: 44px; }
+  .sticky-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 0.7rem 0 calc(env(safe-area-inset-bottom) + 0.7rem); margin-top: 1rem; }
+  .big-choice { flex: 1; padding: 1rem 0.75rem; font-size: 1.05rem; min-height: 52px; }
+  .mode-btn { flex: 1; padding: 0.95rem 0.5rem; min-height: 52px; }
+  .screen input, .screen textarea { scroll-margin-top: 5rem; }
+  .amount-wrap input { font-size: 1.35rem; }
+  .icon-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--ivory); font: inherit; font-size: 1.1rem; cursor: pointer; }
+  .icon-btn:hover { background: rgba(248, 240, 231, 0.06); }
+  .icon-btn svg { width: 22px; height: 22px; }
+  #screen-language .lang-switcher button { min-height: 48px; padding: 0.5rem 1.1rem; font-size: 1rem; }
+  .menu-scrim { position: fixed; inset: 0; z-index: 70; border: 0; background: rgba(0, 0, 0, 0.55); }
+  .menu-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(80vw, 300px); z-index: 80; background: var(--surface); transform: translateX(-103%); visibility: hidden; transition: transform 0.25s ease, visibility 0.25s; display: flex; flex-direction: column; padding: 0.75rem 1.25rem calc(env(safe-area-inset-bottom) + 1rem); }
+  .menu-drawer.open { transform: none; visibility: visible; }
+  .menu-head { display: flex; justify-content: flex-end; }
+  .menu-items { display: flex; flex-direction: column; }
+  .menu-item { display: flex; align-items: center; width: 100%; min-height: 52px; padding: 1.05rem 0.25rem; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ivory); font: inherit; font-size: 1.12rem; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
+  .menu-foot { margin-top: auto; font-size: 0.85rem; color: var(--lilac); }
+  .menu-note { line-height: 1.5; }
 </style>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preload" href="/banana-yeti.ttf" as="font" type="font/ttf" crossorigin>
@@ -186,16 +217,12 @@
       <span class="wordmark">Ye<span class="btc">₿</span>ente</span>
     </div>
     <div class="header-tools">
-      
-      <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
-        <button type="button" data-lang="sw" aria-pressed="false" aria-label="Kiswahili">SW</button>
-        <button type="button" data-lang="am" aria-pressed="false" aria-label="አማርኛ">AM</button>
-      </div>
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu" data-i18n-aria="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
     </div>
   </header>
 
   <main class="wallet">
+  <section class="screen" id="screen-home">
     <section class="balance-block">
             <div class="balance-row">
         <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">— ₿</button>
@@ -206,25 +233,6 @@
       </div>
       <p class="wallet-status" id="balanceTag" aria-live="polite" data-i18n="noWalletConnected">No local wallet connected</p>
     </section>
-
-    <section class="panel" id="startCard" aria-labelledby="startTitle" hidden>
-      <h2 class="panel-title" id="startTitle" data-i18n="startTitle">Start here</h2>
-      <ol class="steps">
-        <li data-i18n="startStep1">Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.</li>
-        <li data-i18n="startStep2">Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.</li>
-        <li data-i18n="startStep3">Your keys stay on this device. Tap the balance to change the amount format.</li>
-      </ol>
-      <div class="row-btns">
-        <button type="button" class="mini-btn ghost" id="startDismiss" data-i18n="gotIt">Got it</button>
-      </div>
-    </section>
-
-    <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" data-i18n-aria="chooseWallet" hidden></div>
-    <div class="unlock-row" id="unlockRow" hidden>
-      <button type="button" class="mini-btn ghost" id="unlockBtn" data-i18n="unlockWallet">Unlock wallet</button>
-      <p class="mini-status" id="unlockStatus" aria-live="polite" hidden></p>
-    </div>
-
     <div class="actions" role="group" aria-label="Wallet actions">
       <button type="button" class="btn primary" id="recvBtn" disabled title="Connect the local wallet first">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
@@ -235,7 +243,6 @@
         <span data-i18n="send">Send</span>
       </button>
     </div>
-
     <section class="panel" id="connectPanel" aria-labelledby="connectTitle" hidden>
       <h2 class="panel-title" id="connectTitle" data-i18n="connectTitle">Connect your wallet</h2>
       <p class="panel-text" data-i18n="connectText">Receive and Send talk to a local bridge on your own machine, never to this hosted page. No keys or coins are held here.</p>
@@ -246,11 +253,13 @@
         <li data-i18n="connectStep3">Choose Connect again below.</li>
       </ol>
       <div class="row-btns">
-        <button type="button" class="mini-btn" id="connectBtn" data-i18n="connectAgain">Connect again</button>
+        <button type="button" class="mini-btn" id="connectBtn" data-i18n="connectAgain">Connect</button>
       </div>
       <p class="err" id="connectErr" role="alert" hidden></p>
     </section>
-
+  </section>
+  <section class="screen" id="screen-receive" hidden>
+    <button type="button" class="back-btn" data-go="home" data-from="receive" data-i18n="back">Back</button>
     <section class="panel" id="recvPanel" aria-labelledby="recvTitle" hidden>
       <h2 class="panel-title" id="recvTitle" data-i18n="receive">Receive</h2>
       <div class="field">
@@ -271,13 +280,13 @@
       <div id="recvLnurlBox" hidden>
         <p class="mini-status"><span data-i18n="lnurlLabel">Lightning address:</span> <span id="recvLnurlAddr"></span></p>
         <div class="row-btns">
-          <button type="button" class="mini-btn ghost" id="recvLnurlCopy" data-i18n="copyAddress">Copy address</button>
+          <button type="button" class="mini-btn ghost" id="recvLnurlCopy" data-i18n="copyAddress">Copy</button>
         </div>
         <p class="mini-status">Payments to this address land in the first wallet. This address only works where this bridge can be reached. A public address needs a public HTTPS host that stays online.</p>
       </div>
-      <div class="row-btns">
-        <button type="button" class="mini-btn" id="recvCreate" data-i18n="createInvoice">Create invoice</button>
-        <button type="button" class="mini-btn ghost" id="recvBoard" data-i18n="onchainAddress">On-chain address</button>
+      <div class="row-btns sticky-bar">
+        <button type="button" class="mini-btn big-choice" id="recvCreate" data-i18n="createInvoice">Create</button>
+        <button type="button" class="mini-btn ghost big-choice" id="recvBoard" data-i18n="onchainAddress">On-chain</button>
       </div>
       <label for="recvOut" id="recvOutLabel" hidden>Invoice</label>
       <textarea id="recvOut" rows="4" readonly hidden></textarea>
@@ -289,27 +298,44 @@
       <p class="mini-status" id="recvBoardNote" hidden data-i18n="recvBoardNote">On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.</p>
       <p class="mini-status" id="recvExpiry" hidden></p>
       <p class="err" id="recvErr" role="alert" hidden></p>
+    
+      <div class="row-btns"><button type="button" class="mini-btn ghost wide" id="recvDone" data-i18n="done">Done</button></div>
     </section>
-
+  </section>
+  <section class="screen" id="screen-send" hidden>
+    <button type="button" class="back-btn" data-go="home" data-from="send" data-i18n="back">Back</button>
     <section class="panel" id="sendPanel" aria-labelledby="sendTitle" hidden>
       <h2 class="panel-title" id="sendTitle" data-i18n="send">Send</h2>
       <div class="row-btns flush">
-        <button type="button" class="mini-btn ghost" id="scanBtn" data-i18n="scanInvoiceQr">Scan invoice QR</button>
-        <button type="button" class="mini-btn ghost" id="scanFileBtn" data-i18n="qrPhoto">QR photo</button>
+        <button type="button" class="mini-btn ghost mode-btn" id="scanBtn" data-i18n="scanInvoiceQr">Scan</button>
+        <button type="button" class="mini-btn ghost mode-btn" id="scanFileBtn" data-i18n="qrPhoto">Photo</button>
         <input type="file" id="scanFile" accept="image/*" hidden>
-        <button type="button" class="mini-btn ghost" id="sendPaste" data-i18n="paste">Paste</button>
+        <button type="button" class="mini-btn ghost mode-btn" id="sendPaste" data-i18n="paste">Paste</button>
         <button type="button" class="mini-btn ghost" id="scanTorchBtn" hidden data-i18n="light">Light</button>
         <label class="zoom-wrap" id="scanZoomWrap" hidden><span data-i18n="zoom">Zoom</span> <input id="scanZoom" type="range"></label>
       </div>
       <video id="scanVideo" class="scan-frame" playsinline muted hidden></video>
       <p class="mini-status" id="scanStatus" aria-live="polite" hidden></p>
-      <label class="toggle-row"><input type="checkbox" id="sendModeOnchain"> <span data-i18n="onchainInstead">On-chain address instead of invoice (cooperative exit)</span></label>
+      <label class="toggle-row"><input type="checkbox" id="sendModeOnchain"> <span data-i18n="onchainInstead">On-chain</span></label>
       <div class="field">
         <label for="sendInv" id="sendLabel" data-i18n="lightningInvoice">Lightning invoice</label>
         <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
       </div>
       <p class="mini-status" id="sendInvInfo" hidden></p>
-      <div id="sendAmtRow" class="field" hidden>
+    <div id="recentRow" class="field" hidden>
+        <label data-i18n="recentDestinations">Recent destinations</label>
+        <div class="quick-row" id="recentList" role="group" aria-label="Recent destinations" data-i18n-aria="recentDestinations"></div>
+      </div>
+    <div id="addrBookRow" class="field" hidden>
+        <label for="addrName" data-i18n="savedAddresses">Saved addresses</label>
+        <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above" data-i18n-placeholder="addrNamePlaceholder">
+        <div class="row-btns">
+          <button type="button" class="mini-btn ghost" id="addrSave" data-i18n="saveAddressAbove">Save</button>
+        </div>
+        <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses" data-i18n-aria="savedAddresses"></div>
+        <p class="mini-status" data-i18n="savedOnDevice">Saved on this device only.</p>
+      </div>
+    <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt" data-i18n="amount">Amount</label>
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix" id="sendAmtSuffix">₿</span></div>
         <div class="quick-row" id="sendQuick" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmounts">
@@ -320,21 +346,11 @@
           <button type="button" class="quick-chip" id="sendMax" data-i18n="max">Max</button>
         </div>
       </div>
-      <div id="recentRow" class="field" hidden>
-        <label data-i18n="recentDestinations">Recent destinations</label>
-        <div class="quick-row" id="recentList" role="group" aria-label="Recent destinations" data-i18n-aria="recentDestinations"></div>
-      </div>
-      <div id="addrBookRow" class="field" hidden>
-        <label for="addrName" data-i18n="savedAddresses">Saved addresses</label>
-        <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above" data-i18n-placeholder="addrNamePlaceholder">
-        <div class="row-btns">
-          <button type="button" class="mini-btn ghost" id="addrSave" data-i18n="saveAddressAbove">Save address above</button>
-        </div>
-        <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses" data-i18n-aria="savedAddresses"></div>
-        <p class="mini-status" data-i18n="savedOnDevice">Saved on this device only.</p>
-      </div>
-      <div class="row-btns">
-        <button type="button" class="mini-btn wide" id="sendPay" data-i18n="reviewPayment">Review payment</button>
+      
+      
+      
+      <div class="row-btns sticky-bar">
+        <button type="button" class="mini-btn wide" id="sendPay" data-i18n="reviewPayment">Review</button>
       </div>
       <div class="confirm-box" id="sendConfirm" hidden role="group" aria-label="Confirm payment" data-i18n-aria="confirmPaymentGroup">
         <dl class="confirm-rows">
@@ -345,14 +361,18 @@
         </dl>
         <p class="mini-status" id="cfRail" hidden></p>
         <div class="row-btns">
-          <button type="button" class="mini-btn wide" id="sendConfirmBtn" data-i18n="confirmAndPay">Confirm and pay</button>
+          <button type="button" class="mini-btn wide" id="sendConfirmBtn" data-i18n="confirmAndPay">Confirm</button>
           <button type="button" class="mini-btn ghost" id="sendCancelBtn" data-i18n="cancel">Cancel</button>
         </div>
       </div>
       <p class="ok-line" id="sendResult" role="status" aria-live="polite" hidden></p>
       <p class="err" id="sendErr" role="alert" hidden></p>
+    
+      <div class="row-btns"><button type="button" class="mini-btn ghost wide" id="sendDone" data-i18n="done">Done</button></div>
     </section>
-
+  </section>
+  <section class="screen" id="screen-activity" hidden>
+    <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
     <section class="listing" aria-labelledby="activityHeading">
       <h2 id="activityHeading" data-i18n="activity">Activity</h2>
       <div class="tx-tools" role="group" aria-label="Filter activity" data-i18n-aria="filterActivity">
@@ -362,7 +382,7 @@
         <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false" data-i18n="exits">Exits</button>
         <span class="tx-spacer"></span>
         <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh" data-i18n="refresh">Refresh</button>
-        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv" data-i18n-title="exportTitle">Export CSV</button>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv" data-i18n-title="exportTitle">Export</button>
       </div>
       <div class="tx-search">
         <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria">
@@ -375,10 +395,12 @@
       </div>
       <ul class="activity-list" id="activityList" hidden></ul>
       <div class="row-btns" id="activityMoreRow" hidden>
-        <button type="button" class="mini-btn ghost" id="activityMore" data-i18n="showMore">Show more</button>
+        <button type="button" class="mini-btn ghost" id="activityMore" data-i18n="showMore">More</button>
       </div>
     </section>
-
+  </section>
+  <section class="screen" id="screen-questions" hidden>
+    <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
     <section class="listing" aria-labelledby="questionsHeading">
       <h2 id="questionsHeading" data-i18n="questions">Questions</h2>
       <details>
@@ -422,10 +444,12 @@
         <p>The <a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md">setup guide</a> in the project repository explains every step. For support beyond the guide, use the <a href="https://altradits.com/contact">Altradits contact page</a>. A person answers. There are no ticket accounts and no automatic replies. One maintainer answers today, so there is no set reply time yet. Never send a seed phrase, password, private key, or bridge token. Send only the page section, the exact error text, and the time.</p>
       </details>
     </section>
-
+  </section>
+  <section class="screen" id="screen-fees" hidden>
+    <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
     <section class="listing" aria-labelledby="feesHeading">
       <h2 id="feesHeading" data-i18n="fees">Fees</h2>
-      <p class="section-note"><span data-i18n="feesNote1">Total cost shown before sending. Uses</span> <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol" data-i18n-alt="wavelengthSymbol"> <span data-i18n="feesNote2">Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.</span></p>
+      <p class="section-note"><img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol" data-i18n-alt="wavelengthSymbol"></p>
       <div class="fees">
         <div class="row"><span class="k" data-i18n="feesTotalClientCost">Total client cost</span><span class="v" data-i18n="cappedAt1">capped at 1%</span></div>
         <div class="row"><span class="k" data-i18n="wavelengthRailFee">Wavelength rail fee</span><span class="v plain" data-i18n="railFeeValue">0.25% as quoted today</span></div>
@@ -436,12 +460,42 @@
         <div class="row"><span class="k" data-i18n="onchainMiningFee">On-chain mining fee</span><span class="v plain" data-i18n="miningFeeValue">Quoted before sending, not capped</span></div>
       </div>
     </section>
-  </main>
+  </section>
+  <section class="screen" id="screen-wallet" hidden>
+    <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
+    <div class="switcher" id="walletSwitcher" role="group" aria-label="Choose wallet" data-i18n-aria="chooseWallet" hidden></div>
+    <div class="unlock-row" id="unlockRow" hidden>
+      <button type="button" class="mini-btn ghost" id="unlockBtn" data-i18n="unlockWallet">Unlock</button>
+      <p class="mini-status" id="unlockStatus" aria-live="polite" hidden></p>
+    </div>
+  </section>
+  <section class="screen" id="screen-language" hidden>
+    <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
+    <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+        <button type="button" data-lang="sw" aria-pressed="false" aria-label="Kiswahili">SW</button>
+        <button type="button" data-lang="am" aria-pressed="false" aria-label="አማርኛ">AM</button>
+      </div>
+  </section>
+</main>
 
-  <footer>
-    <p>Built for a small private circle in Ethiopia and Kenya. Not a public launch. Users own their keys.</p>
-    <p>Follow the stages in the <a href="https://github.com/altradits/yebente">project repository</a> · <a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md">setup guide</a>. Support this work on <a href="https://altradits.com/">altradits.com</a>.</p>
-  </footer>
+  <aside class="menu-drawer" id="menuDrawer">
+  <div class="menu-head"><button type="button" class="icon-btn" id="menuClose" aria-label="Close" data-i18n-aria="close">✕</button></div>
+  <nav class="menu-items" aria-label="Menu">
+    <button type="button" class="menu-item" data-go="wallet" data-i18n="menuWallet">Wallet</button>
+    <button type="button" class="menu-item" data-go="activity" data-i18n="activity">Activity</button>
+    <button type="button" class="menu-item" data-go="fees" data-i18n="fees">Fees</button>
+    <button type="button" class="menu-item" data-go="questions" data-i18n="questions">Questions</button>
+    <button type="button" class="menu-item" data-go="language" data-i18n="menuLanguage">Language</button>
+    <button type="button" class="menu-item" id="installBtn" data-i18n="install" hidden>Install</button>
+    <a class="menu-item" href="https://altradits.com/contact" data-i18n="support">Support</a>
+  </nav>
+  <div class="menu-foot">
+    <p class="menu-note">Built for a small private circle in Ethiopia and Kenya. Not a public launch. Users own their keys.</p>
+    <p><a href="https://github.com/altradits/yebente" data-i18n="code">Code</a><span aria-hidden="true"> · </span><a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md" data-i18n="guide">Guide</a><span aria-hidden="true"> · </span><a href="https://altradits.com/" data-i18n="site">Altradits</a></p>
+  </div>
+</aside>
+<button type="button" class="menu-scrim" id="menuScrim" aria-label="Close menu" data-i18n-aria="menu" hidden></button>
 </div>
 
 <script>
@@ -455,48 +509,43 @@
       activity: "Activity",
       questions: "Questions",
       fees: "Fees",
-      startTitle: "Start here",
-      startStep1: "Receive: make a Lightning invoice for Wavelength or Lightning senders, or share an on-chain address for regular bitcoin wallets.",
-      startStep2: "Send: scan a QR code, use a QR photo, paste, or pick a recent address. Review the fee before you confirm.",
-      startStep3: "Your keys stay on this device. Tap the balance to change the amount format.",
-      gotIt: "Got it",
       wallet1: "Wallet 1",
       wallet2: "Wallet 2",
-      unlockWallet: "Unlock wallet",
+      unlockWallet: "Unlock",
       connectTitle: "Connect your wallet",
       connectText: "Receive and Send talk to a local bridge on your machine, never to this hosted page. No keys or coins are held here.",
       connectStep1: "Start the bridge in the project folder.",
       connectStep2: "Open the localhost address it prints.",
       connectStep3: "Choose Connect again below.",
-      connectAgain: "Connect again",
+      connectAgain: "Connect",
       amount: "Amount",
       memo: "Memo",
       optional: "(optional)",
       recvNote: "Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.",
-      createInvoice: "Create invoice",
-      onchainAddress: "On-chain address",
+      createInvoice: "Create",
+      onchainAddress: "On-chain",
       copy: "Copy",
       recvBoardNote: "On-chain receives board through a round. The operator fee is deducted when the round seals, and Activity shows the exact fee.",
-      scanInvoiceQr: "Scan invoice QR",
+      scanInvoiceQr: "Scan",
       stopScanning: "Stop scanning",
-      qrPhoto: "QR photo",
+      qrPhoto: "Photo",
       paste: "Paste",
       light: "Light",
       zoom: "Zoom",
-      onchainInstead: "On-chain address instead of invoice (cooperative exit)",
+      onchainInstead: "On-chain",
       lightningInvoice: "Lightning invoice",
       max: "Max",
       recentDestinations: "Recent destinations",
       savedAddresses: "Saved addresses",
-      saveAddressAbove: "Save address above",
+      saveAddressAbove: "Save",
       savedOnDevice: "Saved on this device only.",
-      reviewPayment: "Review payment",
+      reviewPayment: "Review",
       reviewOnchain: "Review on-chain send",
       networkFee: "Network fee",
       miningFee: "Mining fee",
       serviceFeeYe: "Ye₿ente service fee",
       total: "Total",
-      confirmAndPay: "Confirm and pay",
+      confirmAndPay: "Confirm",
       confirmAndExit: "Confirm and exit on-chain",
       cancel: "Cancel",
       filterAll: "All",
@@ -504,22 +553,20 @@
       sentChip: "Sent",
       exits: "Exits",
       refresh: "Refresh",
-      exportCsv: "Export CSV",
+      exportCsv: "Export",
       nothingYet: "Nothing yet",
       nothingYetText: "Your first testnet receipt will appear here in stage v0.2.",
       noMatches: "No matches",
       noMatchesText: "Nothing matches this search yet.",
       nothingHere: "Nothing here",
       nothingHereText: "No transactions match this filter yet.",
-      showMore: "Show more",
+      showMore: "More",
       q1: "What does sending cost?",
       q2: "Who holds my keys?",
       q3: "How do coins become shillings?",
       q4: "What does getting coins out cost?",
       q5: "Is this real money?",
       q6: "Where do I get help?",
-      feesNote1: "Total cost shown before sending. Uses",
-      feesNote2: "Wavelength. On-chain mining fees are separate. They are fixed per transaction, quoted before sending, and not capped.",
       feesTotalClientCost: "Total client cost",
       cappedAt1: "capped at 1%",
       wavelengthRailFee: "Wavelength rail fee",
@@ -537,7 +584,7 @@
       quickAmounts: "Quick amounts",
       recvMemoPlaceholder: "testnet receipt",
       lnurlLabel: "Lightning address:",
-      copyAddress: "Copy address",
+      copyAddress: "Copy",
       invoiceQr: "Invoice QR code",
       addrNamePlaceholder: "Name for the address above",
       searchPlaceholder: "Search memo, amount, reference",
@@ -630,6 +677,18 @@
       errUnreadable: "That invoice could not be read. Ask the sender for a fresh one",
       balanceWord: "Balance",
       switchUnitsSentence: "Switch amount format"
+,
+      back: "Back",
+      done: "Done",
+      menu: "Menu",
+      close: "Close",
+      menuWallet: "Wallet",
+      menuLanguage: "Language",
+      install: "Install",
+      support: "Support",
+      code: "Code",
+      guide: "Guide",
+      site: "Altradits",
     },
     sw: {
       receive: "Pokea",
@@ -637,48 +696,43 @@
       activity: "Shughuli",
       questions: "Maswali",
       fees: "Ada",
-      startTitle: "Anza hapa",
-      startStep1: "Pokea: tengeneza ankara ya Lightning kwa watumaji wa Wavelength au Lightning, au shiriki anwani ya on-chain kwa wallet za kawaida za bitcoin.",
-      startStep2: "Tuma: changa msimbo wa QR, tumia picha ya QR, bandika, au chagua anwani ya karibuni. Kagua ada kabla ya kuthibitisha.",
-      startStep3: "Funguo zako hubaki kwenye kifaa hiki. Gusa salio kubadilisha umbo la kiasi.",
-      gotIt: "Sawa",
       wallet1: "Wallet 1",
       wallet2: "Wallet 2",
-      unlockWallet: "Fungua wallet",
+      unlockWallet: "Fungua",
       connectTitle: "Unganisha wallet yako",
       connectText: "Pokea na Tuma huzungumza na bridge ya ndani kwenye mashine yako, kamwe sio ukurasa huu wa mtandaoni. Hakuna funguo wala sarafu zinazoshikiliwa hapa.",
       connectStep1: "Anzisha bridge kwenye folda ya mradi.",
       connectStep2: "Fungua anwani ya localhost inayochapishwa.",
       connectStep3: "Chagua Unganisha tena hapa chini.",
-      connectAgain: "Unganisha tena",
+      connectAgain: "Unganisha",
       amount: "Kiasi",
       memo: "Maelezo",
       optional: "(hiari)",
       recvNote: "Ankara ya Lightning inafaa kwa mtumaji mwenye wallet ya Wavelength au Lightning. Inaelekea moja kwa moja kwenye salio lako. Anwani ya on-chain inafaa kwa mtumaji mwenye wallet ya kawaida ya bitcoin. Inafika on-chain kwanza, kisha inaingia kwenye salio lako.",
-      createInvoice: "Tengeneza ankara",
-      onchainAddress: "Anwani ya on-chain",
+      createInvoice: "Tengeneza",
+      onchainAddress: "On-chain",
       copy: "Nakili",
       recvBoardNote: "Upokeaji wa on-chain huingia kupitia raundi. Ada ya opereta hupunguzwa raundi inapotimia, na Shughuli huonyesha ada kamili.",
-      scanInvoiceQr: "Changa QR ya ankara",
+      scanInvoiceQr: "Changanua",
       stopScanning: "Simamisha kuchanga",
-      qrPhoto: "Picha ya QR",
+      qrPhoto: "Picha",
       paste: "Bandika",
       light: "Taa",
       zoom: "Kuza",
-      onchainInstead: "Anwani ya on-chain badala ya ankara (kutoka kwa ushirikiano)",
+      onchainInstead: "On-chain",
       lightningInvoice: "Ankara ya Lightning",
       max: "Upeo",
       recentDestinations: "Anwani za karibuni",
       savedAddresses: "Anwani zilizohifadhiwa",
-      saveAddressAbove: "Hifadhi anwani iliyo hapo juu",
+      saveAddressAbove: "Hifadhi",
       savedOnDevice: "Imehifadhiwa kwenye kifaa hiki tu.",
-      reviewPayment: "Kagua malipo",
+      reviewPayment: "Kagua",
       reviewOnchain: "Kagua utumaji wa on-chain",
       networkFee: "Ada ya mtandao",
       miningFee: "Ada ya uchimbaji",
       serviceFeeYe: "Ada ya huduma ya Ye₿ente",
       total: "Jumla",
-      confirmAndPay: "Thibitisha na ulipe",
+      confirmAndPay: "Thibitisha",
       confirmAndExit: "Thibitisha na ondoka on-chain",
       cancel: "Ghairi",
       filterAll: "Yote",
@@ -686,22 +740,20 @@
       sentChip: "Imetumwa",
       exits: "Kutoka",
       refresh: "Fanya upya",
-      exportCsv: "Hamisha CSV",
+      exportCsv: "Hamisha",
       nothingYet: "Hakuna bado",
       nothingYetText: "Mapokezi yako ya kwanza ya testnet yataonekana hapa katika awamu v0.2.",
       noMatches: "Hakuna inayofanana",
       noMatchesText: "Hakuna kinachofanana na utafutaji huu bado.",
       nothingHere: "Hakuna hapa",
       nothingHereText: "Hakuna miamala inayofanana na kichujio hiki bado.",
-      showMore: "Onyesha zaidi",
+      showMore: "Zaidi",
       q1: "Gharama ya kutuma ni ipi?",
       q2: "Nani hushikilia funguo zangu?",
       q3: "Sarafu hubadilishwaje kuwa shilingi?",
       q4: "Kutoa sarafu nje kunagharimu kiasi gani?",
       q5: "Hii ni pesa halisi?",
       q6: "Nitapata msaada wapi?",
-      feesNote1: "Gharama ya jumla inaonyeshwa kabla ya kutuma. Inatumia",
-      feesNote2: "Wavelength. Ada za uchimbaji wa on-chain ni tofauti. Zinawekwa kwa kila muamala, zinatajwa kabla ya kutuma, na hazina kikomo.",
       feesTotalClientCost: "Gharama ya jumla ya mteja",
       cappedAt1: "imewekewa kikomo cha 1%",
       wavelengthRailFee: "Ada ya Wavelength",
@@ -719,7 +771,7 @@
       quickAmounts: "Kiasi cha haraka",
       recvMemoPlaceholder: "risiti ya testnet",
       lnurlLabel: "Anwani ya Lightning:",
-      copyAddress: "Nakili anwani",
+      copyAddress: "Nakili",
       invoiceQr: "QR ya ankara",
       addrNamePlaceholder: "Jina la anwani iliyo hapo juu",
       searchPlaceholder: "Tafuta maelezo, kiasi, rejea",
@@ -812,6 +864,18 @@
       errUnreadable: "Ankara hiyo haikusomeka. Omba mtumaji ankara mpya",
       balanceWord: "Salio",
       switchUnitsSentence: "Badilisha umbo la kiasi"
+,
+      back: "Rudi",
+      done: "Sawa",
+      menu: "Menyu",
+      close: "Funga",
+      menuWallet: "Wiketi",
+      menuLanguage: "Lugha",
+      install: "Sakinisha",
+      support: "Msaada",
+      code: "Msimbo",
+      guide: "Mwongozo",
+      site: "Altradits",
     },
     am: {
       receive: "ተቀበል",
@@ -819,48 +883,43 @@
       activity: "እንቅስቃሴ",
       questions: "ጥያቄዎች",
       fees: "ክፍያ",
-      startTitle: "እዚህ ጀምር",
-      startStep1: "ተቀበል፦ ለ Wavelength ወይም Lightning ላኪዎች የ Lightning ደረሰኝ ያዘጋጁ፤ ለመደበኛ የቢትኮይን ዌሌቶች ደግሞ የኦን-ቼይን አድራሻ ያጋሩ።",
-      startStep2: "ላክ፦ የ QR ኮድን ቃኝ፤ ወይም የ QR ፎቶ፤ ወይም ለጥፍ፤ ወይም የቅርብ ጊዜ አድራሻን ምረጥ። ከማረጋገጥዎ በፊት ክፍያውን ተመልከት።",
-      startStep3: "ቁልፎችዎ በመሳሪያዎ ላይ ይቆያሉ። የመጠን ቅርጸት ለመቀየር ሂሳብ ቀሪውን ይመቱ።",
-      gotIt: "ተረድተናል",
       wallet1: "ዌሌት 1",
       wallet2: "ዌሌት 2",
-      unlockWallet: "ዌሌቱን ክፈት",
+      unlockWallet: "ክፈት",
       connectTitle: "ዌሌትዎን ያገናኙ",
       connectText: "ተቀበል እና ላክ በመሳሪያዎ ላይ ካለው የአካባቢ ድልድይ ጋር ይወያያሉ፤ ከዚህ ድህረ ገጽ ጋር ደግሞ አይወያዩም። እዚህ ላይ ቁልፎችም ሳንቲምም አይይዙም።",
       connectStep1: "ድልድዩን በፕሮጀክቱ ማህደር ውስጥ ጀምር።",
       connectStep2: "የሚያሳየውን የ localhost አድራሻ ክፈት።",
       connectStep3: "ከዚህ በታች እንደገና ያገናኙን ምረጥ።",
-      connectAgain: "እንደገና ያገናኙ",
+      connectAgain: "አገናኝ",
       amount: "መጠን",
       memo: "ማስታወሻ",
       optional: "(አማራጭ)",
       recvNote: "የ Lightning ደረሰኝ ለ Wavelength ወይም Lightning ዌሌት ላኪ ይስማማል። በቀጥታ ወደ ሂሳብ ቀሪዎ ይገባል። የኦን-ቼይን አድራሻ ለመደበኛ የቢትኮይን ዌሌት ላኪ ይስማማል። በመጀመሪያ በኦን-ቼይን ላይ ይገባል፤ ከዚያ ወደ ሂሳብ ቀሪዎ ይታተማል።",
-      createInvoice: "ደረሰኝ ያዘጋጁ",
-      onchainAddress: "የኦን-ቼይን አድራሻ",
+      createInvoice: "ፍጠር",
+      onchainAddress: "ኦን-ቼይን",
       copy: "ቅዳ",
       recvBoardNote: "በኦን-ቼይን የሚቀበለው በዙር አማካኝነት ይመጣል። ዙሩ ሲጠናቀቅ የኦፕሬተር ክፍያ ይቀንሳል፤ ትክክለኛው ክፍያ በእንቅስቃሴ ክፍል ይታያል።",
-      scanInvoiceQr: "የደረሰኝ QRን ቃኝ",
+      scanInvoiceQr: "ቃኝ",
       stopScanning: "ቃኙን አቁም",
-      qrPhoto: "የ QR ፎቶ",
+      qrPhoto: "ፎቶ",
       paste: "ለጥፍ",
       light: "መብራት",
       zoom: "አጉላ",
-      onchainInstead: "ከደረሰኙ ይልቅ የኦን-ቼይን አድራሻ (በጋራ መውጣት)",
+      onchainInstead: "ኦን-ቼይን",
       lightningInvoice: "የ Lightning ደረሰኝ",
       max: "ከፍተኛ",
       recentDestinations: "የቅርብ ጊዜ መዳረሻዎች",
       savedAddresses: "የተቀመጡ አድራሻዎች",
-      saveAddressAbove: "ከላይ ያለውን አድራሻ አስቀምጥ",
+      saveAddressAbove: "አስቀምጥ",
       savedOnDevice: "በመሳሪያዎ ላይ ብቻ ተቀምጧል።",
-      reviewPayment: "ክፍያውን ተመልከት",
+      reviewPayment: "ግምገማ",
       reviewOnchain: "የኦን-ቼይን ላክን ተመልከት",
       networkFee: "የአውታረ መረብ ክፍያ",
       miningFee: "የማዕድን ክፍያ",
       serviceFeeYe: "የ Ye₿ente የአገልግሎት ክፍያ",
       total: "ጠቅላላ",
-      confirmAndPay: "አረጋግጥና ክፈል",
+      confirmAndPay: "አረጋግጥ",
       confirmAndExit: "አረጋግጥና በኦን-ቼይን ውጣ",
       cancel: "ሰርዝ",
       filterAll: "ሁሉም",
@@ -868,22 +927,20 @@
       sentChip: "ተልኳል",
       exits: "መውጫዎች",
       refresh: "እንደገና አድስ",
-      exportCsv: "CSV ወደ ውጭ ላክ",
+      exportCsv: "ላክ",
       nothingYet: "እስካሁን ምንም የለም",
       nothingYetText: "የመጀመሪያዎ የ testnet መቀበያ እዚህ ላይ በደረጃ v0.2 ይታያል።",
       noMatches: "የሚዛመድ የለም",
       noMatchesText: "ከዚህ ፍለጋ ጋር የሚዛመድ ነገር ገና የለም።",
       nothingHere: "እዚህ ምንም የለም",
       nothingHereText: "ከዚህ ማጣሪያ ጋር የሚዛመድ ግብይት ገና የለም።",
-      showMore: "ተጨማሪ አሳይ",
+      showMore: "ተጨማሪ",
       q1: "መላክ ስንት ይጠይቃል?",
       q2: "ቁልፎቼን ማን ይዟል?",
       q3: "ሳንቲሞች እንዴት ወደ ሽሊንግ ይለወጣሉ?",
       q4: "ሳንቲሞችን ማውጣት ስንት ይጠይቃል?",
       q5: "ይህ እውነተኛ ገንዘብ ነው?",
       q6: "እርዳታ ከየት አገኛለሁ?",
-      feesNote1: "ጠቅላላ ወጪ ከመላኩ በፊት ይታያል። የሚጠቀመው",
-      feesNote2: "Wavelength። የኦን-ቼይን የማዕድን ክፍያዎች ለየብቻ ናቸው። ለእያንዳንዱ ግብይት ይቀመጣሉ፤ ከመላኩ በፊት ይገለጻሉ፤ ወሰን የላቸውም።",
       feesTotalClientCost: "ጠቅላላ የደንበኛ ወጪ",
       cappedAt1: "በ1% የተገደበ",
       wavelengthRailFee: "የ Wavelength ክፍያ",
@@ -901,7 +958,7 @@
       quickAmounts: "ፈጣን መጠኖች",
       recvMemoPlaceholder: "የ testnet ደረሰኝ",
       lnurlLabel: "የ Lightning አድራሻ:",
-      copyAddress: "አድራሻውን ቅዳ",
+      copyAddress: "ቅዳ",
       invoiceQr: "የደረሰኝ QR ኮድ",
       addrNamePlaceholder: "ከላይ ያለው የአድራሻ ስም",
       searchPlaceholder: "ማስታወሻ፣ መጠን፣ ማጣቀሻ ፍለጋ",
@@ -994,6 +1051,18 @@
       errUnreadable: "ይህ ደረሰኝ ማንበብ አልተቻለም። ከላኪው አዲስ ደረሰኝ ጠይቅ",
       balanceWord: "ሂሳብ ቀሪ",
       switchUnitsSentence: "የመጠን ቅርጸት ቀይር"
+,
+      back: "ተመለስ",
+      done: "ጨርስ",
+      menu: "ሜኑ",
+      close: "ዝጋ",
+      menuWallet: "ኪስ",
+      menuLanguage: "ቋንቋ",
+      install: "ጫን",
+      support: "ድጋፍ",
+      code: "ኮድ",
+      guide: "መመሪያ",
+      site: "Altradits",
     }
   };
   var LANGS = ["en", "sw", "am"];
@@ -1139,15 +1208,8 @@
   });
   try {
     if (!localStorage.getItem("yebente-started")) {
-      var startCard = document.getElementById("startCard");
-      if (startCard) startCard.hidden = false;
     }
   } catch (e) { /* Storage unavailable: card stays hidden. */ }
-  var startDismiss = document.getElementById("startDismiss");
-  if (startDismiss) startDismiss.addEventListener("click", function () {
-    try { localStorage.setItem("yebente-started", "1"); } catch (e) { /* Dismiss lasts this visit. */ }
-    document.getElementById("startCard").hidden = true;
-  });
   var TEXT_SIZES = [100, 115, 130];
   var textIdx = 0;
   try {
@@ -1663,8 +1725,8 @@
         });
       }
     } catch (e) { /* Storage unavailable: the first wallet stays the default. */ }
-    rb.addEventListener("click", function () { recvPanel.hidden = !recvPanel.hidden; if (!recvPanel.hidden) { sendPanel.hidden = true; stopScan(); document.getElementById("recvAmt").focus(); } });
-    sb.addEventListener("click", function () { sendPanel.hidden = !sendPanel.hidden; if (!sendPanel.hidden) { recvPanel.hidden = true; document.getElementById("sendInv").focus(); } else stopScan(); });
+    rb.addEventListener("click", function () { if (window.showScreen) window.showScreen("receive"); recvPanel.hidden = false; sendPanel.hidden = true; stopScan(); });
+    sb.addEventListener("click", function () { if (window.showScreen) window.showScreen("send"); sendPanel.hidden = false; recvPanel.hidden = true; });
 
     document.getElementById("unlockBtn").addEventListener("click", async function () {
       var statusEl = document.getElementById("unlockStatus");
@@ -2501,6 +2563,75 @@
     setTimeout(function () { btn.disabled = false; }, 1200);
   });
   boot();
+
+  // App screens: one full-screen step at a time; the menu holds everything else.
+  var YE_SCREENS = ["home", "receive", "send", "activity", "questions", "fees", "wallet", "language"];
+  window.showScreen = function (name) {
+    YE_SCREENS.forEach(function (s) { var el = document.getElementById("screen-" + s); if (el) el.hidden = s !== name; });
+    window.yeCloseMenu();
+    var scr = document.getElementById("screen-" + name); if (scr) scr.scrollTop = 0;
+  };
+  var yeDrawer = document.getElementById("menuDrawer"), yeScrim = document.getElementById("menuScrim");
+  function yeOpenMenu() { if (yeDrawer) yeDrawer.classList.add("open"); if (yeScrim) yeScrim.hidden = false; }
+  window.yeCloseMenu = function () { if (yeDrawer) yeDrawer.classList.remove("open"); if (yeScrim) yeScrim.hidden = true; };
+  var yeMenuBtn = document.getElementById("menuBtn"); if (yeMenuBtn) yeMenuBtn.addEventListener("click", yeOpenMenu);
+  var yeMenuClose = document.getElementById("menuClose"); if (yeMenuClose) yeMenuClose.addEventListener("click", window.yeCloseMenu);
+  if (yeScrim) yeScrim.addEventListener("click", window.yeCloseMenu);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") window.yeCloseMenu(); });
+  function yeStopCam() {
+    try { if (typeof stopScan === "function") stopScan(); } catch (err) {}
+    var v = document.getElementById("scanVideo"), b = document.getElementById("scanBtn");
+    if (v && !v.hidden && b) b.click();
+  }
+  document.querySelectorAll("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var from = b.getAttribute("data-from");
+      if (from === "receive") { var rp = document.getElementById("recvPanel"); if (rp) rp.hidden = true; }
+      if (from === "send") {
+        var cc = document.getElementById("sendConfirm");
+        if (cc && !cc.hidden) { var cb = document.getElementById("sendCancelBtn"); if (cb) cb.click(); }
+        yeStopCam();
+        var sp = document.getElementById("sendPanel"); if (sp) sp.hidden = true;
+      }
+      window.showScreen(b.getAttribute("data-go"));
+    });
+  });
+  var yeRecvDone = document.getElementById("recvDone");
+  if (yeRecvDone) yeRecvDone.addEventListener("click", function () { var rp = document.getElementById("recvPanel"); if (rp) rp.hidden = true; window.showScreen("home"); });
+  var yeSendDone = document.getElementById("sendDone");
+  if (yeSendDone) yeSendDone.addEventListener("click", function () { yeStopCam(); var sp = document.getElementById("sendPanel"); if (sp) sp.hidden = true; window.showScreen("home"); });
+  // Keyboard: keep the focused field visible above the onscreen keyboard.
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) {
+      setTimeout(function () { try { t.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (err) {} }, 350);
+    }
+  });
+  // Viewport height follows the keyboard so sticky actions ride above it.
+  function yeFitVvh() {
+    var vv = window.visualViewport;
+    document.documentElement.style.setProperty("--vvh", (vv ? vv.height : window.innerHeight) + "px");
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", yeFitVvh); window.visualViewport.addEventListener("scroll", yeFitVvh); }
+  window.addEventListener("resize", yeFitVvh);
+  yeFitVvh();
+  // Installable from the browser: service worker + install prompt.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+  }
+  var yeDeferredInstall = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    yeDeferredInstall = e;
+    var ib = document.getElementById("installBtn"); if (ib) ib.hidden = false;
+  });
+  var yeInstallBtn = document.getElementById("installBtn");
+  if (yeInstallBtn) yeInstallBtn.addEventListener("click", function () {
+    if (!yeDeferredInstall) return;
+    yeDeferredInstall.prompt();
+    yeDeferredInstall.userChoice.then(function () { yeDeferredInstall = null; yeInstallBtn.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () { var ib = document.getElementById("installBtn"); if (ib) ib.hidden = true; });
 </script>
 </body>
 </html>
