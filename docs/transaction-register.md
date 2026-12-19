@@ -305,6 +305,36 @@ the tree fees alone, and at what fee rate does a VTXO of this
 size turn economical? Gate #3 stays open until a sweep
 actually lands.
 
+UI batch checks (2026-12-19, local EAT): the wallet page gained
+the send fee preview and confirmation step, the sats/BTC balance
+toggle, activity filter chips with CSV export, and the real
+YeBente logo in the header. One real payment ran through the new
+confirmation flow:
+
+| Time | Amount | Direction | Via | Payment hash |
+|---|---|---|---|---|
+| 05:41:44 | 1,000 sats | W2 → W1 (operator) | Bridge (preview, then confirm) | `78d06cb539fecde104f4175370944eae0813713552d2742fc514d0d82944cbc4` |
+
+COMPLETE on both sides (RECV 05:41:34, SEND 05:41:44), fee 0 sats,
+in-Ark, memo "ui-check". The daemon dry run quoted amount 1,000,
+fee 0, total 1,000 before dispatch. Balances after: wallet 1
+confirmed 1,000 sats, wallet 2 confirmed 74,779 sats, nothing
+pending either way.
+
+Unpaid invoices created during the same checks. No funds moved:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 05:34:42 | Wallet 2 | dry-run probe | `88816350c0efd3ab9f1805804c019e9b3a1c0223dcfcb77c78ed263e1c6e71ae` |
+| 05:39:32 | Wallet 1 | ui-check | `16ca33591c65d146ab4c66d76ccea64f305668d5885dfe375b938b44fd461a84` |
+| 05:39:56 | Wallet 1 | ui-check | `e766b3d9de12dbbdda29d2a85823a58b7c408c64b4742c889fbbf8a8855499bc` |
+| 05:42:55 | Wallet 1 | confirm-check | `a81e8872c1082bfc49a59c34c9777470fce3fe450217d4d0c13a583589bec374` |
+| 05:43:26 | Wallet 1 | confirm-check | `a3381519b5cfe30d693fc53426158e18b49d6cdda5015a5c03a5b1a9e3680d2d` |
+| 05:43:52 | Wallet 1 | confirm-check | `af4c81e06020557643147f89ac8897b952796144ba1fe2f78f96bacaa7ea8b5d` |
+| 05:44:35 | Wallet 1 | uri-check | `43ffbedeb1e0887ad371eb6ad3cb88a20146edf3b0c48900dce5c20b038dba9e` |
+
+All PENDING, none paid.
+
 Batch 4 checks (2026-12-19, local EAT): activity details gained
 copy buttons for the full address, transaction, VTXO, and entry
 references, and Receive gained an amount echo. No payment ran.

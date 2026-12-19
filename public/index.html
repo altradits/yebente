@@ -30,6 +30,7 @@
   .site-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0 0.9rem; border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 0.55rem; }
   .brand img { width: 30px; height: 30px; }
+  .brand .brand-logo { width: 40px; height: 40px; border-radius: 24%; }
   .wordmark { font-family: "Banana Yeti", "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: 0.01em; }
   .wordmark .btc { color: var(--blush); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 800; font-size: 24px; padding: 0 1px; }
   .pill { font-size: 0.72rem; font-weight: 600; color: var(--blush); border: 1px solid rgba(118, 54, 152, 0.5); border-radius: 999px; padding: 0.28rem 0.65rem; white-space: nowrap; }
@@ -38,7 +39,7 @@
   .balance-block { text-align: center; padding: 2.2rem 0 1.5rem; }
   .balance-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--lilac); }
   .balance-row { display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
-  .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; }
+  .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
   .eye-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--lilac); cursor: pointer; }
   .eye-btn:hover { color: var(--ivory); background: rgba(248, 240, 231, 0.06); }
   .eye-btn svg { width: 20px; height: 20px; }
@@ -133,17 +134,31 @@
 
   footer { text-align: center; font-size: 0.85rem; color: var(--lilac); line-height: 1.6; margin-top: 2rem; padding: 1.4rem 0 2.2rem; border-top: 1px solid var(--line); }
   footer p { margin: 0.4rem 0; }
+  .confirm-box { margin-top: 1.1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .confirm-rows { margin: 0 0 .6rem; }
+  .confirm-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .35rem 0; }
+  .confirm-rows dt { color: var(--lilac); font-size: .92rem; }
+  .confirm-rows dd { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; text-align: right; }
+  .confirm-rows div:last-child dd { color: var(--blush); }
+  .confirm-box .mini-status { margin: 0 0 .9rem; color: var(--lilac); font-size: .9rem; }
+  .tx-tools { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin: 0 0 1rem; }
+  .tx-chip { min-height: 40px; padding: 0 .95rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .tx-chip.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, .55); }
+  .tx-spacer { flex: 1; }
+  .tx-tools .tx-tool { min-height: 40px; }
+  .rail-symbol { height: .95em; width: auto; vertical-align: -.15em; }
   .ref-copy { margin-left: .5rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--lilac); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
   .ref-copy:hover { color: var(--ivory); }
   .mini-status { margin-top: .6rem; color: var(--lilac); font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="icon" type="image/png" href="/favicon.png">
 </head>
 <body>
 <div class="shell">
   <header class="site-header">
     <div class="brand">
-      <img src="/wavelength.svg" alt="Wavelength symbol">
+      <img class="brand-logo" src="/logo.png" alt="YeBente logo">
       <span class="wordmark">yebente<span class="btc">₿</span></span>
     </div>
     <span class="pill">Private pilot</span>
@@ -153,7 +168,7 @@
     <section class="balance-block" aria-labelledby="balanceLabel">
       <p class="balance-label" id="balanceLabel">Current Balance</p>
       <div class="balance-row">
-        <p class="balance" id="balance">— sats</p>
+        <button type="button" class="balance" id="balance" aria-label="Balance — sats. Switch between sats and bitcoin" title="Switch units">— sats</button>
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -239,7 +254,19 @@
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix">sats</span></div>
       </div>
       <div class="row-btns">
-        <button type="button" class="mini-btn wide" id="sendPay">Pay invoice</button>
+        <button type="button" class="mini-btn wide" id="sendPay">Review payment</button>
+      </div>
+      <div class="confirm-box" id="sendConfirm" hidden role="group" aria-label="Confirm payment">
+        <dl class="confirm-rows">
+          <div><dt>Amount</dt><dd id="cfAmount">—</dd></div>
+          <div><dt>Fee</dt><dd id="cfFee">—</dd></div>
+          <div><dt>Total</dt><dd id="cfTotal">—</dd></div>
+        </dl>
+        <p class="mini-status" id="cfRail" hidden></p>
+        <div class="row-btns">
+          <button type="button" class="mini-btn wide" id="sendConfirmBtn">Confirm and pay</button>
+          <button type="button" class="mini-btn ghost" id="sendCancelBtn">Cancel</button>
+        </div>
       </div>
       <p class="ok-line" id="sendResult" role="status" aria-live="polite" hidden></p>
       <p class="err" id="sendErr" role="alert" hidden></p>
@@ -247,17 +274,27 @@
 
     <section class="listing" aria-labelledby="activityHeading">
       <h2 id="activityHeading">Activity</h2>
+      <div class="tx-tools" role="group" aria-label="Filter activity">
+        <button type="button" class="tx-chip active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="tx-chip" data-filter="in" aria-pressed="false">Received</button>
+        <button type="button" class="tx-chip" data-filter="out" aria-pressed="false">Sent</button>
+        <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false">Exits</button>
+        <span class="tx-spacer"></span>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh">Refresh</button>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter">Export CSV</button>
+      </div>
+      <p class="err" id="activityErr" role="alert" hidden></p>
       <div class="empty" id="activityEmpty">
         <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>
-        <strong>Nothing yet</strong>
-        <span>Your first testnet receipt will appear here in stage v0.2.</span>
+        <strong id="activityEmptyTitle">Nothing yet</strong>
+        <span id="activityEmptyText">Your first testnet receipt will appear here in stage v0.2.</span>
       </div>
       <ul class="activity-list" id="activityList" hidden></ul>
     </section>
 
     <section class="listing" aria-labelledby="feesHeading">
       <h2 id="feesHeading">Fees</h2>
-      <p class="section-note">Total cost shown in sats before sending.</p>
+      <p class="section-note">Total cost shown in sats before sending. Uses <img class="rail-symbol" src="/wavelength.svg" alt="Wavelength symbol"> Wavelength.</p>
       <div class="fees">
         <div class="row"><span class="k">Total client cost</span><span class="v">capped at 1%</span></div>
         <div class="row"><span class="k">Wavelength rail fee</span><span class="v plain">0.25% as quoted today</span></div>
@@ -276,9 +313,26 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", shown: "— sats", hidden: false };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txEntries: [] };
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
-  function applyBalance() { balanceEl.textContent = S.hidden ? "••••••" : S.shown; }
+  function fmtBtc(sats) {
+    var x = Number(sats) / 100000000;
+    if (!isFinite(x)) return "0";
+    return x.toFixed(8).replace(/\.?0+$/, "") || "0";
+  }
+  function applyBalance() {
+    var text;
+    if (S.hidden) text = "••••••";
+    else if (S.confirmed === null) text = "— " + (S.unit === "btc" ? "BTC" : "sats");
+    else if (S.unit === "btc") text = fmtBtc(S.confirmed) + " BTC";
+    else text = fmt(S.confirmed) + " sats";
+    balanceEl.textContent = text;
+    balanceEl.setAttribute("aria-label", "Balance " + text + ". Switch between sats and bitcoin");
+  }
+  balanceEl.addEventListener("click", function () {
+    S.unit = S.unit === "sats" ? "btc" : "sats";
+    applyBalance();
+  });
   eye.addEventListener("click", function () {
     S.hidden = !S.hidden;
     applyBalance();
@@ -339,13 +393,28 @@
     if (diff === -1) return "Tomorrow";
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
-  async function loadActivity() {
-    var data = await api("/bridge/" + S.wallet + "/activity", {});
-    var list = entries(data);
+  function txMatches(e) {
+    var k = String(e.kind || e.type || "").toUpperCase();
+    if (S.txFilter === "in") return k.indexOf("RECV") !== -1 || k.indexOf("DEPOSIT") !== -1;
+    if (S.txFilter === "out") return k.indexOf("SEND") !== -1;
+    if (S.txFilter === "exit") return k.indexOf("EXIT") !== -1;
+    return true;
+  }
+  function renderActivity() {
     var ul = document.getElementById("activityList");
     var empty = document.getElementById("activityEmpty");
     ul.innerHTML = "";
-    if (!list.length) { empty.hidden = false; ul.hidden = true; return; }
+    var list = S.txEntries.filter(txMatches);
+    if (!S.txEntries.length) {
+      document.getElementById("activityEmptyTitle").textContent = "Nothing yet";
+      document.getElementById("activityEmptyText").textContent = "Your first testnet receipt will appear here in stage v0.2.";
+      empty.hidden = false; ul.hidden = true; return;
+    }
+    if (!list.length) {
+      document.getElementById("activityEmptyTitle").textContent = "Nothing here";
+      document.getElementById("activityEmptyText").textContent = "No transactions match this filter yet.";
+      empty.hidden = false; ul.hidden = true; return;
+    }
     empty.hidden = true; ul.hidden = false;
     var lastDay = "";
     list.slice(0, 20).forEach(function (e) {
@@ -445,6 +514,59 @@
       ul.appendChild(li);
     });
   }
+  async function loadActivity() {
+    var data = await api("/bridge/" + S.wallet + "/activity", {});
+    S.txEntries = entries(data);
+    renderActivity();
+  }
+  document.querySelectorAll(".tx-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      S.txFilter = chip.getAttribute("data-filter") || "all";
+      document.querySelectorAll(".tx-chip").forEach(function (c) {
+        var on = c === chip;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      renderActivity();
+    });
+  });
+  document.getElementById("activityRefresh").addEventListener("click", async function () {
+    var btn = this;
+    var errEl = document.getElementById("activityErr");
+    showErr(errEl, "");
+    busy(btn, true, "Refreshing…");
+    try { await loadActivity(); }
+    catch (e) { showErr(errEl, e.message); }
+    finally { busy(btn, false, "Refresh"); }
+  });
+  document.getElementById("activityExport").addEventListener("click", function () {
+    var esc = function (v) {
+      var s = String(v === undefined || v === null ? "" : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var rows = [["date", "kind", "status", "amount_sat", "fee_sat", "note", "reference"]];
+    S.txEntries.filter(txMatches).forEach(function (e) {
+      var tsMs = e.created_at_unix ? Number(e.created_at_unix) * 1000 : (e.created_at || e.timestamp || null);
+      rows.push([
+        tsMs ? new Date(tsMs).toISOString() : "",
+        String(e.kind || e.type || ""),
+        String(e.status || ""),
+        String(e.amount_sat !== undefined ? e.amount_sat : (e.amount || "")),
+        String(e.fee_sat || 0),
+        String(e.note || ""),
+        String(e.id || (e.progress && e.progress.txid) || ""),
+      ]);
+    });
+    var csv = rows.map(function (r) { return r.map(esc).join(","); }).join("\n") + "\n";
+    var blob = new Blob([csv], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "yebente-activity.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
   function setWalletUi(mode) {
     // mode: "ready" | "locked" | "unreachable". One place owns the
     // unlock row, the Receive/Send enablement, and the status line,
@@ -456,7 +578,7 @@
       b.title = ready ? "" : (mode === "locked" ? "Unlock the wallet first" : "Connect the local wallet first");
     });
     if (!ready) {
-      S.shown = "— sats";
+      S.confirmed = null;
       tagEl.textContent = mode === "locked" ? "Wallet locked · unlock to continue" : "Wallet unreachable";
       tagEl.classList.remove("ready");
       applyBalance();
@@ -471,7 +593,7 @@
     }
     setWalletUi("ready");
     var bal = await api("/bridge/" + S.wallet + "/balance", {});
-    S.shown = fmt(bal.confirmed_sat) + " sats";
+    S.confirmed = Number(bal.confirmed_sat || 0);
     var pin = Number(bal.pending_in_sat || 0);
     var pout = Number(bal.pending_out_sat || 0);
     var bits = ["Signet · Wallet " + S.wallet.slice(-1)];
@@ -606,36 +728,100 @@
     });
 
     var sendMode = document.getElementById("sendModeOnchain");
+    var sendConfirmEl = document.getElementById("sendConfirm");
+    var pendingSend = null;
+    function payLabel() { return sendMode.checked ? "Review on-chain send" : "Review payment"; }
+    function normalizeDest(v) { return String(v || "").trim().replace(/^(lightning|bitcoin):/i, ""); }
+    function railLabel(r) {
+      var s = String(r || "").toUpperCase();
+      if (s.indexOf("ARK") !== -1) return "In wallet network";
+      if (s.indexOf("ON_CHAIN") !== -1 || s.indexOf("ONCHAIN") !== -1) return "On-chain";
+      if (s.indexOf("LIGHTNING") !== -1 || s.indexOf("OFFCHAIN") !== -1) return "Lightning";
+      return s ? s.replace(/_/g, " ").toLowerCase() : "";
+    }
+    function hideConfirm() { pendingSend = null; sendConfirmEl.hidden = true; }
+    function renderConfirm(p, amtVal) {
+      var amount = p && p.amount_sat !== undefined ? Number(p.amount_sat) : amtVal;
+      var feeKnown = !!(p && p.fee_known === true);
+      var fee = feeKnown ? Number(p.expected_fee_sat || 0) : 0;
+      document.getElementById("cfAmount").textContent = fmt(Math.abs(amount)) + " sats";
+      document.getElementById("cfFee").textContent = feeKnown ? fmt(fee) + (fee === 1 ? " sat" : " sats") : "Not quoted yet";
+      var totalKnown = !!(p && p.total_outflow_known === true && p.expected_total_outflow_sat !== undefined);
+      document.getElementById("cfTotal").textContent = totalKnown
+        ? fmt(Number(p.expected_total_outflow_sat)) + " sats"
+        : (feeKnown ? fmt(Math.abs(amount) + fee) + " sats" : "—");
+      var bits = [];
+      var rail = railLabel(p && p.rail);
+      if (rail) bits.push(rail);
+      if (p && p.invoice_description) bits.push(String(p.invoice_description));
+      if (p && p.warning) bits.push(String(p.warning));
+      var railEl = document.getElementById("cfRail");
+      railEl.textContent = bits.join(" · ");
+      railEl.hidden = !bits.length;
+      document.getElementById("sendConfirmBtn").textContent = sendMode.checked ? "Confirm and exit on-chain" : "Confirm and pay";
+    }
     sendMode.addEventListener("change", function () {
       var on = sendMode.checked;
       document.getElementById("sendLabel").textContent = on ? "On-chain address" : "Lightning invoice";
       document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
       document.getElementById("sendAmtRow").hidden = !on;
-      document.getElementById("sendPay").textContent = on ? "Send on-chain" : "Pay invoice";
+      document.getElementById("sendPay").textContent = payLabel();
+      hideConfirm();
+    });
+    ["sendInv", "sendAmt"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", hideConfirm);
     });
     document.getElementById("sendPay").addEventListener("click", async function () {
       var btn = this;
-      var inv = document.getElementById("sendInv").value.trim();
       var onchain = sendMode.checked;
-      if (!inv) return showErr(sendErr, onchain ? "Paste an on-chain address first." : "Paste a Lightning invoice first.");
-      var payload = { invoice: inv };
+      var destEl = document.getElementById("sendInv");
+      var dest = normalizeDest(destEl.value);
+      destEl.value = dest;
+      if (!dest) return showErr(sendErr, onchain ? "Paste an on-chain address first." : "Paste a Lightning invoice first.");
       var amtVal = 0;
       if (onchain) {
         amtVal = Number(document.getElementById("sendAmt").value);
         if (!Number.isInteger(amtVal) || !(amtVal > 0)) return showErr(sendErr, "Enter a whole amount in sats.");
-        payload = { onchain: true, address: inv, amt: amtVal };
+        if (S.confirmed !== null && amtVal > S.confirmed) return showErr(sendErr, "Amount is more than the confirmed balance.");
       }
       showErr(sendErr, "");
       sendResult.hidden = true;
+      hideConfirm();
+      busy(btn, true, "Checking fee…");
+      try {
+        var payload = onchain
+          ? { onchain: true, address: dest, amt: amtVal, preview: true }
+          : { invoice: dest, preview: true };
+        var d = await api("/bridge/" + S.wallet + "/send", payload);
+        var p = (d && d.preview) || d || {};
+        pendingSend = onchain ? { onchain: true, address: dest, amt: amtVal } : { invoice: dest };
+        renderConfirm(p, amtVal);
+        sendConfirmEl.hidden = false;
+        document.getElementById("sendConfirmBtn").focus();
+      } catch (e) { showErr(sendErr, e.message); }
+      finally { busy(btn, false, payLabel()); }
+    });
+    document.getElementById("sendConfirmBtn").addEventListener("click", async function () {
+      var btn = this;
+      if (!pendingSend) return;
+      var payload = pendingSend;
+      var onchain = payload.onchain === true;
+      showErr(sendErr, "");
       busy(btn, true, onchain ? "Exiting…" : "Paying…");
       try {
         var d = await api("/bridge/" + S.wallet + "/send", payload);
-        var amt = Math.abs(Number(d.amount_sat || amtVal || 0));
+        var amt = Math.abs(Number(d.amount_sat || payload.amt || 0));
         sendResult.textContent = (onchain ? "On-chain exit queued · " : "Paid ") + fmt(amt) + " sats · fee " + fmt(d.fee_sat || 0) + " sats · " + (d.settlement || "settled") + " · " + (d.status || "COMPLETE");
         sendResult.hidden = false;
+        hideConfirm();
         await refreshWallet();
       } catch (e) { showErr(sendErr, e.message); }
-      finally { busy(btn, false, onchain ? "Send on-chain" : "Pay invoice"); }
+      finally { busy(btn, false, onchain ? "Confirm and exit on-chain" : "Confirm and pay"); }
+    });
+    document.getElementById("sendCancelBtn").addEventListener("click", function () {
+      hideConfirm();
+      showErr(sendErr, "");
+      document.getElementById("sendPay").focus();
     });
 
     var scanBtn = document.getElementById("scanBtn");
