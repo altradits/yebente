@@ -2,7 +2,10 @@
 
 Status: review of the bridge build today, plus the header and script
 design that issue #42 must meet before a browser holds keys.
-Base reviewed: `origin/main` at commit `eac43a5`.
+Base reviewed: `origin/main` at commit `eac43a5`. Since then main
+gained seed-rule help prose on the page (guarded by
+`test/recovery.test.mjs`); it adds no field and changes no finding
+below.
 
 ## Verdict in one paragraph
 
@@ -208,7 +211,9 @@ hash in the header tests below.
 The boundary holds, and tests should keep it held:
 
 - The page has no password field, no seed input, and no key material.
-  Unlock is a button that asks the server to sign in (line 1321).
+  The seed phrase appears only in help prose stating the page never
+  asks for it. Unlock is a button that asks the server to sign in
+  (line 1321).
 - The server reads each wallet password from an operator-held file
   named by env settings such as `BRIDGE_W1_PASSWORD_FILE`
   (`server.mjs:102` to `118`). It hands the value to `wavecli` through

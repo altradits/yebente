@@ -83,8 +83,9 @@ test("page keeps one inline script and no code-evaluating sinks", () => {
 test("page holds no seed, password, or persisted bridge token", () => {
   const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
   assert.doesNotMatch(html, /type="password"/i, "no password input on the page");
-  assert.doesNotMatch(html, /\bseed\b/i, "no seed handling on the page");
-  assert.doesNotMatch(html, /\bmnemonic\b/i, "no mnemonic handling on the page");
+  // The seed phrase appears in help prose only (the page states it
+  // never asks for it). No field may collect a seed or mnemonic.
+  assert.doesNotMatch(html, /<(input|textarea)[^>]*(seed|mnemonic|password)/i, "no field collects a seed, mnemonic, or password");
   assert.doesNotMatch(html, /localStorage\.(set|get)Item\([^)]*token/i, "bridge token never enters storage");
   assert.match(html, /\/bridge\/session/, "token comes from the session endpoint into memory");
 });
