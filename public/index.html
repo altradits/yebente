@@ -194,12 +194,20 @@
   #recvPanel .field { margin-bottom: 0.7rem; }
   #recvPanel .sticky-bar { padding-top: 0.45rem; padding-bottom: calc(env(safe-area-inset-bottom) + 0.45rem); }
   body.bare .site-header { display: none; }
+  #screen-receive { display: flex; flex-direction: column; }
+  #recvPanel { display: flex; flex-direction: column; flex: 1 0 auto; gap: 0.75rem; padding-bottom: 0; }
+  #recvPanel .field, #recvPanel .row-btns, #recvPanel .mini-status, #recvPanel .err { margin: 0; }
+  #recvPanel .sticky-bar { margin-top: auto; }
+  #recvPanel .quick-row { margin-top: 0.5rem; }
+  #recvQrBox { margin-top: 0; }
+  .recv-status { display: flex; flex-wrap: wrap; column-gap: 0.5rem; }
+  .recv-status:not(:has(> :not([hidden]))) { display: none; }
   #recvPanel .field:has(#recvMemo) { display: flex; align-items: center; gap: 0.6rem; }
   #recvPanel .field:has(#recvMemo) label { flex: none; }
   #recvPanel .field:has(#recvMemo) input { flex: 1; min-width: 0; }
   #recvEcho:not([hidden]), #recvExpiry:not([hidden]) { display: inline; }
   #recvExpiry { margin-left: 0.5rem; }
-  .recv-qr-wrap.ln-qr #recvQrBox svg { width: min(74vw, 320px, 26vh); }
+  .recv-qr-wrap.ln-qr #recvQrBox svg { width: min(74vw, 320px, 24vh); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .big-choice { flex: 1; padding: 1rem 0.75rem; font-size: 1.05rem; min-height: 52px; }
   .mode-btn { flex: 1; padding: 0.95rem 0.5rem; min-height: 52px; }
@@ -296,8 +304,10 @@
         <button type="button" class="mini-btn ghost" id="recvCopy" data-i18n="copy">Copy</button>
         <button type="button" class="mini-btn ghost" id="recvShare" data-i18n="share">Share</button>
       </div>
-      <p class="mini-status" id="recvEcho" hidden></p>
-      <p class="mini-status" id="recvExpiry" hidden></p>
+      <div class="recv-status">
+        <p class="mini-status" id="recvEcho" hidden></p>
+        <p class="mini-status" id="recvExpiry" hidden></p>
+      </div>
       <div class="field">
         <label for="recvAmt" class="visually-hidden" data-i18n="amount">Amount</label>
         <div class="amount-wrap">
