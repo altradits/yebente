@@ -276,7 +276,6 @@
         <label for="recvMemo"><span data-i18n="memo">Memo</span> <span class="opt" data-i18n="optional">(optional)</span></label>
         <input id="recvMemo" type="text" placeholder="testnet receipt" data-i18n-placeholder="recvMemoPlaceholder">
       </div>
-      <p class="mini-status" data-i18n="recvNote">Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.</p>
       <div id="recvLnurlBox" hidden>
         <p class="mini-status"><span data-i18n="lnurlLabel">Lightning address:</span> <span id="recvLnurlAddr"></span></p>
         <div class="row-btns">
@@ -318,8 +317,7 @@
       <p class="mini-status" id="scanStatus" aria-live="polite" hidden></p>
       <label class="toggle-row"><input type="checkbox" id="sendModeOnchain"> <span data-i18n="onchainInstead">On-chain</span></label>
       <div class="field">
-        <label for="sendInv" id="sendLabel" data-i18n="lightningInvoice">Lightning invoice</label>
-        <textarea id="sendInv" rows="4" placeholder="lntbs1..."></textarea>
+        <textarea id="sendInv" rows="4" placeholder="lntbs1..." aria-label="Destination"></textarea>
       </div>
       <p class="mini-status" id="sendInvInfo" hidden></p>
     <div id="recentRow" class="field" hidden>
@@ -521,7 +519,6 @@
       amount: "Amount",
       memo: "Memo",
       optional: "(optional)",
-      recvNote: "Lightning invoice suits a sender with a Wavelength or Lightning wallet. It settles straight into your balance. On-chain address suits a sender with a regular bitcoin wallet. It lands on-chain first, then seals into your balance.",
       createInvoice: "Create",
       onchainAddress: "On-chain",
       copy: "Copy",
@@ -533,7 +530,6 @@
       light: "Light",
       zoom: "Zoom",
       onchainInstead: "On-chain",
-      lightningInvoice: "Lightning invoice",
       max: "Max",
       recentDestinations: "Recent destinations",
       savedAddresses: "Saved addresses",
@@ -643,12 +639,12 @@
       noBoardingBack: "No boarding address came back from the wallet.",
       copyFailedText: "Copy failed here. Select the text and copy it manually.",
       copyFailedAddr: "Copy failed here. Select the address and copy it manually.",
-      recvOutLn: "Lightning invoice, for Wavelength or Lightning senders",
+      recvOutLn: "Invoice",
       recvOutOn: "On-chain address, for regular bitcoin wallets",
       createdInvoiceFor: "Created invoice for",
       noFeeReceive: "No fee to receive.",
       pasteOnchainFirst: "Paste an on-chain address first.",
-      pasteInvoiceFirst: "Paste a Lightning invoice first.",
+      pasteInvoiceFirst: "Paste first.",
       unknownDest: "That does not look like an invoice, address or Lightning address.",
       invalidAddrCheck: "That address does not look valid. Check it and try again.",
       invoiceExpiredErr: "That invoice has expired. Ask the sender for a fresh one.",
@@ -708,7 +704,6 @@
       amount: "Kiasi",
       memo: "Maelezo",
       optional: "(hiari)",
-      recvNote: "Ankara ya Lightning inafaa kwa mtumaji mwenye wallet ya Wavelength au Lightning. Inaelekea moja kwa moja kwenye salio lako. Anwani ya on-chain inafaa kwa mtumaji mwenye wallet ya kawaida ya bitcoin. Inafika on-chain kwanza, kisha inaingia kwenye salio lako.",
       createInvoice: "Tengeneza",
       onchainAddress: "On-chain",
       copy: "Nakili",
@@ -720,7 +715,6 @@
       light: "Taa",
       zoom: "Kuza",
       onchainInstead: "On-chain",
-      lightningInvoice: "Ankara ya Lightning",
       max: "Upeo",
       recentDestinations: "Anwani za karibuni",
       savedAddresses: "Anwani zilizohifadhiwa",
@@ -830,12 +824,12 @@
       noBoardingBack: "Hakuna anwani ya kupanda iliyorejeshwa kutoka wallet.",
       copyFailedText: "Imeshindwa kunakili hapa. Chagua maandishi na unakili mwenyewe.",
       copyFailedAddr: "Imeshindwa kunakili hapa. Chagua anwani na unakili mwenyewe.",
-      recvOutLn: "Ankara ya Lightning, kwa watumaji wa Wavelength au Lightning",
+      recvOutLn: "Ankara",
       recvOutOn: "Anwani ya on-chain, kwa wallet za kawaida za bitcoin",
       createdInvoiceFor: "Ankara imetengenezwa kwa",
       noFeeReceive: "Hakuna ada ya kupokea.",
       pasteOnchainFirst: "Bandika anwani ya on-chain kwanza.",
-      pasteInvoiceFirst: "Bandika ankara ya Lightning kwanza.",
+      pasteInvoiceFirst: "Bandika kwanza.",
       unknownDest: "Hiyo haionekani kama ankara, anwani au anwani ya Lightning.",
       invalidAddrCheck: "Anwani hiyo haionekani kuwa sahihi. Ikague na ujaribu tena.",
       invoiceExpiredErr: "Ankara hiyo imeisha muda. Omba mtumaji ankara mpya.",
@@ -895,7 +889,6 @@
       amount: "መጠን",
       memo: "ማስታወሻ",
       optional: "(አማራጭ)",
-      recvNote: "የ Lightning ደረሰኝ ለ Wavelength ወይም Lightning ዌሌት ላኪ ይስማማል። በቀጥታ ወደ ሂሳብ ቀሪዎ ይገባል። የኦን-ቼይን አድራሻ ለመደበኛ የቢትኮይን ዌሌት ላኪ ይስማማል። በመጀመሪያ በኦን-ቼይን ላይ ይገባል፤ ከዚያ ወደ ሂሳብ ቀሪዎ ይታተማል።",
       createInvoice: "ፍጠር",
       onchainAddress: "ኦን-ቼይን",
       copy: "ቅዳ",
@@ -907,7 +900,6 @@
       light: "መብራት",
       zoom: "አጉላ",
       onchainInstead: "ኦን-ቼይን",
-      lightningInvoice: "የ Lightning ደረሰኝ",
       max: "ከፍተኛ",
       recentDestinations: "የቅርብ ጊዜ መዳረሻዎች",
       savedAddresses: "የተቀመጡ አድራሻዎች",
@@ -1017,12 +1009,12 @@
       noBoardingBack: "ከዌሌቱ የሚገባበት አድራሻ አልመጣም።",
       copyFailedText: "እዚህ ላይ መቅዳት አልተሳካም። ጽሑፉን ምረጥና እራስዎ ቅዱ።",
       copyFailedAddr: "እዚህ ላይ መቅዳት አልተሳካም። አድራሻውን ምረጥና እራስዎ ቅዱ።",
-      recvOutLn: "የ Lightning ደረሰኝ፤ ለ Wavelength ወይም Lightning ላኪዎች",
+      recvOutLn: "ደረሰኝ",
       recvOutOn: "የኦን-ቼይን አድራሻ፤ ለመደበኛ የቢትኮይን ዌሌቶች",
       createdInvoiceFor: "የተዘጋጀ ደረሰኝ ለ",
       noFeeReceive: "ለመቀበል ክፍያ የለም።",
       pasteOnchainFirst: "በመጀመሪያ የኦን-ቼይን አድራሻን ለጥፍ።",
-      pasteInvoiceFirst: "በመጀመሪያ የ Lightning ደረሰኝን ለጥፍ።",
+      pasteInvoiceFirst: "በመጀመሪያ ለጥፍ።",
       unknownDest: "ይህ እንደ ደረሰኝ፣ አድራሻ ወይም የ Lightning አድራሻ አይመስልም።",
       invalidAddrCheck: "ይህ አድራሻ ትክክል አይመስልም። እንደገና ፈትሽና ሞክር።",
       invoiceExpiredErr: "ይህ ደረሰኝ ጊዜው አልፏል። ከላኪው አዲስ ደረሰኝ ጠይቅ።",
@@ -2161,7 +2153,6 @@
     }
     sendMode.addEventListener("change", function () {
       var on = sendMode.checked;
-      document.getElementById("sendLabel").textContent = on ? t("onchainAddress") : t("lightningInvoice");
       document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
       document.getElementById("sendAmtRow").hidden = !on;
       document.getElementById("sendPay").textContent = payLabel();
@@ -2171,7 +2162,6 @@
       renderRecent();
     });
     document.addEventListener("ye-lang", function () {
-      document.getElementById("sendLabel").textContent = sendMode.checked ? t("onchainAddress") : t("lightningInvoice");
       document.getElementById("sendPay").textContent = payLabel();
       if (typeof scanBtn !== "undefined" && scanBtn) scanBtn.textContent = (typeof scanStream !== "undefined" && scanStream) ? t("stopScanning") : t("scanInvoiceQr");
       updateSendInvInfo();
