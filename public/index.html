@@ -133,6 +133,13 @@
 
   footer { text-align: center; font-size: 0.85rem; color: var(--lilac); line-height: 1.6; margin-top: 2rem; padding: 1.4rem 0 2.2rem; border-top: 1px solid var(--line); }
   footer p { margin: 0.4rem 0; }
+  .quick-row { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .55rem; }
+  .quick-chip { min-height: 40px; padding: 0 .95rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .quick-chip.active { color: var(--ivory); background: var(--surface); box-shadow: inset 0 0 0 1px rgba(118, 54, 152, .55); }
+  .addr-entry { display: inline-flex; align-items: center; gap: .15rem; }
+  .addr-del { min-height: 40px; min-width: 40px; padding: 0 .4rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+  .addr-del:hover { color: var(--ivory); }
+  .mini-status { margin-top: .6rem; color: var(--lilac); font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -198,6 +205,12 @@
       <div class="field">
         <label for="recvAmt">Amount</label>
         <div class="amount-wrap"><input id="recvAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="7000"><span class="suffix">sats</span></div>
+        <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts">
+          <button type="button" class="quick-chip" data-amt="1000">1,000</button>
+          <button type="button" class="quick-chip" data-amt="5000">5,000</button>
+          <button type="button" class="quick-chip" data-amt="10000">10,000</button>
+          <button type="button" class="quick-chip" data-amt="50000">50,000</button>
+        </div>
       </div>
       <div class="field">
         <label for="recvMemo">Memo <span class="opt">(optional)</span></label>
@@ -213,6 +226,7 @@
         <button type="button" class="mini-btn ghost" id="recvCopy">Copy</button>
       </div>
       <div id="recvQrBox" role="img" aria-label="Invoice QR code" hidden></div>
+      <p class="mini-status" id="recvExpiry" hidden></p>
       <p class="err" id="recvErr" role="alert" hidden></p>
     </section>
 
@@ -233,6 +247,15 @@
       <div id="sendAmtRow" class="field" hidden>
         <label for="sendAmt">Amount</label>
         <div class="amount-wrap"><input id="sendAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="10000"><span class="suffix">sats</span></div>
+      </div>
+      <div id="addrBookRow" class="field" hidden>
+        <label for="addrName">Saved addresses</label>
+        <input id="addrName" type="text" maxlength="40" placeholder="Name for the address above">
+        <div class="row-btns">
+          <button type="button" class="mini-btn ghost" id="addrSave">Save address above</button>
+        </div>
+        <div class="quick-row" id="addrBookList" role="group" aria-label="Saved addresses"></div>
+        <p class="mini-status">Saved on this device only.</p>
       </div>
       <div class="row-btns">
         <button type="button" class="mini-btn wide" id="sendPay">Pay invoice</button>
@@ -473,6 +496,53 @@
     document.getElementById("recvCopyRow").hidden = false;
     loadQr(text);
   }
+  // Expiry is read from the invoice itself: bech32 words after the
+  // separator hold a 7-word timestamp, then tagged fields. Field 6
+  // carries the lifetime in seconds (3600 on the invoices this wallet
+  // issues, verified against daemon dry-run quotes). The last 104
+  // words are the signature and are never walked. Any malformed word
+  // or misaligned walk shows no expiry rather than a wrong one.
+  function invoiceExpiryUnix(inv) {
+    var s = String(inv || "").trim().toLowerCase();
+    if (s.indexOf("ln") !== 0) return 0;
+    var sep = s.lastIndexOf("1");
+    if (sep < 1) return 0;
+    var CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+    var data = s.slice(sep + 1);
+    if (data.length < 140) return 0;
+    var words = new Array(data.length);
+    for (var i = 0; i < data.length; i++) {
+      var v = CS.indexOf(data[i]);
+      if (v < 0) return 0;
+      words[i] = v;
+    }
+    var body = words.slice(0, words.length - 110); // drop checksum (6) and signature (104)
+    if (body.length < 10) return 0;
+    var ts = 0;
+    for (var t = 0; t < 7; t++) ts = ts * 32 + body[t];
+    var j = 7, exp = 0, sawHash = false;
+    while (j < body.length) {
+      if (j + 2 >= body.length) return 0;
+      var tag = body[j], len = body[j + 1] * 32 + body[j + 2];
+      if (j + 3 + len > body.length) return 0;
+      if (tag === 1 && len === 52) sawHash = true;
+      if (tag === 6 && len >= 1 && len <= 8) {
+        var n = 0;
+        for (var k = 0; k < len; k++) n = n * 32 + body[j + 3 + k];
+        exp = n;
+      }
+      j += 3 + len;
+    }
+    if (!sawHash || !exp || exp > 30 * 86400) return 0;
+    return ts + exp;
+  }
+  function setRecvExpiry(inv) {
+    var el = document.getElementById("recvExpiry");
+    var exp = inv ? invoiceExpiryUnix(inv) : 0;
+    if (!exp) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = "Expires " + new Date(exp * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ".";
+    el.hidden = false;
+  }
   async function initBridge() {
     var sessRes = await fetch("/bridge/session").catch(function () { return null; });
     if (!sessRes || !sessRes.ok) return false;
@@ -537,6 +607,7 @@
         var inv = findInvoice(d);
         if (!inv) throw new Error("No invoice came back from the wallet.");
         setRecvOut("Invoice", inv);
+        setRecvExpiry(inv);
         await refreshWallet();
       } catch (e) { showErr(recvErr, e.message); }
       finally { busy(btn, false, "Create invoice"); }
@@ -551,9 +622,24 @@
         var addr = findAddress(d) || d.address || "";
         if (!addr) throw new Error("No boarding address came back from the wallet.");
         setRecvOut("Boarding address", addr);
+        setRecvExpiry(null);
       } catch (e) { showErr(recvErr, e.message); }
       finally { busy(btn, false, "Boarding address"); }
     });
+
+    var recvAmtEl = document.getElementById("recvAmt");
+    function syncQuick() {
+      document.querySelectorAll(".quick-chip").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-amt") === recvAmtEl.value);
+      });
+    }
+    document.querySelectorAll(".quick-chip").forEach(function (c) {
+      c.addEventListener("click", function () {
+        recvAmtEl.value = c.getAttribute("data-amt");
+        syncQuick();
+      });
+    });
+    recvAmtEl.addEventListener("input", syncQuick);
 
     document.getElementById("recvCopy").addEventListener("click", async function () {
       var btn = this;
@@ -575,7 +661,68 @@
       document.getElementById("sendInv").placeholder = on ? "tb1p..." : "lntbs1...";
       document.getElementById("sendAmtRow").hidden = !on;
       document.getElementById("sendPay").textContent = on ? "Send on-chain" : "Pay invoice";
+      document.getElementById("addrBookRow").hidden = !on;
     });
+
+    // Address book: saved on-chain destinations in this browser only.
+    // Nothing leaves the device, and removing an entry is permanent.
+    var ADDR_KEY = "yebente-address-book";
+    function loadAddrBook() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(ADDR_KEY) || "[]");
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(function (e) { return e && typeof e.name === "string" && typeof e.address === "string"; }).slice(0, 20);
+      } catch (e) { return []; }
+    }
+    function storeAddrBook(book) {
+      try { localStorage.setItem(ADDR_KEY, JSON.stringify(book)); } catch (e) { /* Storage unavailable: the book lasts this visit only. */ }
+    }
+    var addrBook = loadAddrBook();
+    function renderAddrBook() {
+      var listEl = document.getElementById("addrBookList");
+      listEl.innerHTML = "";
+      addrBook.forEach(function (entry, idx) {
+        var wrap = document.createElement("span");
+        wrap.className = "addr-entry";
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "quick-chip";
+        chip.textContent = entry.name;
+        chip.title = entry.address;
+        chip.addEventListener("click", function () {
+          document.getElementById("sendInv").value = entry.address;
+          document.getElementById("sendAmt").focus();
+        });
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "addr-del";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Remove " + entry.name);
+        del.addEventListener("click", function () {
+          addrBook.splice(idx, 1);
+          storeAddrBook(addrBook);
+          renderAddrBook();
+        });
+        wrap.appendChild(chip);
+        wrap.appendChild(del);
+        listEl.appendChild(wrap);
+      });
+    }
+    document.getElementById("addrSave").addEventListener("click", function () {
+      var addr = document.getElementById("sendInv").value.trim();
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(addr)) return showErr(sendErr, "Paste a valid on-chain address before saving.");
+      var nameEl = document.getElementById("addrName");
+      var name = nameEl.value.trim().slice(0, 40) || "Saved address";
+      addrBook = addrBook.filter(function (e) { return e.address !== addr; });
+      addrBook.unshift({ name: name, address: addr });
+      addrBook = addrBook.slice(0, 20);
+      storeAddrBook(addrBook);
+      renderAddrBook();
+      nameEl.value = "";
+      showErr(sendErr, "");
+    });
+    renderAddrBook();
+
     document.getElementById("sendPay").addEventListener("click", async function () {
       var btn = this;
       var inv = document.getElementById("sendInv").value.trim();

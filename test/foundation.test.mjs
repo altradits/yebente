@@ -77,6 +77,16 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   assert.match(html, /tx-group/, "activity rows group by day");
   assert.match(html, /"Fee "/, "activity subline shows the fee");
   assert.equal(r.headers.get("x-content-type-options"), "nosniff", "static responses carry nosniff");
+  // Batch 2 guards: invoice expiry decoded from the invoice, receive
+  // quick amounts, and the on-device address book.
+  assert.match(html, /id="recvExpiry"/, "invoice expiry line ships");
+  assert.match(html, /invoiceExpiryUnix/, "expiry is decoded from the invoice words");
+  assert.match(html, /id="recvQuick"/, "receive quick amounts ship");
+  assert.match(html, /data-amt="10000"/, "quick amount presets ship");
+  assert.match(html, /id="addrSave"/, "address book save ships");
+  assert.match(html, /id="addrBookList"/, "address book list ships");
+  assert.match(html, /localStorage/, "address book persists on this device");
+  assert.match(html, /Saved on this device only/, "address book storage is stated plainly");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
 });
 

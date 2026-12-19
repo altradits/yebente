@@ -304,3 +304,23 @@ for the Wavelength team: is `recommended_total_funding_sat`
 the tree fees alone, and at what fee rate does a VTXO of this
 size turn economical? Gate #3 stays open until a sweep
 actually lands.
+
+Batch 2 checks (2026-12-19, local EAT): Receive gained quick
+amount chips and an invoice expiry line decoded from the invoice
+words, and Send gained an address book stored on the device only.
+No payment ran in this batch. Three unpaid invoices were created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:13:29 | Wallet 1 | expiry-probe | `e7a7996c03bbb12fa7606b65a22319a3aadff19a4dfbeac28cb6436c20598a26` |
+| 06:14:05 | Wallet 2 | (none) | `e90cc03e684746bcc50790de78a416afeb06c5fe5e4c6196a2bf09e70c32407e` |
+| 06:15:38 | Wallet 1 | (none) | `485bd047675fe311dc73148b1e435806a828c5fba0cc4af3953a6dd63681294d` |
+
+All PENDING, none paid. Expiry decode evidence: on the first two
+invoices the payment-hash field bytes equal the daemon payment
+hash, the walk ends exactly where the 104 signature words begin,
+the timestamp word equals the entry creation time, and the
+lifetime field reads 3600 on both. The page shows timestamp plus
+3600. Note the sender-side dry-run quote reports a shorter
+expiry (about 300 seconds from the quote): that is quote
+validity, not the invoice expiry a payer sees.
