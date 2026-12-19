@@ -411,3 +411,16 @@ invoices were created:
 | 06:29:49 | Wallet 1 | consol-decode | `92a164de84fc66cb45247e0438564a81eb804c72d68d76891558b4a77e5f7e7e` |
 
 All PENDING, none paid.
+
+Batch 6 checks (2026-12-19, local EAT): activity gained text
+search over memo, amount, status, and references, Receive
+expiry gained a live countdown, and keyboard focus gained a
+visible outline. One unpaid invoice was created:
+
+| Time | Wallet | Memo | Payment hash |
+|---|---|---|---|
+| 06:33:10 | Wallet 1 | countdown-check | `041c235fce9c0a38b7d0d97b8cfd15c3e146e702a6804c243fd15e48b48bf37a` |
+
+PENDING, none paid. Search narrowed 20 rows to the single
+memo match and to amount matches, with its own empty state.
+Countdown read Expires 19 Dec, 07:33, in 1 h on creation.

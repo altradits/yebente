@@ -115,6 +115,12 @@ test("landing page carries the Wavelength symbol and foundation status", async (
   // Batch 5 guards: remembered balance unit, send Max button.
   assert.match(html, /yebente-unit/, "balance unit choice is remembered on this device");
   assert.match(html, /id="sendMax"/, "send Max button ships");
+  // Batch 6 guards: activity text search, expiry countdown,
+  // visible keyboard focus.
+  assert.match(html, /id="activitySearch"/, "activity search ships");
+  assert.match(html, /txQuery/, "activity search filters entries");
+  assert.match(html, /recvExpiryUnix/, "receive expiry carries a live countdown");
+  assert.match(html, /:focus-visible/, "keyboard focus is visible");
   assert.ok(fs.existsSync(path.join(root, "public/wavelength.svg")), "symbol file ships");
   // YeBente brand font: the wordmark stack names Banana Yeti, so the
   // file itself must ship and be declared, not silently fall back.

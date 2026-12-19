@@ -157,6 +157,9 @@
   .addr-del { min-height: 40px; min-width: 40px; padding: 0 .4rem; border-radius: 999px; border: 0; background: transparent; color: var(--lilac); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
   .addr-del:hover { color: var(--ivory); }
   .mini-status { margin-top: .6rem; color: var(--lilac); font-size: .9rem; }
+  .tx-search { margin: 0 0 1rem; }
+  .tx-search input { width: 100%; box-sizing: border-box; min-height: 48px; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font: inherit; font-size: 16px; padding: 0.7rem 0.9rem; }
+  :focus-visible { outline: 2px solid var(--blush); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -316,6 +319,9 @@
         <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh">Refresh</button>
         <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter">Export CSV</button>
       </div>
+      <div class="tx-search">
+        <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity">
+      </div>
       <p class="err" id="activityErr" role="alert" hidden></p>
       <div class="empty" id="activityEmpty">
         <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>
@@ -346,7 +352,7 @@
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
   var tagEl = document.getElementById("balanceTag");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txEntries: [] };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [] };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   function fmt(n) { var x = Number(n); return isNaN(x) ? String(n || 0) : x.toLocaleString("en-US"); }
   function fmtBtc(sats) {
@@ -429,6 +435,10 @@
     return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
   function txMatches(e) {
+    if (S.txQuery) {
+      var hay = [e.kind || e.type || "", e.status || "", e.note || "", e.id || "", e.counterparty || "", e.amount_sat !== undefined ? e.amount_sat : "", e.progress && e.progress.txid ? e.progress.txid : ""].join(" ").toLowerCase();
+      if (hay.indexOf(S.txQuery) === -1) return false;
+    }
     var k = String(e.kind || e.type || "").toUpperCase();
     if (S.txFilter === "in") return k.indexOf("RECV") !== -1 || k.indexOf("DEPOSIT") !== -1;
     if (S.txFilter === "out") return k.indexOf("SEND") !== -1;
@@ -446,8 +456,8 @@
       empty.hidden = false; ul.hidden = true; return;
     }
     if (!list.length) {
-      document.getElementById("activityEmptyTitle").textContent = "Nothing here";
-      document.getElementById("activityEmptyText").textContent = "No transactions match this filter yet.";
+      document.getElementById("activityEmptyTitle").textContent = S.txQuery ? "No matches" : "Nothing here";
+      document.getElementById("activityEmptyText").textContent = S.txQuery ? "Nothing matches this search yet." : "No transactions match this filter yet.";
       empty.hidden = false; ul.hidden = true; return;
     }
     empty.hidden = true; ul.hidden = false;
@@ -564,6 +574,10 @@
       });
       renderActivity();
     });
+  });
+  document.getElementById("activitySearch").addEventListener("input", function () {
+    S.txQuery = this.value.trim().toLowerCase();
+    renderActivity();
   });
   document.getElementById("activityRefresh").addEventListener("click", async function () {
     var btn = this;
@@ -705,12 +719,30 @@
     if (!sawHash || !exp || exp > 30 * 86400) return 0;
     return ts + exp;
   }
-  function setRecvExpiry(inv) {
+  var recvExpiryUnix = 0;
+  var recvExpiryTimer = null;
+  function expiryRel(exp) {
+    var d = exp - Math.floor(Date.now() / 1000);
+    if (d <= 0) return "expired";
+    if (d < 60) return "in under a minute";
+    var m = Math.floor(d / 60);
+    if (m < 60) return "in " + m + " min";
+    var h = Math.floor(m / 60);
+    var rm = m % 60;
+    return rm ? "in " + h + " h " + rm + " min" : "in " + h + " h";
+  }
+  function renderRecvExpiry() {
     var el = document.getElementById("recvExpiry");
-    var exp = inv ? invoiceExpiryUnix(inv) : 0;
-    if (!exp) { el.hidden = true; el.textContent = ""; return; }
-    el.textContent = "Expires " + new Date(exp * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ".";
+    if (!recvExpiryUnix) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = "Expires " + new Date(recvExpiryUnix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · " + expiryRel(recvExpiryUnix) + ".";
     el.hidden = false;
+  }
+  function setRecvExpiry(inv) {
+    recvExpiryUnix = inv ? invoiceExpiryUnix(inv) : 0;
+    renderRecvExpiry();
+    if (recvExpiryUnix && !recvExpiryTimer) {
+      recvExpiryTimer = setInterval(renderRecvExpiry, 30000);
+    }
   }
   async function initBridge() {
     var sessRes = await fetch("/bridge/session").catch(function () { return null; });
