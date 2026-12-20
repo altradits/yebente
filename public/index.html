@@ -48,10 +48,12 @@
 
   /* Balance: the single focal point */
   .balance-block { position: relative; overflow: hidden; text-align: center; padding: 2.2rem 0 3rem; }
-  .balance-symbol-shadow { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(7rem, 36vw, 10rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.08; pointer-events: none; user-select: none; z-index: 0; }
+  .balance-symbol-shadow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(9rem, 56vw, 15rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.11; pointer-events: none; user-select: none; z-index: 0; }
   .balance-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--lilac); }
   .balance-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
-  .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
+  .balance-stage { position: relative; text-align: center; }
+  .balance-tools { display: flex; justify-content: center; gap: 0.3rem; margin-top: 0.9rem; }
+  .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(3rem, 13vw, 4rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: center; }
   .eye-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--lilac); cursor: pointer; }
   .eye-btn:hover { color: var(--ivory); background: rgba(248, 240, 231, 0.06); }
   .eye-btn svg { width: 20px; height: 20px; }
@@ -266,9 +268,10 @@
   <main class="wallet">
   <section class="screen" id="screen-home">
     <section class="balance-block">
-      <span class="balance-symbol-shadow" aria-hidden="true">₿</span>
+      <div class="balance-stage"><span class="balance-symbol-shadow" aria-hidden="true">₿</span>
             <div class="balance-row">
-        <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">— ₿</button>
+        <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">—</button></div></div>
+      <div class="balance-tools">
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits" data-i18n-aria="hideDigits" data-i18n-title="hideDigits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
