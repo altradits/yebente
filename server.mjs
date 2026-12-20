@@ -58,7 +58,7 @@ const SPIKE_CSP = process.env.YEBENTE_SPIKE_CSP === "1" ? (() => {
     `style-src ${["'self'", ...styleHashes, "https://fonts.googleapis.com"].join(" ")}`,
     "img-src 'self' data:",
     "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
-    "connect-src 'self' https://blockchain.info https://open.er-api.com",
+    "connect-src 'self'",
   ].join("; ");
 })() : null;
 const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
@@ -504,11 +504,70 @@ async function handleBridge(req, res, pathname) {
   return json(res, 502, { error: "Wallet not ready yet. Check with wavecli getinfo." });
 }
 
+const RATES_FRESH_MS = 5 * 60 * 1000;
+const RATES_STALE_MS = 60 * 60 * 1000;
+const RATES_EA = ["KES", "UGX", "TZS", "ETB", "RWF", "BIF", "SSP", "SOS", "CDF"];
+let ratesCache = null;
+let ratesInflight = null;
+const MEMPOOL_API = (process.env.YEBENTE_MEMPOOL_API || "https://mempool.space/api").replace(/\/$/, "");
+async function fetchBtcUsd(deadline) {
+  const tries = [
+    async (signal) => Number((await (await fetch(`${MEMPOOL_API}/v1/prices`, { signal })).json())?.USD),
+    async (signal) => Number((await (await fetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD", { signal })).json())?.result?.XXBTZUSD?.c?.[0]),
+    async (signal) => Number((await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd", { signal })).json())?.bitcoin?.usd),
+    async (signal) => Number((await (await fetch("https://www.bitstamp.net/api/v2/ticker/btcusd", { signal })).json())?.last),
+    async (signal) => Number((await (await fetch("https://blockchain.info/ticker", { signal })).json())?.USD?.last),
+  ];
+  for (const fn of tries) {
+    const remain = deadline - Date.now();
+    if (remain <= 0) break;
+    try {
+      const v = await fn(AbortSignal.timeout(Math.min(5000, remain)));
+      if (v > 0) return v;
+    } catch {}
+  }
+  return 0;
+}
+async function fetchRates() {
+  const deadline = Date.now() + 9000;
+  const usd = await fetchBtcUsd(deadline);
+  if (!(usd > 0)) return null;
+  const out = { USD: usd };
+  try {
+    const remain = deadline - Date.now();
+    if (remain > 500) {
+      const fx = await (await fetch("https://open.er-api.com/v6/latest/USD", { signal: AbortSignal.timeout(remain) })).json();
+      for (const c of RATES_EA) {
+        const per = Number(fx?.rates?.[c]);
+        if (per > 0) out[c] = usd * per;
+      }
+    }
+  } catch {}
+  if (ratesCache?.rates?.USD > 0) {
+    for (const c of RATES_EA) {
+      if (!(out[c] > 0) && ratesCache.rates[c] > 0) out[c] = ratesCache.rates[c] * (usd / ratesCache.rates.USD);
+    }
+  }
+  return out;
+}
+function getRates() {
+  if (ratesCache && Date.now() - ratesCache.at < RATES_FRESH_MS) return Promise.resolve(ratesCache.rates);
+  if (!ratesInflight) {
+    ratesInflight = fetchRates().then((rates) => {
+      if (rates && rates.USD > 0) ratesCache = { rates, at: Date.now() };
+      if (ratesCache && Date.now() - ratesCache.at < RATES_STALE_MS) return ratesCache.rates;
+      return null;
+    }).catch(() => (ratesCache && Date.now() - ratesCache.at < RATES_STALE_MS ? ratesCache.rates : null))
+      .finally(() => { ratesInflight = null; });
+  }
+  return ratesInflight;
+}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname === "/healthz") { res.writeHead(200, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "text/plain" }).end("ok"); return; }
   if (url.pathname.startsWith("/bridge/")) { try { return await handleBridge(req, res, url.pathname); } catch { return json(res, 500, { error: "bridge error" }); } }
   if (url.pathname.startsWith("/.well-known/lnurlp/")) { try { return await handleLnurlp(req, res, url); } catch { return lnurlError(res, 500, "Something went wrong."); } }
+  if (url.pathname === "/api/rates" && req.method === "GET") { const rates = await getRates(); return rates ? json(res, 200, rates) : json(res, 502, { error: "rates unavailable" }); }
   if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "Not found" });
   if (!serveStatic(req, res, url.pathname)) json(res, 404, { error: "Not found" });
 });
