@@ -127,7 +127,7 @@
   .empty span { font-size: 0.88rem; line-height: 1.5; }
   /* Activity: compact wallet rows grouped by day; full details on tap */
 #screen-home { display: flex; flex-direction: column; }
-  .activity-toggle { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 44px; margin-top: 0.4rem; background: transparent; border: 0; color: var(--lilac); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+  .activity-toggle { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 44px; margin-top: clamp(1.75rem, 6dvh, 2.75rem); background: transparent; border: 0; color: var(--lilac); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
   .activity-toggle:hover { color: var(--ivory); }
   .activity-caret { font-size: 0.8rem; transition: transform 0.2s ease; }
   .activity-toggle[aria-expanded="true"] .activity-caret { transform: rotate(180deg); }
