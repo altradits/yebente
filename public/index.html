@@ -244,7 +244,9 @@
   .mode-fee { font-size: 0.72rem; color: var(--lilac); text-align: center; }
   .amount-wrap { display: flex; gap: 0.75rem; align-items: stretch; }
   .amount-wrap input { flex: 1; }
-  #recvPanel .amount-wrap input { flex: 1 1 auto; min-width: 0; padding-right: 0.9rem; }
+  #recvPanel .amount-wrap input { flex: 1 1 auto; min-width: 0; padding-right: 5.2rem; }
+  .amt-input-wrap { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+  .amt-equiv { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); z-index: 2; pointer-events: none; background: var(--field); color: var(--lilac); font-size: 0.8rem; padding-left: 0.4rem; white-space: nowrap; }
   #recvCurrency { margin: 0; flex: 0 0 5.75rem; width: 5.75rem; min-width: 0; background: var(--field); color: var(--ivory); border: 0; border-radius: 12px; padding: 0 0.6rem 0 0.9rem; min-height: 48px; font: inherit; font-size: 0.95rem; }
 </style>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -324,7 +326,7 @@
       <div class="field">
         <label for="recvAmt" class="visually-hidden" data-i18n="amount">Amount</label>
         <div class="amount-wrap">
-          <input id="recvAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="7000">
+          <span class="amt-input-wrap"><input id="recvAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="7000"><span id="recvAmtEquiv" class="amt-equiv" hidden></span></span>
           <select id="recvCurrency" aria-label="Currency">
             <option value="sats">₿</option>
             <option value="KES">KSh</option>
@@ -1157,7 +1159,7 @@
   applyLang();
   var eye = document.getElementById("eyeToggle");
   var balanceEl = document.getElementById("balance");
-  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "", recvMode: "onchain", recvCur: "sats", fxRates: null, fxAt: 0, boardAddr: "", boardAmt: 0 };
+  var S = { token: null, wallet: "wallet1", confirmed: null, hidden: false, unit: "sats", txFilter: "all", txQuery: "", txEntries: [], txShown: 20, network: "", recvMode: "onchain", recvCur: "sats", fxRates: null, fxAt: 0, boardAddr: "", boardAmt: 0, lastFiatCur: "KES" };
   try { if (localStorage.getItem("yebente-unit") === "btc") S.unit = "btc"; } catch (e) { /* Storage unavailable: sats stays the default. */ }
   try { if (localStorage.getItem("yebente-hidden") === "1") S.hidden = true; } catch (e) { /* Storage unavailable: balance starts visible. */ }
   if (S.hidden) {
@@ -1859,13 +1861,36 @@ if (amt < 1000) return showErr(recvErr, t("minReceive"));
         c.classList.toggle("active", S.recvCur === "sats" && Number(recvAmtEl.value) === Number(c.getAttribute("data-amt")));
       });
     }
-var recvDebounce = null;
+var equivTimer = null;
+    var CUR_SYMBOLS = { KES: "KSh", UGX: "USh", TZS: "TSh", ETB: "ብር", RWF: "FRw", BIF: "FBu", SSP: "SSP", SOS: "SOS", CDF: "FC", USD: "USD" };
+    function updateAmtEquiv() {
+      var el = document.getElementById("recvAmtEquiv");
+      if (!el) return;
+      var raw = recvAmtEl.value.trim();
+      if (!raw || !(Number(raw) > 0)) { el.hidden = true; return; }
+      recvAmtToSats().then(function (sats) {
+        if (!(sats > 0)) { el.hidden = true; return; }
+        if (S.recvCur === "sats") {
+          var cur = S.lastFiatCur || "KES";
+          return fmtInCurrency(sats, cur).then(function (v) {
+            el.textContent = "≈" + v + " " + (CUR_SYMBOLS[cur] || cur);
+            el.hidden = false;
+          });
+        }
+        el.textContent = "≈" + sats.toLocaleString("en-US") + " ₿";
+        el.hidden = false;
+        return null;
+      }).catch(function () { el.hidden = true; });
+    }
+    var recvDebounce = null;
     function clickCreateWhenReady(tries) {
       var btn = document.getElementById("recvCreate");
       if (!btn.disabled) { btn.click(); return; }
       if (tries < 24) setTimeout(function () { clickCreateWhenReady(tries + 1); }, 500);
     }
-    function scheduleRecvQr() {
+function scheduleRecvQr() {
+      if (equivTimer) clearTimeout(equivTimer);
+      equivTimer = setTimeout(updateAmtEquiv, 250);
       if (recvDebounce) clearTimeout(recvDebounce);
       recvDebounce = setTimeout(async function () {
         try {
@@ -1885,8 +1910,9 @@ function fmtInCurrency(sats, cur) {
       if (cur === "sats") return Promise.resolve(String(sats));
       return loadRecvFx().then(function (rates) { if (!(rates[cur] > 0)) throw new Error(t("rateUnavailable")); return trim(String(Math.round((sats / 100000000) * rates[cur] * 100) / 100)); });
     }
-    function recvCurrencyChanged() {
+function recvCurrencyChanged() {
       S.recvCur = document.getElementById("recvCurrency").value;
+      if (S.recvCur !== "sats") S.lastFiatCur = S.recvCur;
       document.getElementById("recvQuick").hidden = S.recvMode === "lightning" || S.recvCur !== "sats";
       recvAmtEl.step = S.recvCur === "sats" ? "1" : "any";
       recvAmtEl.inputMode = S.recvCur === "sats" ? "numeric" : "decimal";
