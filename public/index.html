@@ -1979,7 +1979,7 @@ function setCurrency(code) {
       var sats = S.confirmed, cur = S.currency || "KES";
       fmtInCurrency(sats, cur).then(function (v) {
         if (S.hidden || S.confirmed !== sats || S.currency !== cur) return;
-        el.textContent = "≈" + v + " " + (CUR_SYMBOLS[cur] || cur);
+        el.textContent = (CUR_SYMBOLS[cur] || cur) + " " + v;
         el.hidden = false;
       }).catch(function () { el.hidden = true; });
     }
@@ -1992,7 +1992,7 @@ function setCurrency(code) {
         if (!(sats > 0)) { sp.textContent = ""; return; }
         fmtInCurrency(sats, cur).then(function (v) {
           if (S.currency !== cur) return;
-          sp.textContent = "≈" + v + " " + (CUR_SYMBOLS[cur] || cur);
+          sp.textContent = (CUR_SYMBOLS[cur] || cur) + " " + v;
         }).catch(function () { sp.textContent = ""; });
       });
     }
