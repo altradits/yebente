@@ -48,7 +48,7 @@
 
   /* Balance: the single focal point */
   .balance-block { position: relative; overflow: hidden; text-align: center; padding: 2.2rem 0 3rem; }
-  .balance-symbol-shadow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(9rem, 56vw, 15rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.11; pointer-events: none; user-select: none; z-index: 0; }
+  .balance-symbol-shadow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(9rem, min(56vw, 40dvh), 15rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.11; pointer-events: none; user-select: none; z-index: 0; }
   .balance-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--lilac); }
   .balance-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
   .balance-stage { position: relative; text-align: center; }
@@ -144,7 +144,7 @@
   .balance-symbol-shadow { transition: font-size 0.25s ease; }
   #screen-home.activity-open .balance-block { padding-top: 3.4rem; padding-bottom: 1.1rem; }
   #screen-home.activity-open .balance { font-size: clamp(2rem, 9vw, 2.6rem); }
-  #screen-home.activity-open .balance-symbol-shadow { font-size: clamp(6rem, 36vw, 9rem); }
+  #screen-home.activity-open .balance-symbol-shadow { font-size: clamp(6rem, min(36vw, 32dvh), 9rem); }
   #screen-home.activity-open .actions { display: none; }
   .activity-list { list-style: none; margin: 0; padding: 0; }
   .tx-group { font-size: 0.8rem; font-weight: 700; color: var(--lilac); padding: 0.9rem 0 0.35rem; }
@@ -210,6 +210,12 @@
   .screen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom) + 1rem); }
   .screen[hidden] { display: none; }
   #screen-home .balance-block { padding-top: clamp(3rem, 14dvh, 7rem); }
+  @media (max-height: 500px) {
+    #screen-home .balance-block { padding-top: 1.8rem; }
+    #screen-home.activity-open .balance-block { padding-top: 1.8rem; }
+    .balance-symbol-shadow { font-size: clamp(6rem, min(56vw, 30dvh), 15rem); }
+    #screen-home.activity-open .balance-symbol-shadow { font-size: clamp(4.5rem, min(36vw, 22dvh), 9rem); }
+  }
   .btn { padding: 1.05rem 1.2rem; font-size: 1.12rem; border-radius: 18px; }
   .back-btn { background: none; border: 0; color: var(--blush); font: inherit; font-size: 1rem; font-weight: 700; padding: 0.9rem 0 0.4rem; cursor: pointer; min-height: 44px; }
   .sticky-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 0.7rem 0 calc(env(safe-area-inset-bottom) + 0.7rem); margin-top: 1rem; }
