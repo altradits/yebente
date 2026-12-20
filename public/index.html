@@ -48,10 +48,12 @@
 
   /* Balance: the single focal point */
   .balance-block { position: relative; overflow: hidden; text-align: center; padding: 2.2rem 0 3rem; }
-  .balance-symbol-shadow { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(7rem, 36vw, 10rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.08; pointer-events: none; user-select: none; z-index: 0; }
+  .balance-symbol-shadow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(9rem, min(56vw, 40dvh), 15rem); font-weight: 700; line-height: 1; color: var(--blush); opacity: 0.11; pointer-events: none; user-select: none; z-index: 0; }
   .balance-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--lilac); }
   .balance-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.35rem; }
-  .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
+  .balance-stage { position: relative; text-align: center; }
+  .balance-tools { display: flex; justify-content: center; gap: 0.3rem; margin-top: 0.9rem; }
+  .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(3rem, 13vw, 4rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: center; }
   .eye-btn { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--lilac); cursor: pointer; }
   .eye-btn:hover { color: var(--ivory); background: rgba(248, 240, 231, 0.06); }
   .eye-btn svg { width: 20px; height: 20px; }
@@ -124,6 +126,26 @@
   .empty strong { display: block; color: var(--ivory); font-size: 1rem; margin-bottom: 0.25rem; }
   .empty span { font-size: 0.88rem; line-height: 1.5; }
   /* Activity: compact wallet rows grouped by day; full details on tap */
+#screen-home { display: flex; flex-direction: column; padding-bottom: 0; }
+  .activity-toggle { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 44px; margin-top: 0; background: transparent; border: 0; color: var(--lilac); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+  .activity-toggle:hover { color: var(--ivory); }
+  .activity-toggle-wrap { flex: 1 0 auto; display: flex; align-items: center; }
+  #screen-home.activity-open .activity-toggle-wrap { flex: 0 0 auto; }
+  #screen-home #connectPanel { padding-bottom: 1rem; }
+  #screen-home.activity-open .activity-toggle { margin-top: 0.4rem; }
+  #screen-home:has(#connectPanel:not([hidden])) .activity-toggle-wrap { flex: 0 0 auto; }
+  #screen-home:has(#connectPanel:not([hidden])) .activity-toggle { margin-top: 1.25rem; }
+  .activity-caret { font-size: 0.8rem; transition: transform 0.2s ease; }
+  .activity-toggle[aria-expanded="true"] .activity-caret { transform: rotate(180deg); }
+  .home-activity { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); margin-top: 0.6rem; padding-top: 0.9rem; padding-bottom: calc(env(safe-area-inset-bottom) + 1rem); }
+  .home-activity .listing { border-top: 0; margin-top: 0; padding-top: 0.2rem; }
+  .balance-block { transition: padding-top 0.25s ease, padding-bottom 0.25s ease; }
+  .balance { transition: font-size 0.25s ease; }
+  .balance-symbol-shadow { transition: font-size 0.25s ease; }
+  #screen-home.activity-open .balance-block { padding-top: 3.4rem; padding-bottom: 1.1rem; }
+  #screen-home.activity-open .balance { font-size: clamp(2rem, 9vw, 2.6rem); }
+  #screen-home.activity-open .balance-symbol-shadow { font-size: clamp(6rem, min(36vw, 32dvh), 9rem); }
+  #screen-home.activity-open .actions { display: none; }
   .activity-list { list-style: none; margin: 0; padding: 0; }
   .tx-group { font-size: 0.8rem; font-weight: 700; color: var(--lilac); padding: 0.9rem 0 0.35rem; }
   .tx-group:first-child { padding-top: 0.1rem; }
@@ -188,6 +210,12 @@
   .screen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom) + 1rem); }
   .screen[hidden] { display: none; }
   #screen-home .balance-block { padding-top: clamp(3rem, 14dvh, 7rem); }
+  @media (max-height: 500px) {
+    #screen-home .balance-block { padding-top: 1.8rem; }
+    #screen-home.activity-open .balance-block { padding-top: 1.8rem; }
+    .balance-symbol-shadow { font-size: clamp(6rem, min(56vw, 30dvh), 15rem); }
+    #screen-home.activity-open .balance-symbol-shadow { font-size: clamp(4.5rem, min(36vw, 22dvh), 9rem); }
+  }
   .btn { padding: 1.05rem 1.2rem; font-size: 1.12rem; border-radius: 18px; }
   .back-btn { background: none; border: 0; color: var(--blush); font: inherit; font-size: 1rem; font-weight: 700; padding: 0.9rem 0 0.4rem; cursor: pointer; min-height: 44px; }
   .sticky-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: 0.7rem 0 calc(env(safe-area-inset-bottom) + 0.7rem); margin-top: 1rem; }
@@ -266,9 +294,10 @@
   <main class="wallet">
   <section class="screen" id="screen-home">
     <section class="balance-block">
-      <span class="balance-symbol-shadow" aria-hidden="true">₿</span>
+      <div class="balance-stage"><span class="balance-symbol-shadow" aria-hidden="true">₿</span>
             <div class="balance-row">
-        <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">— ₿</button>
+        <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">—</button></div></div>
+      <div class="balance-tools">
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits" data-i18n-aria="hideDigits" data-i18n-title="hideDigits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -284,6 +313,36 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></svg>
         <span data-i18n="send">Send</span>
       </button>
+    </div>
+    <div class="activity-toggle-wrap"><button type="button" class="activity-toggle" id="homeActivityToggle" aria-expanded="false" aria-controls="homeActivity">
+      <span data-i18n="activity">Activity</span><span class="activity-count" id="activityCount"></span><span class="activity-caret" aria-hidden="true">▾</span>
+    </button></div>
+    <div class="home-activity" id="homeActivity" hidden>
+    <section class="listing" aria-labelledby="activityHeading">
+      <h2 class="visually-hidden" id="activityHeading" data-i18n="activity">Activity</h2>
+      <div class="tx-tools" role="group" aria-label="Filter activity" data-i18n-aria="filterActivity">
+        <button type="button" class="tx-chip active" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
+        <button type="button" class="tx-chip" data-filter="in" aria-pressed="false" data-i18n="received">Received</button>
+        <button type="button" class="tx-chip" data-filter="out" aria-pressed="false" data-i18n="sentChip">Sent</button>
+        <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false" data-i18n="exits">Exits</button>
+        <span class="tx-spacer"></span>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh" data-i18n="refresh">Refresh</button>
+        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv" data-i18n-title="exportTitle">Export</button>
+      </div>
+      <div class="tx-search">
+        <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria">
+      </div>
+      <p class="err" id="activityErr" role="alert" hidden></p>
+      <div class="empty" id="activityEmpty">
+        <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>
+        <strong id="activityEmptyTitle">Nothing yet</strong>
+        <span id="activityEmptyText">Your first testnet receipt will appear here in stage v0.2.</span>
+      </div>
+      <ul class="activity-list" id="activityList" hidden></ul>
+      <div class="row-btns" id="activityMoreRow" hidden>
+        <button type="button" class="mini-btn ghost" id="activityMore" data-i18n="showMore">More</button>
+      </div>
+    </section>
     </div>
     <section class="panel" id="connectPanel" aria-labelledby="connectTitle" hidden>
       <h2 class="panel-title" id="connectTitle" data-i18n="connectTitle">Connect your wallet</h2>
@@ -441,34 +500,6 @@
       <div class="row-btns"><button type="button" class="mini-btn ghost wide" id="sendDone" data-i18n="done">Done</button></div>
     </section>
   </section>
-  <section class="screen" id="screen-activity" hidden>
-    <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
-    <section class="listing" aria-labelledby="activityHeading">
-      <h2 id="activityHeading" data-i18n="activity">Activity</h2>
-      <div class="tx-tools" role="group" aria-label="Filter activity" data-i18n-aria="filterActivity">
-        <button type="button" class="tx-chip active" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
-        <button type="button" class="tx-chip" data-filter="in" aria-pressed="false" data-i18n="received">Received</button>
-        <button type="button" class="tx-chip" data-filter="out" aria-pressed="false" data-i18n="sentChip">Sent</button>
-        <button type="button" class="tx-chip" data-filter="exit" aria-pressed="false" data-i18n="exits">Exits</button>
-        <span class="tx-spacer"></span>
-        <button type="button" class="mini-btn ghost tx-tool" id="activityRefresh" data-i18n="refresh">Refresh</button>
-        <button type="button" class="mini-btn ghost tx-tool" id="activityExport" title="Export CSV for the current filter" data-i18n="exportCsv" data-i18n-title="exportTitle">Export</button>
-      </div>
-      <div class="tx-search">
-        <input id="activitySearch" type="search" placeholder="Search memo, amount, reference" aria-label="Search activity" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria">
-      </div>
-      <p class="err" id="activityErr" role="alert" hidden></p>
-      <div class="empty" id="activityEmpty">
-        <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>
-        <strong id="activityEmptyTitle">Nothing yet</strong>
-        <span id="activityEmptyText">Your first testnet receipt will appear here in stage v0.2.</span>
-      </div>
-      <ul class="activity-list" id="activityList" hidden></ul>
-      <div class="row-btns" id="activityMoreRow" hidden>
-        <button type="button" class="mini-btn ghost" id="activityMore" data-i18n="showMore">More</button>
-      </div>
-    </section>
-  </section>
   <section class="screen" id="screen-questions" hidden>
     <button type="button" class="back-btn" data-go="home" data-i18n="back">Back</button>
     <section class="listing" aria-labelledby="questionsHeading">
@@ -553,7 +584,7 @@
   <div class="menu-head"><button type="button" class="icon-btn" id="menuClose" aria-label="Close" data-i18n-aria="close">✕</button></div>
   <nav class="menu-items" aria-label="Menu">
     <button type="button" class="menu-item" data-go="wallet" data-i18n="menuWallet">Wallet</button>
-    <button type="button" class="menu-item" data-go="activity" data-i18n="activity">Activity</button>
+    <button type="button" class="menu-item" data-go="home" data-open-activity="1" data-i18n="activity">Activity</button>
     <button type="button" class="menu-item" data-go="fees" data-i18n="fees">Fees</button>
     <button type="button" class="menu-item" data-go="questions" data-i18n="questions">Questions</button>
     <button type="button" class="menu-item" data-go="language" data-i18n="menuLanguage">Language</button>
@@ -1340,8 +1371,10 @@
     if (S.txFilter === "exit") return k.indexOf("EXIT") !== -1;
     return true;
   }
-  function renderActivity() {
+function renderActivity() {
     var ul = document.getElementById("activityList");
+    var countEl = document.getElementById("activityCount");
+    if (countEl) countEl.textContent = S.txEntries.length ? "\u00b7 " + S.txEntries.length : "";
     var empty = document.getElementById("activityEmpty");
     var moreRow = document.getElementById("activityMoreRow");
     if (moreRow) moreRow.hidden = true;
@@ -1486,6 +1519,24 @@
     var mode = document.getElementById("sendModeOnchain");
     row.hidden = !(found.length && mode && mode.checked);
   }
+var homeActivityToggle = document.getElementById("homeActivityToggle");
+  var homeActivityPanel = document.getElementById("homeActivity");
+  var homeScreenEl = document.getElementById("screen-home");
+  function setActivityOpen(open) {
+    if (!homeActivityPanel || !homeActivityToggle) return;
+    homeActivityPanel.hidden = !open;
+    homeActivityToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (homeScreenEl) homeScreenEl.classList.toggle("activity-open", open);
+    if (open) {
+      renderActivity();
+      homeActivityPanel.scrollTop = 0;
+      loadActivity().catch(function () { /* Cached rows stay visible; Refresh retries. */ });
+    }
+  }
+  window.yeSetActivityOpen = setActivityOpen;
+  if (homeActivityToggle) homeActivityToggle.addEventListener("click", function () {
+    setActivityOpen(homeActivityPanel.hidden);
+  });
   async function loadActivity() {
     var data = await api("/bridge/" + S.wallet + "/activity", {});
     S.txEntries = entries(data);
@@ -2743,7 +2794,7 @@ document.getElementById("recvShare").addEventListener("click", async function ()
   boot();
 
   // App screens: one full-screen step at a time; the menu holds everything else.
-  var YE_SCREENS = ["home", "receive", "send", "activity", "questions", "fees", "wallet", "language"];
+  var YE_SCREENS = ["home", "receive", "send", "questions", "fees", "wallet", "language"];
   window.showScreen = function (name) {
     YE_SCREENS.forEach(function (s) { var el = document.getElementById("screen-" + s); if (el) el.hidden = s !== name; });
     document.body.classList.toggle("bare", name === "receive" || name === "send");
@@ -2772,7 +2823,8 @@ document.getElementById("recvShare").addEventListener("click", async function ()
         yeStopCam();
         var sp = document.getElementById("sendPanel"); if (sp) sp.hidden = true;
       }
-      window.showScreen(b.getAttribute("data-go"));
+window.showScreen(b.getAttribute("data-go"));
+      if (b.getAttribute("data-open-activity") && window.yeSetActivityOpen) window.yeSetActivityOpen(true);
     });
   });
   var yeSendDone = document.getElementById("sendDone");
