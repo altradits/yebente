@@ -159,7 +159,7 @@ test("CSP spike flag serves a report-only policy pinning the inline blocks by ha
     assert.match(directives["font-src"], /'self'/, "font-src keeps self");
     assert.match(directives["font-src"], /https:\/\/fonts\.googleapis\.com/, "font-src lists the fonts stylesheet host");
     assert.match(directives["font-src"], /https:\/\/fonts\.gstatic\.com/, "font-src lists the font file host");
-    assert.equal(directives["connect-src"], "'self' https://blockchain.info https://open.er-api.com", "connect-src is self plus the two public rate hosts");
+    assert.equal(directives["connect-src"], "'self' https://blockchain.info https://api.coingecko.com https://open.er-api.com", "connect-src is self plus the two public rate hosts");
 
     const asset = await fetch(`http://127.0.0.1:${cspPort}/favicon.png`);
     assert.equal(asset.headers.get("content-security-policy-report-only"), null, "non-document assets carry no CSP header");
@@ -179,7 +179,7 @@ test("hosted report-only CSP matches the page hashes (drift guard)", () => {
     `style-src ${["'self'", ...styleHashes, "https://fonts.googleapis.com"].join(" ")}`,
     "img-src 'self' data:",
     "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
-    "connect-src 'self' https://blockchain.info https://open.er-api.com",
+    "connect-src 'self' https://blockchain.info https://api.coingecko.com https://open.er-api.com",
   ].join("; ");
   const v = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   const flat = (v.headers || []).flatMap((h) => (h.headers || []).map((x) => ({ source: h.source, key: x.key, value: x.value })));
