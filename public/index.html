@@ -230,7 +230,7 @@
   .menu-note { line-height: 1.5; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
   .recv-addr-wrap { position: relative; }
-  .copied-badge { position: absolute; top: 0.45rem; right: 0.6rem; background: var(--purple); color: var(--ivory); border-radius: 999px; padding: 0.28rem 0.65rem; font-size: 0.78rem; font-weight: 700; line-height: 1.2; display: inline-flex; align-items: center; gap: 0.3rem; pointer-events: none; font-family: "Plus Jakarta Sans", system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+  .copied-badge { position: absolute; top: -0.9rem; right: 0.6rem; background: var(--purple); color: var(--ivory); border-radius: 999px; padding: 0.28rem 0.65rem; font-size: 0.78rem; font-weight: 700; line-height: 1.2; display: inline-flex; align-items: center; gap: 0.3rem; pointer-events: none; font-family: "Plus Jakarta Sans", system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
   .recv-actions { position: absolute; left: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.5rem; }
   .icon-action { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--field); color: var(--lilac); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .icon-action:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
@@ -239,13 +239,13 @@
   #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
   #recvOut:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
   #recvOut:active { opacity: 0.75; }
-  #recvOut { cursor: pointer; background: var(--field); border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; line-height: 1.4; padding: 0.6rem 0.75rem; word-break: break-all; }
+  #recvOut { cursor: pointer; background: var(--field); border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; line-height: 1.4; padding: 0.7rem 0.9rem; word-break: break-all; }
   .mode-choice { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
   .mode-fee { font-size: 0.72rem; color: var(--lilac); text-align: center; }
   .amount-wrap { display: flex; gap: 0.5rem; align-items: stretch; }
   .amount-wrap input { flex: 1; }
   #recvPanel .amount-wrap input { flex: 1 1 auto; min-width: 0; padding-right: 0.9rem; }
-  #recvCurrency { flex: 0 0 5.75rem; width: 5.75rem; min-width: 0; background: var(--field); color: var(--ivory); border: 0; border-radius: 12px; padding: 0 0.6rem; min-height: 48px; font: inherit; font-size: 0.95rem; }
+  #recvCurrency { flex: 0 0 5.75rem; width: 5.75rem; min-width: 0; background: var(--field); color: var(--ivory); border: 0; border-radius: 12px; padding: 0 0.6rem 0 0.9rem; min-height: 48px; font: inherit; font-size: 0.95rem; }
 </style>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preload" href="/banana-yeti.ttf" as="font" type="font/ttf" crossorigin>
@@ -327,11 +327,8 @@
           <input id="recvAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="7000">
           <select id="recvCurrency" aria-label="Currency">
             <option value="sats">₿</option>
-            <option value="btc">BTC</option>
             <option value="KES">KES</option>
             <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="GBP">GBP</option>
           </select>
         </div>
         <div class="quick-row" id="recvQuick" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmounts">
@@ -1609,9 +1606,9 @@ document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false"
     if (S.fxRates && Date.now() - S.fxAt < 300000) return S.fxRates;
     var tick = await (await fetch("https://blockchain.info/ticker")).json();
     var fx = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
-    var usd = Number(tick && tick.USD && tick.USD.last), eur = Number(tick && tick.EUR && tick.EUR.last), gbp = Number(tick && tick.GBP && tick.GBP.last), kesPerUsd = Number(fx && fx.rates && fx.rates.KES);
-    if (!(usd > 0) || !(eur > 0) || !(gbp > 0) || !(kesPerUsd > 0)) throw new Error(t("rateUnavailable"));
-    S.fxRates = { USD: usd, EUR: eur, GBP: gbp, KES: usd * kesPerUsd };
+    var usd = Number(tick && tick.USD && tick.USD.last), kesPerUsd = Number(fx && fx.rates && fx.rates.KES);
+    if (!(usd > 0) || !(kesPerUsd > 0)) throw new Error(t("rateUnavailable"));
+    S.fxRates = { USD: usd, KES: usd * kesPerUsd };
     S.fxAt = Date.now();
     return S.fxRates;
   }
@@ -1620,7 +1617,6 @@ document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false"
     if (!raw) return 0;
     var v = Number(raw);
     if (!(v > 0)) return 0;
-    if (S.recvCur === "btc") return Math.round(v * 100000000);
     if (S.recvCur !== "sats") {
       var rates = await loadRecvFx();
       return Math.round((v / rates[S.recvCur]) * 100000000);
@@ -1798,7 +1794,7 @@ document.getElementById("recvQrSymbol").addEventListener("click", function () {
         setRecvMode("lightning");
 recvAmtToSats().then(function (a) {
           if (a > 0) clickCreateWhenReady(0);
-          else { showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc") : t("enterAmountSats")); document.getElementById("recvAmt").focus(); }
+          else { showErr(recvErr, t("enterAmountSats")); document.getElementById("recvAmt").focus(); }
         }).catch(function () { showErr(recvErr, t("rateUnavailable")); document.getElementById("recvAmt").focus(); });
       }
     });
@@ -1807,7 +1803,7 @@ recvAmtToSats().then(function (a) {
       setRecvMode("lightning");
       var amt;
       try { amt = await recvAmtToSats(); } catch (e) { return showErr(recvErr, t("rateUnavailable")); }
-if (!(amt > 0)) return showErr(recvErr, S.recvCur === "btc" ? t("enterAmountBtc") : t("enterAmountSats"));
+if (!(amt > 0)) return showErr(recvErr, t("enterAmountSats"));
 if (amt < 1000) return showErr(recvErr, t("minReceive"));
       showErr(recvErr, "");
       busy(btn, true, t("busyCreating"));
@@ -1872,7 +1868,6 @@ var recvDebounce = null;
 function fmtInCurrency(sats, cur) {
       var trim = function (s) { return s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); };
       if (cur === "sats") return Promise.resolve(String(sats));
-      if (cur === "btc") return Promise.resolve(trim(String(sats / 100000000)));
       return loadRecvFx().then(function (rates) { return trim(String(Math.round((sats / 100000000) * rates[cur] * 100) / 100)); });
     }
     function recvCurrencyChanged() {
@@ -1880,7 +1875,7 @@ function fmtInCurrency(sats, cur) {
       document.getElementById("recvQuick").hidden = S.recvMode === "lightning" || S.recvCur !== "sats";
       recvAmtEl.step = S.recvCur === "sats" ? "1" : "any";
       recvAmtEl.inputMode = S.recvCur === "sats" ? "numeric" : "decimal";
-      recvAmtEl.placeholder = S.recvCur === "btc" ? "0.0001" : S.recvCur === "sats" ? "7000" : "0";
+      recvAmtEl.placeholder = S.recvCur === "sats" ? "7000" : "0";
     }
     document.querySelectorAll("#recvQuick .quick-chip").forEach(function (c) {
       c.addEventListener("click", function () {
