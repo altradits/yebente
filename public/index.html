@@ -229,6 +229,11 @@
   .menu-foot { margin-top: auto; font-size: 0.85rem; color: var(--lilac); }
   .menu-note { line-height: 1.5; }
   .recv-qr-wrap { position: relative; width: fit-content; margin: 0 auto; }
+  .recv-actions { position: absolute; left: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.5rem; }
+  .icon-action { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--field); color: var(--lilac); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .icon-action:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
+  .icon-action:active { opacity: 0.75; }
+  .icon-action svg { width: 20px; height: 20px; }
   #recvQrSymbol { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #120e16; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 800; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
   #recvOut:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
   #recvOut:active { opacity: 0.75; }
@@ -300,13 +305,13 @@
       <div class="recv-qr-wrap" id="recvQrWrap" hidden>
         <div id="recvQrBox" role="img" aria-label="Invoice QR code" data-i18n-aria="invoiceQr"></div>
         <button type="button" id="recvQrSymbol" aria-label="Lightning" data-i18n-aria="railLightning">₿</button>
+        <div class="recv-actions">
+          <button type="button" class="icon-action" id="recvCopy" aria-label="Copy" data-i18n-aria="copy"><svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button type="button" class="icon-action" id="recvShare" aria-label="Share" data-i18n-aria="share"><svg class="ic-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 6 9 17l-5-5"/></svg></button>
+        </div>
       </div>
       <span id="recvOutLabel" class="visually-hidden" hidden>Invoice</span>
       <div id="recvOut" class="recv-address" role="button" tabindex="0" aria-labelledby="recvOutLabel" hidden></div>
-      <div class="row-btns" id="recvCopyRow" hidden>
-        <button type="button" class="mini-btn ghost" id="recvCopy" data-i18n="copy">Copy</button>
-        <button type="button" class="mini-btn ghost" id="recvShare" data-i18n="share">Share</button>
-      </div>
       <div class="recv-status">
         <p class="mini-status" id="recvEcho" hidden></p>
         <p class="mini-status" id="recvExpiry" hidden></p>
@@ -1582,7 +1587,6 @@
     labelEl.hidden = false;
     out.textContent = text;
     out.hidden = false;
-    document.getElementById("recvCopyRow").hidden = false;
     loadQr(qrText || text);
   }
 function setRecvMode(mode) {
@@ -1894,6 +1898,13 @@ document.getElementById("recvCurrency").addEventListener("change", async functio
       scheduleRecvQr();
     });
 
+function flashCheck(btn, iconSel, labelKey) {
+      var a = btn.querySelector(iconSel), b = btn.querySelector(".ic-check");
+      if (a) a.hidden = true;
+      if (b) b.hidden = false;
+      btn.setAttribute("aria-label", t("copied"));
+      setTimeout(function () { if (a) a.hidden = false; if (b) b.hidden = true; btn.setAttribute("aria-label", t(labelKey)); }, 1500);
+    }
     document.getElementById("recvCopy").addEventListener("click", async function () {
       var btn = this;
       var out = document.getElementById("recvOut");
@@ -1905,8 +1916,7 @@ document.getElementById("recvCurrency").addEventListener("change", async functio
       }
       if (!copied) { out.focus(); return showErr(recvErr, t("copyFailedText")); }
       showErr(recvErr, "");
-      btn.textContent = t("copied");
-      setTimeout(function () { btn.textContent = t("copy"); }, 1500);
+      flashCheck(btn, ".ic-copy", "copy");
     });
 
 document.getElementById("recvOut").addEventListener("click", function () {
@@ -1920,7 +1930,7 @@ document.getElementById("recvShare").addEventListener("click", async function ()
       var text = document.getElementById("recvOut").textContent;
       if (!text) return;
       if (navigator.share) { try { await navigator.share({ text: text }); return; } catch (e) { /* fall through to copy */ } }
-      try { await navigator.clipboard.writeText(text); showErr(recvErr, ""); btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t("share"); }, 1500); } catch (e) { showErr(recvErr, t("copyFailedText")); }
+      try { await navigator.clipboard.writeText(text); showErr(recvErr, ""); flashCheck(btn, ".ic-share", "share"); } catch (e) { showErr(recvErr, t("copyFailedText")); }
     });
     document.getElementById("recvLnurlCopy").addEventListener("click", async function () {
       var btn = this;

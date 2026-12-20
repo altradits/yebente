@@ -43,8 +43,8 @@ Date: 2026-12-19. Scope: every user-visible string in `public/index.html`, check
 | tryLater | t() | Try again in a bit. | Jaribu tena baadaye. | ትንሽ ቆይተህ እንደገና ሞክር። | Filled in this slice |
 | optional | data-i18n | (optional) | (hiari) | (አማራጭ) | Covered before this slice |
 | onchainAddress | data-i18n, t() | On-chain address | Anwani ya on-chain | የኦን-ቼይን አድራሻ | Covered before this slice |
-| copy | data-i18n, t() | Copy | Nakili | ቅዳ | Covered before this slice |
-| share | data-i18n | Share | Shiriki | አጋራ | Filled in this slice |
+| copy | data-i18n-aria, t() | Copy | Nakili | ቅዳ | Covered before this slice |
+| share | data-i18n-aria | Share | Shiriki | አጋራ | Filled in this slice |
 | feeOnSeal | data-i18n | fee on seal | ada wakati wa kufungwa | በማተም ጊዜ ክፍያ | Filled in this slice |
 | rateUnavailable | t() | Rate unavailable | Kiwango hakipatikani | ተመን የለም | Filled in this slice |
 | scanInvoiceQr | data-i18n, t() | Scan | Changanua | ቃኝ | Covered before this slice |
