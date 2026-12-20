@@ -55,10 +55,7 @@
   .balance-tools { display: flex; justify-content: center; gap: 0.3rem; margin-top: 0.9rem; }
   .balance-equiv { margin: 0.4rem 0 0; text-align: center; color: var(--lilac); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
   .settings-h { margin-top: 1.6rem; }
-  .currency-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-  .cur-btn { min-height: 40px; padding: 0.45rem 0.85rem; border-radius: 999px; color: var(--lilac); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; background: transparent; border: 0; box-shadow: inset 0 0 0 1px rgba(118, 54, 152, 0.55); }
-  .cur-btn:hover { color: var(--ivory); }
-  .cur-btn.active { color: var(--ivory); background: var(--surface); }
+  .currency-select { width: 100%; min-height: 44px; margin-top: 0.6rem; padding: 0 0.9rem; background: var(--field); color: var(--ivory); border: 0; border-radius: 12px; font: inherit; font-size: 0.95rem; }
   .menu-currency { border-top: 1px solid var(--line); padding-top: 1rem; margin-bottom: 1.2rem; }
   .menu-currency .settings-h { margin-top: 0; }
   .balance { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(3rem, 13vw, 4rem); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: center; }
@@ -572,7 +569,7 @@
         <button type="button" data-lang="am" aria-pressed="false" aria-label="አማርኛ">AM</button>
       </div>
       <h3 class="panel-title settings-h" data-i18n="currency">Currency</h3>
-      <div class="currency-list" id="currencyList" role="group" aria-label="Currency" data-i18n-aria="currency"></div>
+      <select class="currency-select" id="currencySelect" aria-label="Currency" data-i18n-aria="currency"></select>
   </section>
 </main>
 
@@ -590,7 +587,7 @@
   <div class="menu-foot">
     <div class="menu-currency">
       <h3 class="panel-title settings-h" data-i18n="currency">Currency</h3>
-      <div class="currency-list" id="menuCurrencyList" role="group" aria-label="Currency" data-i18n-aria="currency"></div>
+      <select class="currency-select" id="menuCurrencySelect" aria-label="Currency" data-i18n-aria="currency"></select>
     </div>
     <p class="menu-note">Built for a small private circle in Ethiopia and Kenya. Not a public launch. Users own their keys.</p>
     <p><a href="https://github.com/altradits/yebente" data-i18n="code">Code</a><span aria-hidden="true"> · </span><a href="https://github.com/altradits/yebente/blob/main/docs/signet-quickstart.md" data-i18n="guide">Guide</a><span aria-hidden="true"> · </span><a href="https://altradits.com/" data-i18n="site">Altradits</a></p>
@@ -1956,10 +1953,9 @@ function setCurrency(code) {
       if (!CUR_SYMBOLS[code]) return;
       S.currency = code;
       try { localStorage.setItem("yebente-currency", code); } catch (e) { /* Storage unavailable: choice lasts this visit. */ }
-      document.querySelectorAll(".cur-btn[data-cur]").forEach(function (b) {
-        var on = b.getAttribute("data-cur") === code;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
+      ["currencySelect", "menuCurrencySelect"].forEach(function (id) {
+        var sel = document.getElementById(id);
+        if (sel) sel.value = code;
       });
       updateBalanceEquiv();
       if (window.yeRenderActivity) window.yeRenderActivity();
@@ -1998,22 +1994,19 @@ el.textContent = (CUR_SYMBOLS[cur] || cur) + " " + v;
     }
     window.yeUpdateBalanceEquiv = updateBalanceEquiv;
     window.yeFillEquivSpans = fillEquivSpans;
-    (function buildCurrencyList() {
-      ["currencyList", "menuCurrencyList"].forEach(function (id) {
+    (function buildCurrencySelects() {
+      ["currencySelect", "menuCurrencySelect"].forEach(function (id) {
         var host = document.getElementById(id);
         if (!host) return;
         Object.keys(CUR_SYMBOLS).forEach(function (code) {
           var sym = CUR_SYMBOLS[code];
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "cur-btn";
-          b.setAttribute("data-cur", code);
-          b.setAttribute("aria-pressed", S.currency === code ? "true" : "false");
-          if (S.currency === code) b.classList.add("active");
-          b.textContent = sym === code ? code : sym + " · " + code;
-          b.addEventListener("click", function () { setCurrency(code); });
-          host.appendChild(b);
+          var o = document.createElement("option");
+          o.value = code;
+          o.textContent = sym === code ? code : sym + " · " + code;
+          if (S.currency === code) o.selected = true;
+          host.appendChild(o);
         });
+        host.addEventListener("change", function () { setCurrency(host.value); });
       });
     })();
     document.querySelectorAll("#recvQuick .quick-chip").forEach(function (c) {
