@@ -58,7 +58,7 @@ const SPIKE_CSP = process.env.YEBENTE_SPIKE_CSP === "1" ? (() => {
     `style-src ${["'self'", ...styleHashes, "https://fonts.googleapis.com"].join(" ")}`,
     "img-src 'self' data:",
     "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
-    "connect-src 'self'",
+    "connect-src 'self' https://blockchain.info https://open.er-api.com",
   ].join("; ");
 })() : null;
 const json = (res, status, body) => res.writeHead(status, { ...SECURITY_HEADERS, ...SPIKE_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(body));
@@ -407,7 +407,7 @@ async function handleBridge(req, res, pathname) {
     const text = typeof body.text === "string" ? body.text.trim() : "";
     if (!text || text.length > 1600) return json(res, 400, { error: "text must be 1 to 1600 characters" });
     try {
-      const data = QRCodeCore.create(text, { errorCorrectionLevel: "M" });
+      const data = QRCodeCore.create(text, { errorCorrectionLevel: "H" });
       return json(res, 200, { svg: QRSvg.render(data, { margin: 2 }) });
     } catch {
       return json(res, 400, { error: "text does not fit in a QR code" });

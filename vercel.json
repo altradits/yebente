@@ -29,7 +29,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'sha256-da1/QXj7wB0rnQMtDwlm7GWPMVYsNZgExK79PYjbRXg='; style-src 'self' 'sha256-SU/aaJmWNvIcAcJfkWvnQWsTv0Z+I5/k7h6CHBH0EgY=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'"
+          "value": "default-src 'self'; script-src 'sha256-K2uD5s9RdIV/OGLQTk6tGgaJZVO78dnfvOPDaHuIn4g='; style-src 'self' 'sha256-DqTG6gYi5pOfVIXM65lVnwN7bn3wOtSPULSvOoHqJRs=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self' https://blockchain.info https://open.er-api.com"
         }
       ]
     },
@@ -38,7 +38,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'sha256-da1/QXj7wB0rnQMtDwlm7GWPMVYsNZgExK79PYjbRXg='; style-src 'self' 'sha256-SU/aaJmWNvIcAcJfkWvnQWsTv0Z+I5/k7h6CHBH0EgY=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'"
+          "value": "default-src 'self'; script-src 'sha256-K2uD5s9RdIV/OGLQTk6tGgaJZVO78dnfvOPDaHuIn4g='; style-src 'self' 'sha256-DqTG6gYi5pOfVIXM65lVnwN7bn3wOtSPULSvOoHqJRs=' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self' https://blockchain.info https://open.er-api.com"
         }
       ]
     }
