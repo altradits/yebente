@@ -86,7 +86,7 @@
   .panel label .opt { color: var(--lilac); font-weight: 500; }
   .panel input[type="text"], .panel input[type="number"] { width: 100%; min-height: 48px; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font: inherit; font-size: 16px; padding: 0.7rem 0.9rem; }
   .panel textarea { width: 100%; background: var(--field); border: 0; border-radius: 12px; color: var(--ivory); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; line-height: 1.55; padding: 0.75rem 0.9rem; word-break: break-all; resize: vertical; }
-  .panel input:focus, .panel textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
+  .panel input:focus, .panel textarea:focus, .panel select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--purple-hover); }
   .amount-wrap { position: relative; }
   .amount-wrap input { padding-right: 3.4rem; font-family: "JetBrains Mono", ui-monospace, monospace; }
   .amount-wrap .suffix { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--lilac); font-size: 0.85rem; pointer-events: none; }
@@ -327,7 +327,15 @@
           <input id="recvAmt" type="number" min="0" step="1" inputmode="numeric" placeholder="7000">
           <select id="recvCurrency" aria-label="Currency">
             <option value="sats">₿</option>
-            <option value="KES">KES</option>
+            <option value="KES">KSh</option>
+            <option value="UGX">USh</option>
+            <option value="TZS">TSh</option>
+            <option value="ETB">ብር</option>
+            <option value="RWF">FRw</option>
+            <option value="BIF">FBu</option>
+            <option value="SSP">SSP</option>
+            <option value="SOS">SOS</option>
+            <option value="CDF">FC</option>
             <option value="USD">USD</option>
           </select>
         </div>
@@ -1606,9 +1614,15 @@ document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false"
     if (S.fxRates && Date.now() - S.fxAt < 300000) return S.fxRates;
     var tick = await (await fetch("https://blockchain.info/ticker")).json();
     var fx = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
-    var usd = Number(tick && tick.USD && tick.USD.last), kesPerUsd = Number(fx && fx.rates && fx.rates.KES);
-    if (!(usd > 0) || !(kesPerUsd > 0)) throw new Error(t("rateUnavailable"));
-    S.fxRates = { USD: usd, KES: usd * kesPerUsd };
+    var usd = Number(tick && tick.USD && tick.USD.last), fxAll = (fx && fx.rates) || {};
+    if (!(usd > 0)) throw new Error(t("rateUnavailable"));
+    var out = { USD: usd };
+    ["KES", "UGX", "TZS", "ETB", "RWF", "BIF", "SSP", "SOS", "CDF"].forEach(function (c) {
+      var per = Number(fxAll[c]);
+      if (per > 0) out[c] = usd * per;
+    });
+    if (!(out.KES > 0)) throw new Error(t("rateUnavailable"));
+    S.fxRates = out;
     S.fxAt = Date.now();
     return S.fxRates;
   }
@@ -1619,6 +1633,7 @@ document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false"
     if (!(v > 0)) return 0;
     if (S.recvCur !== "sats") {
       var rates = await loadRecvFx();
+      if (!(rates[S.recvCur] > 0)) throw new Error(t("rateUnavailable"));
       return Math.round((v / rates[S.recvCur]) * 100000000);
     }
     return Math.round(v);
@@ -1868,7 +1883,7 @@ var recvDebounce = null;
 function fmtInCurrency(sats, cur) {
       var trim = function (s) { return s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); };
       if (cur === "sats") return Promise.resolve(String(sats));
-      return loadRecvFx().then(function (rates) { return trim(String(Math.round((sats / 100000000) * rates[cur] * 100) / 100)); });
+      return loadRecvFx().then(function (rates) { if (!(rates[cur] > 0)) throw new Error(t("rateUnavailable")); return trim(String(Math.round((sats / 100000000) * rates[cur] * 100) / 100)); });
     }
     function recvCurrencyChanged() {
       S.recvCur = document.getElementById("recvCurrency").value;
