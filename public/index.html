@@ -300,13 +300,13 @@
       <div class="balance-stage"><span class="balance-symbol-shadow" aria-hidden="true">₿</span>
             <div class="balance-row">
         <button type="button" class="balance" id="balance" aria-label="Balance. Tap to switch amount format" title="Switch units" data-i18n-title="switchUnitsTitle">—</button></div></div>
+      <p class="balance-equiv" id="balanceEquiv" hidden></p>
       <div class="balance-tools">
         <button type="button" class="eye-btn" id="eyeToggle" aria-label="Hide digits" aria-expanded="false" aria-controls="balance" title="Hide digits" data-i18n-aria="hideDigits" data-i18n-title="hideDigits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
         <button type="button" class="eye-btn" id="textToggle" aria-label="Text size 100 percent. Change text size" title="Text size" data-i18n-title="textSizeTitle">A</button>
       </div>
-      <p class="balance-equiv" id="balanceEquiv" hidden></p>
     </section>
     <div class="actions" role="group" aria-label="Wallet actions">
       <button type="button" class="btn primary" id="recvBtn" disabled title="Connect the local wallet first">
@@ -1681,27 +1681,13 @@ document.getElementById("recvBoard").setAttribute("aria-pressed", bolt ? "false"
   }
   async function loadRecvFx() {
     if (S.fxRates && Date.now() - S.fxAt < 300000) return S.fxRates;
-    var usd = 0;
-    try {
-      var tick = await (await fetch("https://blockchain.info/ticker")).json();
-      usd = Number(tick && tick.USD && tick.USD.last);
-    } catch (e) { usd = 0; }
-    if (!(usd > 0)) {
-      var cg = await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd")).json();
-      usd = Number(cg && cg.bitcoin && cg.bitcoin.usd);
-    }
-    var fx = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
-    var fxAll = (fx && fx.rates) || {};
-    if (!(usd > 0)) throw new Error(t("rateUnavailable"));
-    var out = { USD: usd };
-    ["KES", "UGX", "TZS", "ETB", "RWF", "BIF", "SSP", "SOS", "CDF"].forEach(function (c) {
-      var per = Number(fxAll[c]);
-      if (per > 0) out[c] = usd * per;
-    });
-    if (!(out.KES > 0)) throw new Error(t("rateUnavailable"));
+    var r = await fetch("/api/rates");
+    if (!r.ok) throw new Error(t("rateUnavailable"));
+    var out = await r.json();
+    if (!(out.USD > 0)) throw new Error(t("rateUnavailable"));
     S.fxRates = out;
     S.fxAt = Date.now();
-    return S.fxRates;
+    return out;
   }
 async function recvAmtToSats() {
     return parseAmtInput(document.getElementById("recvAmt"));
@@ -1972,6 +1958,7 @@ function setCurrency(code) {
       updateBalanceEquiv();
       if (window.yeRenderActivity) window.yeRenderActivity();
     }
+    var equivRetries = 0;
     function updateBalanceEquiv() {
       var el = document.getElementById("balanceEquiv");
       if (!el) return;
@@ -1979,9 +1966,16 @@ function setCurrency(code) {
       var sats = S.confirmed, cur = S.currency || "KES";
       fmtInCurrency(sats, cur).then(function (v) {
         if (S.hidden || S.confirmed !== sats || S.currency !== cur) return;
-        el.textContent = (CUR_SYMBOLS[cur] || cur) + " " + v;
+el.textContent = (CUR_SYMBOLS[cur] || cur) + " " + v;
         el.hidden = false;
-      }).catch(function () { el.hidden = true; });
+        equivRetries = 0;
+      }).catch(function () {
+        el.hidden = true;
+        if (equivRetries < 2) {
+          equivRetries++;
+          setTimeout(function () { updateBalanceEquiv(); }, 3000 * equivRetries);
+        }
+      });
     }
     function fillEquivSpans() {
       var spans = document.querySelectorAll("[data-equiv-sat]");
