@@ -262,6 +262,47 @@ function bech32DecodePayload(str) {
   if (bits >= 5) return null;
   return Buffer.from(bytes).toString("utf8");
 }
+// Segwit address checksum (BIP-173 bech32 for witness v0, BIP-350
+// bech32m for v1+). The shape regex alone accepted an address with a
+// corrupted final character, and the daemon preview priced it. Verify
+// the polymod checksum and witness program length here, server side,
+// before any wavecli call can price or send to a bad address.
+function segwitAddressOk(addr) {
+  const s = String(addr || "").trim().toLowerCase();
+  const sep = s.lastIndexOf("1");
+  if (sep < 1 || s.length < 14 || s.length > 90) return false;
+  const hrp = s.slice(0, sep);
+  if (!["bc", "tb", "bcrt"].includes(hrp)) return false;
+  const data = [];
+  for (const c of s.slice(sep + 1)) {
+    const v = BECH32_CHARSET.indexOf(c);
+    if (v < 0) return false;
+    data.push(v);
+  }
+  if (data.length < 7) return false;
+  const ver = data[0];
+  if (ver > 16) return false;
+  const hrpExpand = [...hrp].map((c) => c.charCodeAt(0) >> 5).concat([0], [...hrp].map((c) => c.charCodeAt(0) & 31));
+  let chk = 1;
+  for (const v of [...hrpExpand, ...data]) {
+    const top = chk >> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >> i) & 1) chk ^= [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3][i];
+  }
+  if (chk !== (ver === 0 ? 1 : 0x2bc830a3)) return false;
+  let acc = 0, bits = 0;
+  const bytes = [];
+  for (const v of data.slice(1, -6)) {
+    acc = ((acc << 5) | v) >>> 0;
+    bits += 5;
+    while (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 0xff); }
+  }
+  if (bits >= 5) return false;
+  if (bits > 0 && (acc & ((1 << bits) - 1)) !== 0) return false;
+  if (bytes.length < 2 || bytes.length > 40) return false;
+  if (ver === 0 && bytes.length !== 20 && bytes.length !== 32) return false;
+  return true;
+}
 function lnurlInputUrl(input) {
   const s = String(input || "").trim();
   if (/^https?:\/\//i.test(s)) return s;
@@ -476,7 +517,7 @@ async function handleBridge(req, res, pathname) {
     if (body.onchain === true) {
       const address = typeof body.address === "string" ? body.address.trim() : "";
       const amt = Number(body.amt);
-      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(address)) return json(res, 400, { error: "address must be a bech32 on-chain address" });
+      if (!/^((tb1|bcrt1|bc1q|bc1)[a-z0-9]{10,90})$/i.test(address) || !segwitAddressOk(address)) return json(res, 400, { error: "address must be a bech32 on-chain address" });
       if (!Number.isInteger(amt) || amt < 1 || amt > Number.MAX_SAFE_INTEGER) return json(res, 400, { error: "amt must be a whole number of sats" });
       const args = ["send", address, "--onchain", "--amt", String(amt), "--force"];
       if (body.preview === true) args.push("--dry-run");
