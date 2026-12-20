@@ -411,11 +411,11 @@ else console.log("{}");
     assert.equal(preview.dry_run, true, "preview asks the daemon for a dry-run quote");
     assert.equal(preview.preview.expected_total_outflow_sat, "1000", "preview carries the expected total outflow");
 
-    const onchain = await (await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pfakeboardingaddress000000000000000000", amt: 10000 }) })).json();
+    const onchain = await (await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pctpj808wf9at49rpr7lc0c3gge0ep0d5uv3y38waegj4evvm972q7az2ma", amt: 10000 }) })).json();
     assert.equal(onchain.status, "COMPLETE", "on-chain cooperative exit passes through");
     const badAddr = await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "not-an-address", amt: 10000 }) });
     assert.equal(badAddr.status, 400, "invalid on-chain address rejected");
-    const badOnAmt = await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pfakeboardingaddress000000000000000000", amt: -1 }) });
+    const badOnAmt = await fetch(`${base}/bridge/wallet1/send`, { method: "POST", headers: H, body: JSON.stringify({ onchain: true, address: "tb1pctpj808wf9at49rpr7lc0c3gge0ep0d5uv3y38waegj4evvm972q7az2ma", amt: -1 }) });
     assert.equal(badOnAmt.status, 400, "invalid on-chain amount rejected");
 
     const act = await (await fetch(`${base}/bridge/wallet1/activity`, { method: "POST", headers: H, body: "{}" })).json();
